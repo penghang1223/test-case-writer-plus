@@ -1,0 +1,160 @@
+{
+  "metadata": {
+    "title": "订单支持更改商品的配对信息",
+    "version": "1.0",
+    "type": "订单功能",
+    "extracted_at": "2025-04-10T15:00:00+08:00",
+    "extraction_method": "完整XML解析（含技术设计文档）"
+  },
+  "business_objects": [
+    {
+      "name": "订单(t_order)",
+      "attributes": [
+        {"name": "idStr", "type": "string", "required": true},
+        {"name": "orderState", "type": "enum", "values": ["pending", "invoice_pending", "shipped", "completed", "cancelled"], "description": "订单主状态"},
+        {"name": "subState", "type": "enum", "values": ["未配对", "部分未配对", "缺货", "未付款", "待开票", "开票失败", "上传失败", "待安排", "安排失败", "单号申请失败", "待打单", "面单获取失败", "预约发货失败"]},
+        {"name": "invoiceStatus", "type": "enum", "values": ["issued", "pending", "none"], "description": "开票状态"},
+        {"name": "isOurInvoice", "type": "integer", "values": [0, 1]},
+        {"name": "warehouseId", "type": "string"},
+        {"name": "forbiddenState", "type": "integer", "values": [0, 1], "description": "禁用标识"},
+        {"name": "forbiddenReason", "type": "string", "description": "禁用原因"},
+        {"name": "isEdit", "type": "integer", "values": [0, 1], "description": "是否编辑过"},
+        {"name": "isGiveaway", "type": "integer", "values": [0, 1], "description": "是否含赠品"},
+        {"name": "site", "type": "string", "description": "站点BR/US等"},
+        {"name": "pickupStatus", "type": "string", "description": "搁置状态"}
+      ]
+    },
+    {
+      "name": "订单产品(t_order_item)",
+      "attributes": [
+        {"name": "id", "type": "string", "required": true},
+        {"name": "orderId", "type": "string", "required": true},
+        {"name": "productName", "type": "string"},
+        {"name": "productSku", "type": "string"},
+        {"name": "quantity", "type": "integer", "description": "产品数量"},
+        {"name": "price", "type": "decimal", "description": "产品价格"},
+        {"name": "priceUsd", "type": "decimal", "description": "美元价格"},
+        {"name": "isGiveaway", "type": "integer", "values": [0, 1], "description": "是否赠品"},
+        {"name": "skuQuantity", "type": "integer", "description": "商品数量=产品数量*配对数量"}
+      ]
+    },
+    {
+      "name": "商品配对快照(t_order_item_relation_snapshot)",
+      "attributes": [
+        {"name": "id", "type": "string", "required": true},
+        {"name": "orderId", "type": "string", "required": true},
+        {"name": "orderItemId", "type": "string", "required": true},
+        {"name": "skuId", "type": "string", "required": true},
+        {"name": "quantity", "type": "integer", "required": true, "description": "商品配对数量"},
+        {"name": "isGiveaway", "type": "integer", "values": [0, 1]}
+      ]
+    },
+    {
+      "name": "库存流水(inventory_flow)",
+      "attributes": [
+        {"name": "id", "type": "string", "required": true},
+        {"name": "orderId", "type": "string", "description": "关联订单"},
+        {"name": "skuId", "type": "string", "description": "商品SKU"},
+        {"name": "flowType", "type": "enum", "values": ["占用", "释放"], "description": "流水类型"},
+        {"name": "flowSubType", "type": "enum", "values": ["销售占用", "销售释放"], "description": "子类型"},
+        {"name": "quantity", "type": "integer", "description": "变动数量"},
+        {"name": "flowReason", "type": "string", "description": "变动原因"}
+      ]
+    }
+  ],
+  "features": [
+    {"id": "F-001", "name": "编辑按钮功能", "description": "在订单详情页面仓库SKU旁边添加编辑按钮", "priority": "P0"},
+    {"id": "F-002", "name": "发票记录校验", "description": "点击编辑按钮时校验订单是否有开票成功的发票记录", "priority": "P0"},
+    {"id": "F-003", "name": "单品变更单品", "description": "支持单品更换为另一个单品（1变1）", "priority": "P0"},
+    {"id": "F-004", "name": "单品变更单品+赠品", "description": "支持单品更换为单品+赠品（少变多）", "priority": "P1"},
+    {"id": "F-005", "name": "组合商品数量变更", "description": "支持组合中商品SKU数量变少（多变少）", "priority": "P1"},
+    {"id": "F-006", "name": "组合商品搭配变更", "description": "支持变更组合中的搭配SKU（多变多）", "priority": "P1"},
+    {"id": "F-007", "name": "组合更换组合", "description": "支持换成另外一个组合（1变1）", "priority": "P0"},
+    {"id": "F-008", "name": "追加赠品", "description": "订单维度添加赠品", "priority": "P0"},
+    {"id": "F-009", "name": "删除赠品", "description": "删除已添加的赠品", "priority": "P0"},
+    {"id": "F-010", "name": "包裹重新计算", "description": "编辑配对后重新计算包裹重量尺寸", "priority": "P1"},
+    {"id": "F-011", "name": "库存流水记录", "description": "操作后记录库存占用/释放流水", "priority": "P0"},
+    {"id": "F-012", "name": "三方仓推送", "description": "编辑后推送更新给三方仓", "priority": "P0"},
+    {"id": "F-013", "name": "订单轨迹记录", "description": "记录编辑、添加/删除赠品操作", "priority": "P1"}
+  ],
+  "apis": [
+    {
+      "method": "GET",
+      "path": "/api/order/detail",
+      "parameters": [{"name": "id", "in": "query", "type": "string", "required": true}],
+      "responses": {
+        "200": {"description": "返回order对象包含invoiceStatus、forbiddenState、orderInvoice.orderInvoiceLogList等"},
+        "404": {"description": "订单不存在"},
+        "403": {"description": "无权限访问"}
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sku-order/edit-relation",
+      "description": "编辑配对保存",
+      "parameters": [{"name": "orderId", "type": "string", "required": true}, {"name": "items", "type": "array", "description": "配对商品列表"}],
+      "validations": ["库存充足校验", "状态校验", "至少保留1个商品"],
+      "responses": {
+        "200": {"description": "保存成功，更新t_order_item_relation_snapshot、inventory_flow"},
+        "400": {"description": "库存不足/状态不允许/数据无变更"}
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/sku-order/add-gift",
+      "description": "追加赠品",
+      "parameters": [{"name": "orderId", "type": "string"}, {"name": "skuId", "type": "string"}, {"name": "quantity", "type": "integer"}, {"name": "isInvoice", "type": "boolean", "description": "是否开票（巴西站点）"}],
+      "validations": ["赠品SKU不重复", "库存充足校验"],
+      "responses": {"200": {"description": "添加成功"}, "400": {"description": "重复SKU/库存不足"}}
+    },
+    {
+      "method": "POST",
+      "path": "/api/sku-order/delete-gift",
+      "description": "删除赠品",
+      "parameters": [{"name": "orderId", "type": "string"}, {"name": "itemId", "type": "string"}],
+      "responses": {"200": {"description": "删除成功，释放库存"}}}
+  ],
+  "business_rules": [
+    {"id": "BR-001", "description": "待分配、待开票、待发货状态可编辑配对", "type": "state_constraint", "priority": "P0"},
+    {"id": "BR-002", "description": "待打单-自有仓/三方仓只有搁置标识才能编辑", "type": "state_constraint", "priority": "P0"},
+    {"id": "BR-003", "description": "已开票订单需要二次确认", "type": "invoice_constraint", "priority": "P0"},
+    {"id": "BR-004", "description": "变更后商品数量>0", "type": "quantity_constraint", "priority": "P0"},
+    {"id": "BR-005", "description": "至少保留1个配对商品", "type": "quantity_constraint", "priority": "P0"},
+    {"id": "BR-006", "description": "编辑无变更不解绑组合", "type": "logic_constraint", "priority": "P1"},
+    {"id": "BR-007", "description": "赠品价格=0，不参与平台同步", "type": "gift_constraint", "priority": "P0"},
+    {"id": "BR-008", "description": "巴西站点赠品可选是否开票", "type": "invoice_constraint", "priority": "P0"},
+    {"id": "BR-009", "description": "赠品不记录产品销量", "type": "data_constraint", "priority": "P1"},
+    {"id": "BR-010", "description": "库存流水：追加占用、删除释放、编辑先释放后占用", "type": "inventory_constraint", "priority": "P0"}
+  ],
+  "state_machines": [
+    {
+      "object": "订单",
+      "states": ["pending", "invoice_pending", "shipped", "completed", "cancelled"],
+      "sub_states": {
+        "pending": ["未配对", "部分未配对", "缺货", "未付款"],
+        "invoice_pending": ["待开票", "开票失败", "上传失败"],
+        "preparing": ["待安排", "安排失败", "单号申请失败"],
+        "waiting_print": ["待打单", "面单获取失败", "预约发货失败"]
+      },
+      "edit_constraints": [
+        {"state": "pending", "allowed": true, "inventory_check": false, "sub_state_update": true},
+        {"state": "invoice_pending", "allowed": true, "inventory_check": true},
+        {"state": "preparing", "allowed": true, "inventory_check": true},
+        {"state": "waiting_print", "allowed": "only_pickup", "inventory_check": true}
+      ]
+    }
+  ],
+  "database_operations": [
+    {"table": "t_order", "operations": ["UPDATE is_edit=1", "UPDATE is_giveaway=1", "UPDATE forbidden_state=0", "UPDATE sub_state"]},
+    {"table": "t_order_item", "operations": ["INSERT 赠品产品", "UPDATE is_giveaway=1", "DELETE 赠品", "UPDATE price=0"]},
+    {"table": "t_order_item_relation_snapshot", "operations": ["INSERT/UPDATE 配对关系", "按子SKU维度存储"]},
+    {"table": "inventory_flow", "operations": ["INSERT 占用流水", "INSERT 释放流水"]},
+    {"table": "order_track", "operations": ["INSERT 操作轨迹"]},
+    {"table": "product_sales", "operations": ["赠品过滤不记录"]}
+  ],
+  "external_integrations": [
+    {"name": "三方物流推送", "behavior": "推送产品时包含赠品，推送发票时根据开票设置包含/过滤赠品"},
+    {"name": "三方仓推送", "behavior": "编辑后按新SKU推送，添加赠品后推送包含赠品"},
+    {"name": "平台同步", "behavior": "安排发货时过滤赠品产品"}
+  ]
+}

@@ -1,0 +1,38 @@
+version:
+  number: "1.0"
+  code: "v1.0_20250410"
+  created_at: "2025-04-10T12:50:00+08:00"
+
+source:
+  files:
+    - name: "【订单-A】订单支持更改商品的配对信息.docx"
+      type: "PRD"
+    - name: "2026_03-【订单-S】订单支持更改商品的配对信息.docx"
+      type: "Tech-Design"
+
+extraction:
+  prd_md: true
+  prd_json: true
+  image_count: 0
+
+generation:
+  test_case_count: 173
+  p0_count: 94
+  p1_count: 73
+  p2_count: 6
+  formats: ["xmind-md", "supplement-md"]
+  focus_areas:
+    - 编辑按钮功能
+    - 发票记录校验
+    - 商品配对变更场景
+    - 数据一致性
+    - API接口测试
+    - 数据库一致性验证
+    - 库存流水记录
+    - 三方仓/物流推送
+    - 包裹信息计算
+    - 订单轨迹记录
+
+diff:
+  previous_version: null
+  is_initial: true

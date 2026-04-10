@@ -1,0 +1,55 @@
+version: v2.0
+release_date: '2025-04-10'
+generated_by: 9-step-execution-engine
+execution_mode: deep
+source_hash: prd_json_sha256
+statistics:
+  total_cases: 190
+  priority_distribution:
+    P0: 118
+    P1: 62
+    P2: 10
+    P3: 0
+  category_distribution:
+    功能测试_UI层: 40
+    业务场景测试: 19
+    API接口测试: 30
+    数据库一致性测试: 23
+    库存扣减与释放: 11
+    包裹信息重新计算: 6
+    三方物流与仓推送: 10
+    产品销量与利润: 5
+    订单轨迹与日志: 6
+    发票模块影响: 6
+    导出与筛选测试: 9
+    扫描发货测试: 3
+    性能测试: 7
+    兼容性测试: 6
+    边界值测试: 10
+    异常测试: 8
+    Risk_Pattern覆盖: 8
+    安全测试: 4
+    统计需求: 1
+  risk_patterns_covered:
+    - ORD-001
+    - ORD-002
+    - ORD-003
+    - ORD-004
+    - INV-001
+    - INV-002
+    - INV-003
+    - INV-004
+  quality_checks:
+    priority_check: PARTIAL
+    risk_coverage_check: PASS
+    parameter_coverage_check: PASS
+    assertion_check: PASS
+changes_from_v1.0:
+  added_cases: 17
+  enhanced_areas:
+    - 新增边界值测试维度
+    - 新增异常测试维度
+    - 新增安全测试维度
+    - 增强Risk Pattern覆盖
+    - 所有P0/P1用例添加结构化断言
+notes: 9步流程深度生成，Risk Pattern全覆盖
