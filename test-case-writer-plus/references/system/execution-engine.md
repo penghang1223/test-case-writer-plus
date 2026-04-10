@@ -16,14 +16,15 @@
 ## 9步执行流程
 
 ```
-输入 → Step0:数据提取 → Step1:输入分类 → Step2:Pattern路由 → Step3:风险叠加
-     → Step4:扩展生成 → Step5:去重规范 → Step6:优先级判定
+输入 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类 → Step2:Pattern路由
+     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范 → Step6:优先级判定
      → Step7:覆盖验证 → Step8:输出格式化 → 输出测试用例集
 ```
 
 | 步骤 | 名称 | 职责 | 关键输出 |
 |------|------|------|----------|
-| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片OCR | extracted/prd.json, images-content.md |
+| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片AI分析 | extracted/prd.json, images-content.md |
+| **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
 | Step 1 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
 | Step 2 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
 | Step 3 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases |
@@ -55,32 +56,198 @@ extracted/:
   images-content.md:    # 图片OCR内容汇总（新增）
 ```
 
-### 图片提取规则
+### 图片提取与分析规则（强制步骤）
+
 ```yaml
 image_extraction:
+  step_1_extract: "从Word/PDF中提取所有内嵌图片到 extracted/images/"
+  step_2_metadata: "生成图片基础信息（尺寸、格式、文件名）"
+  step_3_analysis: "AI视觉分析识别图片内容（主方案），OCR备选"
+  step_4_document: "输出到 extracted/images-content.md"
+
   classification:
     - type: "流程图"
-      extraction: "转换为Mermaid语法或文字描述"
-      content: ["流程步骤", "决策分支", "节点含义"]
-      
+      extraction: "AI视觉分析流程步骤，转换为Mermaid语法"
+      content: ["流程步骤序列", "决策分支条件", "各节点业务含义", "异常处理路径"]
+
     - type: "表格截图"
-      extraction: "转换为Markdown表格"
-      content: ["表头字段", "每行数据", "特殊标记"]
-      
+      extraction: "AI视觉提取表格数据，转换为Markdown表格"
+      content: ["表头字段", "每行数据值", "单元格特殊标记", "表格业务含义"]
+
     - type: "界面截图"
-      extraction: "提取界面元素和操作步骤"
-      content: ["界面标题", "输入字段", "操作按钮", "操作步骤"]
-      
+      extraction: "AI视觉提取界面元素和操作步骤"
+      content: ["界面标题和用途", "输入字段列表（名称、类型、约束）", "按钮/操作元素", "操作步骤流程", "关键业务规则提示"]
+
     - type: "数据报表"
-      extraction: "提取关键数据指标"
-      content: ["报表标题", "关键指标", "筛选条件"]
-      
+      extraction: "AI视觉提取关键数据指标"
+      content: ["报表标题和维度", "关键指标数值", "筛选条件", "数据对应业务含义"]
+
     - type: "手机界面"
-      extraction: "标注移动端特性"
-      content: ["页面标题", "列表项内容", "操作按钮"]
-      
-  output: "extracted/images-content.md"
+      extraction: "AI视觉标注移动端特性"
+      content: ["页面标题", "列表项内容", "操作按钮", "移动端特有交互"]
+
+    - type: "代码/架构图"
+      extraction: "AI视觉分析技术实现细节"
+      content: ["代码方法名", "关键SQL/配置", "架构组件", "数据流向"]
+
+  output_structure:
+    file: "extracted/images-content.md"
+    sections:
+      - "图片分类总览表（按类型统计）"
+      - "关键图片速查表（按测试场景索引）"
+      - "每张图片的AI视觉分析结果（尺寸、类型、内容描述、关键字段、关联用例）"
+      - "待办事项（需进一步分析的图片列表）"
+
+  analysis_methods:
+    - method: "AI视觉分析（主方案）"
+      tool: "Claude Vision / GPT-4V"
+      capability: ["界面元素识别", "流程图理解", "表格提取", "代码识别", "架构分析"]
+      prompt_template: |
+        分析这张图片并提供以下信息：
+        1. 图片类型（流程图/界面截图/表格/代码/架构图）
+        2. 主要内容描述
+        3. 识别的关键字段/按钮/流程步骤
+        4. 对应的测试场景建议
+      output_format: "结构化Markdown"
+      priority: 1
+      mandatory: true
+
+    - method: "OCR文字识别（备选）"
+      tool: "Tesseract OCR"
+      capability: ["文字提取", "数字识别"]
+      command: "tesseract image.png output -l chi_sim+eng"
+      priority: 2
+      when_to_use: "AI视觉分析不可用时作为备选"
+
+    - method: "Python+PIL（辅助）"
+      tool: "PIL/Pillow"
+      capability: ["元数据提取", "图片分类", "缩略图生成"]
+      priority: 3
+
+  mandatory_output: true  # 强制输出，不可跳过
   append_to_prd: true
+
+  quality_check:
+    - "每张图片必须有AI视觉分析结果"
+    - "分析结果必须包含关键字段/元素识别"
+    - "流程图必须识别决策条件和分支"
+    - "界面截图必须识别输入字段和按钮"
+    - "代码截图必须识别方法名和SQL"
+```
+
+### Step 0 输出校验
+
+```yaml
+step_0_validation:
+  check_1:
+    item: "extracted/prd.md 存在且非空"
+    action: "如不存在，重新执行Word→Markdown转换"
+
+  check_2:
+    item: "extracted/prd.json 存在且格式正确"
+    action: "如不存在，从prd.md提取结构化数据"
+
+  check_3:
+    item: "extracted/tech-design.md 存在（如提供技术方案）"
+    action: "如input/tech-design/有文件但未提取，重新提取"
+
+  check_4:
+    item: "extracted/images/ 目录存在且非空（如源文档含图片）"
+    action: "如源文档有图片但未提取，重新提取"
+
+  check_5:
+    item: "extracted/images-content.md 存在（如源文档含图片）"
+    action: "如不存在，执行图片AI视觉分析流程"
+    content_requirements:
+      - "图片分类总览表"
+      - "关键图片速查表"
+      - "每张图片的AI视觉分析结果"
+      - "识别出的界面元素、流程步骤、数据字段"
+      - "关联测试用例编号（可后续补充）"
+
+  fallback:
+    condition: "AI视觉分析不可用"
+    action: "使用tesseract OCR作为备选，创建基础images-content.md"
+```
+
+---
+
+## Step 0.5: 需求验证（防误操作）
+
+### 目的
+防止操作错误的需求目录，确保所有后续步骤作用于正确的需求。
+
+### 验证流程
+
+```yaml
+demand_verification:
+  step_1_extract_demand_info:
+    action: "从prd.json提取需求标识信息"
+    extract_fields:
+      - "metadata.title"
+      - "metadata.source"
+      - "metadata.platform"
+      - "metadata.marketplace"
+    
+  step_2_confirm_current_demand:
+    action: "向用户确认当前操作需求"
+    confirm_content: |
+      即将为以下需求生成测试用例：
+      - 需求名称: {metadata.title}
+      - 来源文档: {metadata.source}
+      - 平台: {metadata.platform}
+      - 市场: {metadata.marketplace}
+      
+      确认继续？(是/否)
+    
+  step_3_validate_demand_directory:
+    check_items:
+      - item: "当前工作目录是否匹配需求目录"
+        validate: "cwd包含需求编号(REQ-XXX)"
+        on_mismatch: "提示用户切换到正确目录"
+      
+      - item: "需求目录结构是否完整"
+        validate: "extracted/和output/目录存在"
+        on_missing: "自动创建缺失目录"
+      
+      - item: "是否已有历史版本"
+        validate: "检查output/versions/目录"
+        has_history: "执行版本对比流程"
+  
+  step_4_check_existing_test_cases:
+    action: "检查是否已有测试用例"
+    check_locations:
+      - "output/test-cases/*.md"
+      - "output/versions/*/test-cases/*.md"
+    decision_matrix:
+      - condition: "无历史版本"
+        action: "创建v1.0"
+      - condition: "有历史版本，PRD无变化"
+        action: "询问是否重新生成或退出"
+      - condition: "有历史版本，PRD有变化"
+        action: "创建新版本(vX.Y)，生成差异报告"
+```
+
+### 误操作防护规则
+
+```yaml
+misoperation_protection:
+  rule_1:
+    name: "目录不匹配拦截"
+    condition: "用户要求生成REQ-002，但当前在REQ-001目录"
+    action: "拒绝执行，提示切换到正确目录"
+    message: "当前目录为REQ-001，如需生成REQ-002，请切换到requirements/REQ-002-XXX目录"
+
+  rule_2:
+    name: "未确认拦截"
+    condition: "Step 0.5未完成需求确认"
+    action: "禁止进入Step 1"
+    message: "请先完成需求验证(Step 0.5)"
+
+  rule_3:
+    name: "版本冲突拦截"
+    condition: "output/test-cases/已有用例，且用户未明确版本策略"
+    action: "询问版本策略(覆盖/新建版本/退出)"
 ```
 
 ---

@@ -1,0 +1,194 @@
+{
+  "metadata": {
+    "title": "TK 折扣/闪购 新增 自动延续",
+    "version": "2026/02",
+    "source": "2026_02-【产品】TK 折扣_闪购 新增 自动延续.docx",
+    "tech_design": "1、tiktok折扣活动自动延续.docx",
+    "platform": "UpSeller",
+    "marketplace": "TikTok Shop"
+  },
+  "business_objects": [
+    {
+      "name": "tiktok_promotion_activity",
+      "label": "TK促销活动",
+      "table": "t_tiktok_promotion_activity",
+      "attributes": [
+        "activity_id", "activity_title", "activity_type", "activity_status",
+        "begin_time", "end_time", "product_quantity", "enable_auto_renew",
+        "renew_status", "renew_task_id", "is_auto_generated", "renew_parent_activity_id"
+      ]
+    },
+    {
+      "name": "tiktok_promotion_product",
+      "label": "TK促销产品",
+      "table": "t_tiktok_promotion_product",
+      "attributes": [
+        "item_id", "variation_id", "activity_price_amount", "discount",
+        "item_quantity_limit", "variation_quantity_limit"
+      ]
+    },
+    {
+      "name": "tiktok_promotion_renew_task",
+      "label": "TK活动自动延续任务",
+      "table": "t_tiktok_promotion_renew_task",
+      "attributes": [
+        "source_promotion_id", "current_promotion_id", "renew_end_time",
+        "renew_num", "next_trigger_time", "duration_ms", "status", "exec_state"
+      ]
+    },
+    {
+      "name": "tiktok_promotion_renew_record",
+      "label": "TK活动自动延续记录",
+      "table": "t_tiktok_promotion_renew_record",
+      "attributes": [
+        "renew_task_id", "promotion_id", "parent_promotion_id",
+        "success_product_count", "fail_product_count", "has_fail", "status"
+      ]
+    },
+    {
+      "name": "tiktok_promotion_fail_product",
+      "label": "TK活动发布失败产品",
+      "table": "t_tiktok_promotion_fail_product",
+      "attributes": ["promotion_id", "item_id", "variation_id", "err_msg"]
+    }
+  ],
+  "features": [
+    {
+      "id": "F-001",
+      "name": "创建页启用自动延续",
+      "priority": "P0",
+      "description": "创建TK折扣/闪购活动时启用自动延续功能",
+      "acceptance_criteria": [
+        "支持设置延续截止时间（最长3年）",
+        "校验延续截止时间 >= 当前活动结束时间",
+        "校验开启自动延续时间 > 当前活动结束时间 - 1.5h",
+        "校验VIP套餐权益",
+        "创建自动延续任务并关联到当前活动"
+      ]
+    },
+    {
+      "id": "F-002",
+      "name": "编辑页操作自动延续",
+      "priority": "P0",
+      "description": "编辑已创建的TK活动自动延续配置",
+      "acceptance_criteria": [
+        "首次开启：创建延续任务",
+        "关闭后开启：创建/更新自动延续任务",
+        "关闭：更新延续任务状态为手动结束（执行中任务无法关闭）",
+        "修改活动时间：更新延续任务时间（执行中任务无法更新）",
+        "离活动结束1.5h不允许关闭自动延续",
+        "延续任务执行中不允许关闭"
+      ]
+    },
+    {
+      "id": "F-003",
+      "name": "列表页自动延续标识",
+      "priority": "P1",
+      "description": "列表页展示自动延续状态和记录",
+      "acceptance_criteria": [
+        "【自动生成】【已开启延续】标签展示",
+        "【自动延续记录】字段展示"
+      ]
+    },
+    {
+      "id": "F-004",
+      "name": "自动延续记录列表",
+      "priority": "P1",
+      "description": "查看自动延续历史记录",
+      "acceptance_criteria": [
+        "展示所有延续记录",
+        "支持分页查询",
+        "展示成功/失败状态"
+      ]
+    },
+    {
+      "id": "F-005",
+      "name": "VIP收费规则",
+      "priority": "P0",
+      "description": "TK自动延续VIP配额管理",
+      "acceptance_criteria": [
+        "独立计算TK使用量（不与Shopee共用）",
+        "按进行中的延续任务计数",
+        "VIP等级对应配额：免费0，VIP1:3，VIP2:10，VIP3:30，VIP4:100，VIP5:200"
+      ]
+    },
+    {
+      "id": "F-006",
+      "name": "自动延续异常通知",
+      "priority": "P1",
+      "description": "自动延续执行异常时发送邮箱提示",
+      "acceptance_criteria": [
+        "延续失败时发送邮件通知",
+        "邮件包含失败原因"
+      ]
+    },
+    {
+      "id": "F-007",
+      "name": "自动延续执行逻辑",
+      "priority": "P0",
+      "description": "定时任务扫描并执行自动延续",
+      "acceptance_criteria": [
+        "定时任务每20分钟扫描一次",
+        "查询条件：任务状态=进行中，执行状态=未执行，next_trigger_time <= 当前时间",
+        "发送MQ消息",
+        "消费者创建延续活动",
+        "记录成功/失败产品数量",
+        "推进延续任务"
+      ]
+    },
+    {
+      "id": "F-008",
+      "name": "异常任务兜底处理",
+      "priority": "P1",
+      "description": "定时任务处理异常状态的任务",
+      "acceptance_criteria": [
+        "处理发送时间超过25分钟未被消费的消息",
+        "处理执行时间超长的异常任务"
+      ]
+    }
+  ],
+  "business_rules": [
+    {"id": "BR-001", "description": "TK折扣活动时长限制：10分钟-365天"},
+    {"id": "BR-002", "description": "TK闪购活动时长限制：10分钟-3天"},
+    {"id": "BR-003", "description": "自动延续截止时间最长3年"},
+    {"id": "BR-004", "description": "延续截止时间必须 >= 当前活动结束时间"},
+    {"id": "BR-005", "description": "开启自动延续时间 > 当前活动结束时间 - 1.5h"},
+    {"id": "BR-006", "description": "离活动结束1.5h不允许关闭自动延续"},
+    {"id": "BR-007", "description": "延续任务执行中不允许关闭"},
+    {"id": "BR-008", "description": "执行中任务无法更新延续时间"},
+    {"id": "BR-009", "description": "VIP配额按进行中任务计数"},
+    {"id": "BR-010", "description": "TK与Shopee自动延续使用量独立计算"}
+  ],
+  "apis": [
+    {"name": "查询自动延续使用情况", "endpoint": "GET /api/tiktok/promotion/renew-usage"},
+    {"name": "创建TK折扣/闪购活动", "endpoint": "POST /api/tiktok/promotion", "parameters": ["activity_name", "start_time", "end_time", "products", "enable_auto_renew", "renew_end_time"]},
+    {"name": "编辑自动延续配置", "endpoint": "PUT /api/tiktok/promotion/{id}/renew"},
+    {"name": "停用活动延续", "endpoint": "POST /api/tiktok/promotion/{id}/deactivate"},
+    {"name": "查询延续记录列表", "endpoint": "GET /api/tiktok/promotion/renew-records"},
+    {"name": "查询延续失败产品", "endpoint": "GET /api/tiktok/promotion/{id}/fail-products"}
+  ],
+  "mq_topics": [
+    {"topic": "tiktok.promotion.renew.msg", "group": "tiktok-promotion-renew-group", "description": "自动延续任务执行消息"}
+  ],
+  "cron_jobs": [
+    {"name": "生成创建活动消息", "schedule": "每20分钟", "description": "扫描任务并发送MQ消息"},
+    {"name": "兜底处理发送超时", "schedule": "定时", "description": "处理发送超过25分钟未被消费的消息"},
+    {"name": "兜底处理执行超时", "schedule": "定时", "description": "处理执行时间超长的异常任务"}
+  ],
+  "state_machines": [
+    {
+      "entity": "renew_task",
+      "states": ["进行中", "正常结束", "失败结束", "手动结束"],
+      "exec_states": ["空闲", "执行中", "发送中"]
+    }
+  ],
+  "risk_patterns": [
+    "ACTIVITY-001: 活动时间重叠冲突",
+    "ACTIVITY-002: VIP配额超限",
+    "ACTIVITY-003: 自动延续执行失败",
+    "CONCURRENT-001: 并发操作自动延续",
+    "DATA-001: 数据一致性（活动与任务状态）",
+    "TIMEOUT-001: MQ消息消费超时",
+    "IDEMPOTENT-001: 重复创建延续活动"
+  ]
+}
