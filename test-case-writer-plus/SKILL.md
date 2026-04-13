@@ -62,7 +62,33 @@ step_0_data_extraction:
     - ".xlsx - Excel表格（pandas + openpyxl）"
     - ".pptx - PowerPoint（markitdown + python-pptx）"
     - ".png/.jpg/.jpeg - 图片（pytesseract OCR）"
-  
+
+  # 【自动调用脚本】Step 0 会自动调用以下脚本完成数据提取
+  auto_execution_scripts:
+    script_1_docx_extraction:
+      name: "extract_docx.py"
+      path: "scripts/extract_docx.py"
+      trigger: "input/prd/ 目录存在 .docx 文件"
+      output:
+        - "extracted/prd.md"
+        - "extracted/prd.json"
+      action: "自动执行Word文档提取"
+
+    script_2_image_extraction:
+      name: "extract_images.py"
+      path: "scripts/extract_images.py"
+      trigger: "源文档包含图片"
+      output:
+        - "extracted/images/"
+        - "extracted/images-content.md"
+        - "output/images/"
+      action: "自动执行图片提取和AI分析模板生成"
+
+  # 手动执行脚本命令（备用）
+  manual_commands:
+    extract_docx: "python scripts/extract_docx.py <input.docx> <output_dir>"
+    extract_images: "python scripts/extract_images.py <requirements_dir>"
+
   input_sources:
     prd_docs:
       path: "input/prd/"
@@ -80,6 +106,8 @@ step_0_data_extraction:
     output: "extracted/images-content.md"
     primary_method: "AI视觉分析（Claude Vision）"
     fallback_method: "Tesseract OCR"
+    mandatory: true  # 强制步骤，不可跳过
+    guide: "references/guides/image-extraction-guide.md"
     classification:
       - type: "流程图"
         extraction: "AI视觉识别流程步骤、决策条件，转换为Mermaid语法"
@@ -131,10 +159,18 @@ pre_execution_checklist:
     on_missing: "先执行Step 0数据提取"
 
   check_4_image_analysis:
-    item: "检查图片AI视觉分析"
-    validate: "所有PRD图片已进行AI视觉分析"
+    item: "【关键检查】图片AI视觉分析"
+    critical: true
+    validate:
+      - "检测源文档是否包含图片"
+      - "extracted/images/ 目录存在且非空（如有图片）"
+      - "extracted/images-content.md 存在且包含分析结果"
+      - "界面截图识别出字段、按钮、表单"
+      - "流程图识别出步骤、分支"
     action: "使用AI视觉分析识别界面元素、流程、代码细节"
     output: "extracted/images-content.md"
+    failure_action: "停止执行，必须完成图片分析"
+    reference: "references/guides/image-extraction-guide.md"
 
   check_5_version_strategy:
     item: "确定版本策略"
@@ -172,6 +208,43 @@ ai_vision_analysis:
 3. **input/tech-design/*.docx** — 备选（原始技术方案）
 
 > ⚠️ **重要**：如存在技术方案文档，生成测试用例时必须同时参考 PRD 和技术方案。
+
+---
+
+## 输出格式规范
+
+### XMind Markdown 格式（必须使用列表形式）
+
+生成 XMind 格式时，**必须使用列表形式**，不要用标题形式：
+
+**正确格式（列表形式）**：
+```markdown
+## 一、[P0] 模块名
+
+### 1.1 子模块名
+
+- TC-XXX-001：用例名称
+  - **优先级**: P0
+  - **测试方法**: 场景法
+  - **前置条件**
+    - 条件1
+    - 条件2
+  - **测试步骤**
+    1. 步骤1
+    2. 步骤2
+  - **预期结果**
+    - 结果1
+```
+
+**错误格式（不要用标题形式）**：
+```markdown
+❌ 不要这样写：
+### TC-XXX-P0: 用例名称
+- **前置条件**: ...
+- **测试步骤**: ...
+```
+
+详细规范参考：[output-schema.md#XMind 思维导图格式](references/schemas/output-schema.md)
 
 ---
 
@@ -233,15 +306,70 @@ ai_vision_analysis:
 | [test-methods.md](references/base/test-methods.md) | 测试方法论 |
 | [defect-root-causes.md](references/knowledge/defect-root-causes.md) | 缺陷根因分析 |
 
+### 专项测试领域（按需加载）
+
+当用户输入包含特定关键词时，加载对应专项测试文档：
+
+| 文档 | 职责 | 触发关键词 |
+|------|------|-----------|
+| [performance-testing.md](references/performance/performance-testing.md) | 性能测试策略（大数据量/高并发/响应时间） | "性能"、"并发"、"大数据量"、"响应时间"、"压力测试" |
+| [security-testing.md](references/security/security-testing.md) | 安全测试（认证/加密/SQL注入/XSS/权限） | "安全"、"SQL注入"、"XSS"、"权限"、"加密"、"越权" |
+| [reconciliation-testing.md](references/finance/reconciliation-testing.md) | 财务对账测试（平台对账/金额计算/汇率/退款） | "对账"、"财务"、"汇率"、"手续费"、"结算"、"佣金" |
+| [product-sync-testing.md](references/products/product-sync-testing.md) | 商品同步测试（SKU映射/变种/图片/多平台） | "商品同步"、"SKU映射"、"变种"、"多平台同步"、"图片上传" |
+| [regression-testing-guide.md](references/regression/regression-testing-guide.md) | 回归测试策略（冒烟测试/用例选择） | "回归"、"冒烟测试"、"影响分析"、"历史缺陷" |
+| [automation-testing-guide.md](references/automation/automation-testing-guide.md) | 自动化测试转化（脚本转化/数据驱动） | "自动化"、"脚本转化"、"数据驱动"、"页面对象"、"CI/CD" |
+| [data-generation-guide.md](references/data-generation/data-generation-guide.md) | 测试数据生成（数据规则/脱敏/组合策略） | "测试数据"、"数据生成"、"数据脱敏"、"正交实验" |
+| [defect-management-guide.md](references/defect-management/defect-management-guide.md) | 缺陷管理规范（分级标准/跟踪流程/统计） | "缺陷管理"、"缺陷报告"、"缺陷分级"、"缺陷跟踪" |
+| [compatibility-testing.md](references/compatibility/compatibility-testing.md) | 兼容性测试（浏览器/分辨率/移动端/操作系统） | "兼容性"、"浏览器"、"移动端"、"分辨率"、"操作系统" |
+
+---
+
+## ⚠️ 关键执行纪律（防错重点）
+
+### 1. 图片处理强制流程（最容易遗漏）
+
+**这是最容易被遗漏的步骤，必须严格执行**：
+
+```yaml
+image_processing_mandatory:
+  step_1_detect: "检测源文档是否包含图片（Word/PDF/PPT）"
+  step_2_extract: "提取所有内嵌图片到 extracted/images/"
+  step_3_analyze: "对每个图片进行AI视觉分析（Claude Vision）"
+  step_4_document: "输出分析结果到 extracted/images-content.md"
+  step_5_output: "确保图片可在 output/images/ 访问"
+  step_6_integrate: "生成测试用例时必须参考 images-content.md"
+
+  critical_checkpoints:
+    - "extracted/images/ 目录存在且非空"
+    - "extracted/images-content.md 存在且包含详细分析"
+    - "界面截图识别出所有字段、按钮、表单"
+    - "流程图识别出所有步骤、分支"
+    - "output/images/ 可正常访问"
+
+  on_failure: "停止执行，不允许跳过图片处理"
+  reference: "references/guides/image-extraction-guide.md"
+```
+
+### 2. 需求验证强制步骤（防误操作）
+
+```yaml
+demand_verification_mandatory:
+  step_1: "读取 extracted/prd.json 确认需求名称和来源"
+  step_2: "向用户展示需求信息并确认"
+  step_3: "验证当前目录与需求匹配"
+  on_mismatch: "停止执行，拒绝在错误目录操作"
+```
+
 ---
 
 ## 强制约束
 
 1. **执行入口**：必须首先加载 execution-engine.md，不允许其他入口
 2. **Pattern 路由**：必须通过 pattern-registry.md 获取路由规则，禁止硬编码
-3. **风险匹配**：Step3 必须根据业务对象智能匹配 Risk Pattern
-4. **质量保障**：Step5 去重与规范化是强制步骤
-5. **覆盖验证**：Step7 4项强制校验必须执行，不达标必须返回补充（最多 3 次）
+3. **图片处理**：Step 0 必须完成图片提取和AI视觉分析，**不可跳过**
+4. **风险匹配**：Step3 必须根据业务对象智能匹配 Risk Pattern
+5. **质量保障**：Step5 去重与规范化是强制步骤
+6. **覆盖验证**：Step7 4项强制校验必须执行，不达标必须返回补充（最多 3 次）
 
 ---
 
@@ -310,43 +438,71 @@ step_2_test_generation:
 
 ## 注意事项
 
-### 关键执行纪律
+### 关键执行纪律（按优先级排序）
 
-1. **必须先执行 Step 0.5 需求验证**
+1. **【最高优先级】图片处理强制流程**
+   - **Step 0 必须提取所有内嵌图片**到 `extracted/images/`
+   - **必须进行AI视觉分析**，识别界面元素、流程步骤、代码细节
+   - **必须输出到** `extracted/images-content.md`
+   - **必须确保图片在** `output/images/` 可访问
+   - **生成测试用例时必须参考** `images-content.md`
+   - **参考文档**：`references/guides/image-extraction-guide.md`
+   - ⚠️ **这是最容易遗漏的步骤，必须严格检查**
+
+2. **必须先执行 Step 0.5 需求验证**
    - 读取 extracted/prd.json 确认需求名称
    - 向用户确认当前操作的需求
    - 检查当前目录是否与需求匹配
    - **不确认不继续**
 
-2. **AI视觉分析优先于OCR**
+3. **AI视觉分析优先于OCR**
    - PRD图片必须使用AI视觉分析（Claude Vision）
    - 识别界面元素、流程步骤、代码细节
    - 输出到 extracted/images-content.md
    - 基于识别的细节补充测试用例
 
-3. **严格按执行流程**
+4. **严格按执行流程**
    - 必须首先加载 execution-engine.md
    - 不允许跳过任何步骤，不允许更改执行顺序
    - Step 0.5 需求验证是强制步骤
 
-4. **数据提取完整性**
+5. **数据提取完整性**
    - 优先从 `extracted/prd.json` 读取结构化输入
    - 如 extracted/ 目录不存在，先执行 Step 0 数据提取
    - 技术方案文档必须同时参考
 
-5. **图片处理**
-   - 提取的图片保存到 `extracted/images/`
-   - **必须进行AI视觉分析**，不能仅保存图片
-   - Markdown 中使用相对路径 `./output/images/`
-
 ### 常见错误预防
 
-| 错误场景 | 预防措施 |
-|----------|----------|
-| 操作了错误的需求 | Step 0.5 强制确认需求身份 |
-| 图片分析不充分 | AI视觉分析替代纯OCR |
-| 遗漏技术方案细节 | 强制检查tech-design.md |
-| 覆盖已有用例 | 版本策略检查 |
+| 错误场景 | 后果 | 预防措施 |
+|----------|------|----------|
+| 操作了错误的需求 | 生成错误需求的用例 | Step 0.5 强制确认需求身份 |
+| **忘记提取图片** | 遗漏界面元素测试场景 | 强制检查extracted/images/目录 |
+| **图片未进行AI分析** | 无法识别界面字段和流程 | 强制输出images-content.md |
+| **图片位置错误** | 引用失效、无法查看 | 验证output/images/可访问 |
+| 图片分析不充分 | 测试用例覆盖不足 | AI视觉分析识别所有字段/按钮/流程 |
+| 遗漏技术方案细节 | 接口测试缺失 | 强制检查tech-design.md |
+| 覆盖已有用例 | 版本混乱 | 版本策略检查 |
+
+### 图片处理错误案例分析
+
+**错误场景**：CRM需求生成时未正确处理图片
+
+**问题**：
+1. 没有从Word文档提取内嵌图片
+2. 没有进行AI视觉分析
+3. 图片没有放到output/images/目录
+4. 生成的测试用例缺少界面元素验证
+
+**根因**：
+- Step 0 图片处理流程不明确
+- 没有强制检查点
+- 未建立images-content.md文件
+
+**解决方案**（已更新到流程）：
+1. **新增检查点**：Step 0 增加3个图片处理强制检查点
+2. **新增文档**：references/guides/image-extraction-guide.md
+3. **更新检查清单**：执行检查清单增加8项图片相关检查
+4. **明确流程**：AI视觉分析 → 结构化输出 → 整合到prd.md
 
 ---
 
@@ -354,5 +510,6 @@ step_2_test_generation:
 
 | 日期 | 版本 | 更新内容 |
 |------|------|----------|
+| 2025-04-13 | v1.2 | 补充完整Pattern体系（risk/api/business/error）、新增rules/引擎目录、完善schemas/和quality/ |
 | 2025-04-10 | v1.1 | 新增Step 0.5需求验证，AI视觉分析作为主方案 |
 | 2025-04-10 | v1.0 | 初始版本，9步执行流程 |

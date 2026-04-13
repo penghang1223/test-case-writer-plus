@@ -1,0 +1,50 @@
+{
+  "requirement": {
+    "id": "REQ-003",
+    "title": "商品创建/编辑页配对弹窗优化",
+    "source": "2025_12-【库存-B】商品创建_编辑页配对弹窗优化.docx"
+  },
+  "version": {
+    "number": "v1.1",
+    "created_at": "2025-04-13",
+    "mode": "standard"
+  },
+  "statistics": {
+    "total_cases": 34,
+    "p0_count": 12,
+    "p1_count": 14,
+    "p2_count": 6,
+    "p3_count": 2,
+    "distribution": {
+      "p0_percent": 35,
+      "p1_percent": 41,
+      "p2_percent": 18,
+      "p3_percent": 6
+    }
+  },
+  "coverage": {
+    "features": ["F-001", "F-002", "F-003", "F-004"],
+    "test_methods": ["等价类", "边界值", "状态转换", "错误推测", "并发测试", "数据一致性验证", "UI检查", "易用性测试"],
+    "risk_patterns": ["INV-001", "INV-003", "ORD-001", "DATA-001"]
+  },
+  "quality_checks": {
+    "priority_distribution": "通过",
+    "risk_coverage": "通过",
+    "parameter_coverage": "通过",
+    "structured_assertion": "通过"
+  },
+  "history": [
+    {
+      "version": "v1.0",
+      "created_at": "2025-04-13",
+      "mode": "quick",
+      "total_cases": 30
+    },
+    {
+      "version": "v1.1",
+      "created_at": "2025-04-13",
+      "mode": "standard",
+      "total_cases": 34
+    }
+  ]
+}

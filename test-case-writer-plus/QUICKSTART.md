@@ -46,7 +46,7 @@ AI 自动完成：
 1. 创建需求目录 `requirements/REQ-003-订单功能/`
 2. 复制文档到需求目录 `input/`
 3. 数据提取（Word → Markdown/JSON/YAML）到 `extracted/`
-4. 执行 8 步测试用例生成流程
+4. 执行 9 步测试用例生成流程
 5. 输出到 `output/test-cases/`
 
 **输出位置**：
@@ -110,13 +110,14 @@ AI 自动执行：
 
 ---
 
-## 8 步执行流程
+## 9 步执行流程
 
 完整的测试用例生成流程：
 
 | 步骤 | 名称 | 说明 |
 |------|------|------|
 | Step 0 | 数据提取 | Word → Markdown/JSON/YAML |
+| Step 0.5 | 需求验证 | 确认需求身份，防止操作错误目录 |
 | Step 1 | 理解输入 | 识别业务对象、API、规则 |
 | Step 2 | 选择方法 | 等价类、边界值、场景法等 |
 | Step 3 | 生成用例 | P0/P1/P2/P3 全覆盖 |
@@ -280,6 +281,24 @@ AI 自动执行：
 - **测试模式**：[test-patterns.md](references/patterns/test-patterns.md)
 - **输出规范**：[output-schema.md](references/schemas/output-schema.md)
 - **缺陷分析**：[defect-root-causes.md](references/knowledge/defect-root-causes.md)
+
+---
+
+## 专项测试领域
+
+当输入包含特定关键词时，系统会自动加载对应的专项测试文档：
+
+| 关键词 | 加载文档 | 说明 |
+|--------|---------|------|
+| 性能、并发、大数据量 | [performance-testing.md](references/performance/performance-testing.md) | 性能测试策略 |
+| 安全、SQL注入、XSS、权限 | [security-testing.md](references/security/security-testing.md) | 安全测试指南 |
+| 对账、财务、汇率、手续费 | [reconciliation-testing.md](references/finance/reconciliation-testing.md) | 财务对账测试 |
+| 商品同步、SKU映射、变种 | [product-sync-testing.md](references/products/product-sync-testing.md) | 商品同步测试 |
+| 回归、冒烟测试 | [regression-testing-guide.md](references/regression/regression-testing-guide.md) | 回归测试策略 |
+| 自动化、脚本转化 | [automation-testing-guide.md](references/automation/automation-testing-guide.md) | 自动化测试转化 |
+| 测试数据、数据生成 | [data-generation-guide.md](references/data-generation/data-generation-guide.md) | 测试数据生成 |
+| 缺陷管理、缺陷报告 | [defect-management-guide.md](references/defect-management/defect-management-guide.md) | 缺陷管理规范 |
+| 兼容性、浏览器、移动端 | [compatibility-testing.md](references/compatibility/compatibility-testing.md) | 兼容性测试 |
 
 ---
 

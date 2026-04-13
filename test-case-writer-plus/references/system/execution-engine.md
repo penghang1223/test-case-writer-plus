@@ -53,17 +53,33 @@ extracted/:
   api-schema.yaml:  # API定义（OpenAPI 3.0）
   tech-design.md:   # 技术方案文本（如有）
   tech-design-api.yaml: # 详细接口定义（如有）
-  images-content.md:    # 图片OCR内容汇总（新增）
+  images-content.md:    # 图片AI视觉分析结果（新增）
+  images/:
+    prd/:           # PRD文档提取的图片
+    tech-design/:   # 技术方案文档提取的图片
+
+output/:
+  images/:
+    prd/:           # PRD图片（从extracted复制/链接）
+    tech-design/:   # 技术方案图片（从extracted复制/链接）
 ```
 
 ### 图片提取与分析规则（强制步骤）
 
 ```yaml
 image_extraction:
-  step_1_extract: "从Word/PDF中提取所有内嵌图片到 extracted/images/"
-  step_2_metadata: "生成图片基础信息（尺寸、格式、文件名）"
-  step_3_analysis: "AI视觉分析识别图片内容（主方案），OCR备选"
-  step_4_document: "输出到 extracted/images-content.md"
+  step_1_detect: "检测源文档是否包含图片（Word/PDF/PPT）"
+  step_2_auto_extract: "自动调用脚本提取图片"
+    scripts:
+      - "scripts/extract_images.py - 提取Word/PDF中的内嵌图片"
+    output: "extracted/images/"
+  step_3_auto_docx: "自动调用脚本提取文档内容"
+    scripts:
+      - "scripts/extract_docx.py - Word转Markdown/JSON"
+    output: "extracted/prd.md, extracted/prd.json"
+  step_4_metadata: "生成图片基础信息（尺寸、格式、文件名）"
+  step_5_analysis: "AI视觉分析识别图片内容（主方案），OCR备选"
+  step_6_document: "输出到 extracted/images-content.md"
 
   classification:
     - type: "流程图"
@@ -135,7 +151,7 @@ image_extraction:
     - "代码截图必须识别方法名和SQL"
 ```
 
-### Step 0 输出校验
+### Step 0 输出校验（强制检查点）
 
 ```yaml
 step_0_validation:
@@ -151,23 +167,71 @@ step_0_validation:
     item: "extracted/tech-design.md 存在（如提供技术方案）"
     action: "如input/tech-design/有文件但未提取，重新提取"
 
-  check_4:
-    item: "extracted/images/ 目录存在且非空（如源文档含图片）"
-    action: "如源文档有图片但未提取，重新提取"
+  check_4_image_extraction:
+    item: "【强制】图片提取完整性检查"
+    critical: true  # 关键检查点，不通过则停止
+    validations:
+      - "检测源文档是否包含图片"
+      - "extracted/images/ 目录存在且非空"
+      - "所有图片已复制到正确位置"
+    action_if_missing: "必须重新执行图片提取，不能跳过"
+    blocking: true  # 阻塞性检查，失败则停止流程
 
-  check_5:
-    item: "extracted/images-content.md 存在（如源文档含图片）"
-    action: "如不存在，执行图片AI视觉分析流程"
+  check_5_image_analysis:
+    item: "【强制】图片AI视觉分析检查"
+    critical: true
+    validations:
+      - "extracted/images-content.md 存在且非空"
+      - "包含所有关键图片的分析结果"
+      - "界面截图识别出字段和按钮"
+      - "流程图识别出步骤和分支"
     content_requirements:
       - "图片分类总览表"
       - "关键图片速查表"
       - "每张图片的AI视觉分析结果"
       - "识别出的界面元素、流程步骤、数据字段"
       - "关联测试用例编号（可后续补充）"
+    action_if_missing: "必须执行AI视觉分析，不能跳过"
+    blocking: true
+
+  check_6_image_output:
+    item: "【强制】图片输出位置检查"
+    critical: true
+    validations:
+      - "output/images/ 目录存在（或符号链接）"
+      - "图片可从output/目录访问"
+    action_if_missing: "创建符号链接或复制图片到output/images/"
+    blocking: true
 
   fallback:
     condition: "AI视觉分析不可用"
     action: "使用tesseract OCR作为备选，创建基础images-content.md"
+    note: "即使使用OCR，也必须完成图片分析，不能跳过"
+```
+
+### Step 0 常见错误预防清单
+
+```yaml
+common_mistakes_prevention:
+  mistake_1:
+    description: "忘记提取Word/PDF中的内嵌图片"
+    prevention: "使用python-docx或pypdf提取所有内嵌图片"
+    check: "提取完成后统计图片数量，与文档中描述的图片数量对比"
+
+  mistake_2:
+    description: "图片提取后没有进行AI视觉分析"
+    prevention: "强制要求对每个图片进行AI视觉分析，输出结构化结果"
+    check: "images-content.md必须存在且包含分析结果"
+
+  mistake_3:
+    description: "图片放到了错误的位置"
+    prevention: "extracted/images/存放原始图片，output/images/提供访问"
+    check: "验证图片在output/images/中可访问"
+
+  mistake_4:
+    description: "图片分析结果没有用于生成测试用例"
+    prevention: "Step 4扩展生成时必须参考images-content.md"
+    check: "界面元素、流程步骤必须在测试用例中体现"
 ```
 
 ---
@@ -549,6 +613,12 @@ output_formats:
     description: "XMind 可导入的 Markdown 格式"
     use_case: "思维导图展示、评审"
     import_method: "XMind -> 文件 -> 导入 -> Markdown"
+    format_spec: "references/schemas/output-schema.md#XMind 思维导图格式"
+    critical_rules:
+      - "用例必须使用列表形式: `- TC-XXX：`"
+      - "优先级放在用例属性中: `  - **优先级**: P0`"
+      - "模块带优先级标签: `## 一、[P0] 模块名`"
+      - "禁止用标题形式写用例: `### TC-XXX-P0:`"
 ```
 
 ### 输出结构
@@ -616,14 +686,29 @@ output_structure:
 
 ## 执行检查清单
 
-- [ ] Step 0: 数据提取完成？图片OCR完成？
+### Step 0 数据提取（关键检查点）
+- [ ] **【强制】Word/PDF文档已提取为Markdown**
+- [ ] **【强制】JSON结构化数据已生成**
+- [ ] **【强制】检测源文档是否包含图片 → 如有则继续以下检查**
+- [ ] **【强制】图片已提取到 extracted/images/ 目录**
+- [ ] **【强制】图片已复制/链接到 output/images/ 目录**
+- [ ] **【强制】AI视觉分析已完成，结果保存到 images-content.md**
+- [ ] **【强制】界面截图识别出字段、按钮、表单**
+- [ ] **【强制】流程图识别出步骤、分支、异常路径**
+- [ ] **【强制】图片分析结果已整合到prd.md**
+
+### Step 1-3 分析与路由
 - [ ] Step 1: 输入分类完成？业务对象识别完成？
 - [ ] Step 2: 从 pattern-registry.md 获取路由规则？
 - [ ] Step 3: Risk Pattern 智能匹配完成？
-- [ ] Step 4: 扩展引擎执行完成？预算检查通过？
+
+### Step 4-6 生成与优化
+- [ ] Step 4: 扩展引擎执行完成？预算检查通过？**【必须参考images-content.md】**
 - [ ] Step 5: 去重与规范化完成？
 - [ ] Step 6: 优先级判定完成？分布达标？
- [ ] Step 7: 4项覆盖率验证完成？达标？
+
+### Step 7-8 验证与输出
+- [ ] Step 7: 4项覆盖率验证完成？达标？
 - [ ] Step 8: 版本控制完成？格式化输出完成？
 - [ ] Step 8: 输出文件命名符合规范？
 - [ ] Step 8: test-cases/README.md 已创建？
@@ -634,6 +719,8 @@ output_structure:
 
 执行时按以下顺序加载文档：
 
+### 强制加载（必须加载）
+
 1. **execution-engine.md** — 执行入口，读取执行流程
 2. **pattern-registry.md** — 获取 Pattern 路由和冲突解决规则
 3. **quality-checks.md** — 加载4项强制校验规则
@@ -641,6 +728,59 @@ output_structure:
 5. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
 6. **error-patterns.md** — 加载错误模式（Level 3）
 7. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+
+### 按需加载（根据输入关键词智能匹配）
+
+在 Step 1 输入分类阶段，分析用户输入的关键词，匹配以下专项测试文档：
+
+```yaml
+on_demand_loading:
+  trigger_keywords:
+    performance:
+      keywords: ["性能", "并发", "大数据量", "响应时间", "压力测试", "负载测试"]
+      document: "references/performance/performance-testing.md"
+      priority: "P0"
+      
+    security:
+      keywords: ["安全", "SQL注入", "XSS", "权限", "加密", "越权", "认证", "授权"]
+      document: "references/security/security-testing.md"
+      priority: "P0"
+      
+    reconciliation:
+      keywords: ["对账", "财务", "汇率", "手续费", "结算", "佣金", "退款对账"]
+      document: "references/finance/reconciliation-testing.md"
+      priority: "P0"
+      
+    product_sync:
+      keywords: ["商品同步", "SKU映射", "变种", "多平台同步", "图片上传", "SKU配对"]
+      document: "references/products/product-sync-testing.md"
+      priority: "P0"
+      
+    regression:
+      keywords: ["回归", "冒烟测试", "影响分析", "历史缺陷", "版本验证"]
+      document: "references/regression/regression-testing-guide.md"
+      priority: "P1"
+      
+    automation:
+      keywords: ["自动化", "脚本转化", "数据驱动", "页面对象", "CI/CD", "Playwright", "Selenium"]
+      document: "references/automation/automation-testing-guide.md"
+      priority: "P1"
+      
+    data_generation:
+      keywords: ["测试数据", "数据生成", "数据脱敏", "正交实验", "数据驱动"]
+      document: "references/data-generation/data-generation-guide.md"
+      priority: "P1"
+      
+    defect_management:
+      keywords: ["缺陷管理", "缺陷报告", "缺陷分级", "缺陷跟踪", "缺陷统计"]
+      document: "references/defect-management/defect-management-guide.md"
+      priority: "P2"
+      
+    compatibility:
+      keywords: ["兼容性", "浏览器", "移动端", "分辨率", "操作系统", "浏览器兼容"]
+      document: "references/compatibility/compatibility-testing.md"
+      priority: "P2"
+```
 
 ---
 

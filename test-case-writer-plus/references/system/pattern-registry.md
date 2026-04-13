@@ -570,6 +570,158 @@ query_interface:
 
 ---
 
+## 专项测试领域 Pattern
+
+### 按需加载规则
+
+当用户输入包含特定关键词时，触发对应专项测试领域的 Pattern 加载。
+
+```yaml
+specialized_testing_patterns:
+  description: "专项测试领域 Pattern，根据输入关键词智能匹配"
+  priority: "LEVEL_2"
+  apply_rule: "APPLY when trigger_keywords match"
+  
+  patterns:
+    # 性能测试
+    PerformanceTesting:
+      name: "性能测试"
+      source: "references/performance/performance-testing.md"
+      trigger_keywords: ["性能", "并发", "大数据量", "响应时间", "压力测试", "负载测试", "吞吐量", "TPS", "QPS"]
+      priority: "P0"
+      min_cases: 5
+      categories:
+        - "大数据量测试"
+        - "高并发测试"
+        - "响应时间测试"
+        - "内存与资源测试"
+        
+    # 安全测试
+    SecurityTesting:
+      name: "安全测试"
+      source: "references/security/security-testing.md"
+      trigger_keywords: ["安全", "SQL注入", "XSS", "权限", "加密", "越权", "认证", "授权", "CSRF", "敏感数据"]
+      priority: "P0"
+      min_cases: 5
+      categories:
+        - "身份认证与授权"
+        - "数据加密"
+        - "SQL注入防护"
+        - "XSS防护"
+        - "权限控制"
+        - "敏感数据保护"
+        
+    # 财务对账测试
+    ReconciliationTesting:
+      name: "财务对账测试"
+      source: "references/finance/reconciliation-testing.md"
+      trigger_keywords: ["对账", "财务", "汇率", "手续费", "结算", "佣金", "退款对账", "平台对账", "金额计算"]
+      priority: "P0"
+      min_cases: 4
+      categories:
+        - "平台对账测试"
+        - "订单金额校验"
+        - "汇率转换测试"
+        - "退款对账测试"
+        - "手续费测试"
+        
+    # 商品同步测试
+    ProductSyncTesting:
+      name: "商品同步测试"
+      source: "references/products/product-sync-testing.md"
+      trigger_keywords: ["商品同步", "SKU映射", "变种", "多平台同步", "图片上传", "SKU配对", "商品发布"]
+      priority: "P0"
+      min_cases: 4
+      categories:
+        - "SKU映射测试"
+        - "图片上传测试"
+        - "变种处理测试"
+        - "多平台商品同步"
+        - "商品数据校验"
+        
+    # 回归测试
+    RegressionTesting:
+      name: "回归测试"
+      source: "references/regression/regression-testing-guide.md"
+      trigger_keywords: ["回归", "冒烟测试", "影响分析", "历史缺陷", "版本验证", "全量回归"]
+      priority: "P1"
+      min_cases: 3
+      categories:
+        - "回归测试用例选择"
+        - "冒烟测试设计"
+        - "回归测试执行流程"
+        
+    # 自动化测试
+    AutomationTesting:
+      name: "自动化测试"
+      source: "references/automation/automation-testing-guide.md"
+      trigger_keywords: ["自动化", "脚本转化", "数据驱动", "页面对象", "CI/CD", "Playwright", "Selenium", "自动化框架"]
+      priority: "P1"
+      min_cases: 3
+      categories:
+        - "测试用例到自动化脚本转化"
+        - "自动化测试框架选择"
+        - "测试数据驱动"
+        
+    # 测试数据生成
+    DataGeneration:
+      name: "测试数据生成"
+      source: "references/data-generation/data-generation-guide.md"
+      trigger_keywords: ["测试数据", "数据生成", "数据脱敏", "正交实验", "数据驱动", "边界数据", "异常数据"]
+      priority: "P1"
+      min_cases: 3
+      categories:
+        - "测试数据分类"
+        - "测试数据生成策略"
+        - "测试数据脱敏规范"
+        
+    # 缺陷管理
+    DefectManagement:
+      name: "缺陷管理"
+      source: "references/defect-management/defect-management-guide.md"
+      trigger_keywords: ["缺陷管理", "缺陷报告", "缺陷分级", "缺陷跟踪", "缺陷统计", "缺陷分析"]
+      priority: "P2"
+      min_cases: 2
+      categories:
+        - "缺陷分级标准"
+        - "缺陷报告模板"
+        - "缺陷跟踪流程"
+        
+    # 兼容性测试
+    CompatibilityTesting:
+      name: "兼容性测试"
+      source: "references/compatibility/compatibility-testing.md"
+      trigger_keywords: ["兼容性", "浏览器", "移动端", "分辨率", "操作系统", "浏览器兼容", "设备兼容"]
+      priority: "P2"
+      min_cases: 2
+      categories:
+        - "浏览器兼容性测试"
+        - "屏幕分辨率适配测试"
+        - "移动端兼容性测试"
+        - "操作系统兼容性测试"
+```
+
+### 关键词匹配优先级
+
+```yaml
+keyword_matching_priority:
+  rule: "多关键词匹配时，取最高优先级"
+  examples:
+    - input: "测试订单功能的性能和并发"
+      matched: ["PerformanceTesting"]
+      reason: "包含'性能'、'并发'关键词"
+      
+    - input: "商品同步到多平台，需要SKU映射"
+      matched: ["ProductSyncTesting"]
+      reason: "包含'商品同步'、'SKU映射'、'多平台'关键词"
+      
+    - input: "财务对账功能的安全测试"
+      matched: ["ReconciliationTesting", "SecurityTesting"]
+      reason: "同时匹配财务和安全关键词，两者都加载"
+```
+
+---
+
 ## 注意事项
 
 - 本文档是**Pattern 注册中心**，是 Pattern 的"唯一真相来源"
@@ -577,3 +729,4 @@ query_interface:
 - Pattern 冲突按优先级规则解决
 - Risk Pattern 是最高优先级，**强制执行**
 - Pattern 组合必须满足最小用例数量要求
+- **专项测试领域 Pattern 按需加载**，仅在输入匹配关键词时触发

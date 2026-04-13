@@ -19,98 +19,183 @@ This is a **test case generation skill** for Claude Code, specializing in cross-
 为 "input/prd/订单功能PRD.docx" 生成测试用例
 ```
 
-## Architecture
+---
 
-### Knowledge Structure
+## 技能调用流程（9步 + 验证）
+
+完整的测试用例生成流程遵循以下步骤：
+
+```
+输入 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类 → Step2:Pattern路由
+     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范 → Step6:优先级判定
+     → Step7:覆盖验证 → Step8:输出格式化 → 输出测试用例集
+```
+
+| 步骤 | 名称 | 职责 | 关键输出 |
+|------|------|------|----------|
+| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片AI分析 | extracted/prd.json, images-content.md |
+| **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
+| Step 1 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
+| Step 2 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
+| Step 3 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases |
+| Step 4 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
+| Step 5 | 去重规范 | 去重、规范化 | unique_cases |
+| Step 6 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
+| Step 7 | 覆盖验证 | 4项强制校验 | coverage_report |
+| Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
+
+### 执行入口
+
+**主技能文件**: `test-case-writer-plus/SKILL.md`
+**执行引擎**: `test-case-writer-plus/references/system/execution-engine.md`
+
+AI 必须首先加载 `execution-engine.md`，然后按顺序执行各步骤。
+
+---
+
+## 文档架构与加载顺序
+
+### 完整文档结构
 
 ```
 test-case-writer-plus/
-├── SKILL.md                    # Main skill definition - START HERE
-├── QUICKSTART.md               # 5-minute getting started guide
-├── test-case-writer-pro/       # Skill directory
-│   ├── SKILL.md                # Main skill definition
-│   ├── QUICKSTART.md           # Quick start guide
-│   ├── assets/                 # Test case templates
-│   ├── references/             # Reference documentation
-│   └── scripts/                # Future scripts
-│   ├── base/                   # Testing fundamentals (methods, models)
-│   ├── patterns/               # Test patterns and scenarios
-│   ├── schemas/                # Output format specifications
-│   ├── platforms/upseller/     # UpSeller ERP platform specifics
-│   └── [other domains]/        # Security, performance, finance, etc.
+├── SKILL.md                              # 主技能入口（轻量级引导）
+├── QUICKSTART.md                         # 快速开始指南
+├── OPERATIONS.md                         # 操作指引
+├── CLAUDE.md                             # 本文件
+│
+├── scripts/                              # 【辅助脚本】
+│   ├── extract_docx.py                   # Word文档提取工具
+│   └── extract_images.py                 # 图片提取与AI分析工具
+│
+└── references/
+    ├── system/                           # 系统核心（P0必须加载）
+    │   ├── execution-engine.md           # 9步执行流程（唯一入口）
+    │   └── pattern-registry.md           # Pattern路由注册中心
+    │
+    ├── patterns/                         # Pattern层（按优先级加载）
+    │   ├── risk-patterns.md              # 19种风险模式（LEVEL_1，强制应用）
+    │   ├── api-test-patterns.md          # 8种API模式（LEVEL_2）
+    │   ├── business-test-patterns.md     # 7种业务模式（LEVEL_2）
+    │   ├── error-patterns.md             # 10种错误模式（LEVEL_3）
+    │   └── test-patterns.md              # 基础测试模式
+    │
+    ├── rules/                            # 规则与引擎
+    │   ├── generation-engine.md          # 用例生成规则
+    │   ├── coverage-engine.md            # 覆盖率验证引擎
+    │   └── priority-engine.md            # 优先级判定引擎
+    │
+    ├── schemas/                          # 格式规范
+    │   ├── input-schema.md               # 输入格式规范
+    │   ├── output-schema.md              # 输出格式规范
+    │   └── modes-config.md               # 工作模式配置（快速/标准/深度）
+    │
+    ├── quality/                          # 质量保障
+    │   ├── quality-checks.md             # 4项强制质量校验
+    │   ├── deduplicate-guide.md          # 用例去重策略
+    │   └── normalize-guide.md            # 格式规范化
+    │
+    ├── guides/                           # 【新增】操作指南
+    │   └── image-extraction-guide.md     # 图片提取与分析指南
+    │
+    ├── base/                             # 测试基础
+    │   ├── test-methods.md               # 测试方法论
+    │   └── business-models.md            # 业务模型抽象
+    │
+    ├── platforms/                        # 平台特定规则
+    │   └── upseller/                     # UpSeller平台
+    │       ├── platform-rules.md
+    │       ├── business-scenarios.md
+    │       ├── vip-subscription.md
+    │       ├── procurement.md
+    │       └── tax-compliance.md
+    │
+    ├── knowledge/                        # 知识支撑
+    │   └── defect-root-causes.md         # 缺陷根因分析
+    │
+    └── [其他专业领域]/
+        ├── automation/
+        ├── compatibility/
+        ├── finance/
+        ├── performance/
+        ├── security/
+        └── ...
 ```
 
-### Two-Layer Architecture
+### 文档加载顺序
 
-1. **Generic Layer** (`test-case-writer-pro/references/base/`): Universal testing methodologies
-   - `test-methods.md` - Equivalence class, boundary value, state transition, etc.
-   - `business-models.md` - Order, inventory, payment domain models
+执行时按以下顺序加载文档：
 
-2. **Platform Layer** (`test-case-writer-pro/references/platforms/`): Platform-specific rules
-   - `upseller/platform-rules.md` - VIP tiers, procurement, tax compliance (NF-e/CFDI)
-   - `upseller/business-scenarios.md` - Platform business flows
+1. **execution-engine.md** — 执行入口，读取9步执行流程
+2. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
+3. **quality-checks.md** — 加载4项强制校验规则
+4. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
+5. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
+6. **error-patterns.md** — 加载错误模式（Level 3）
+7. **generation-engine.md** — 加载用例生成规则
+8. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
+9. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+10. **modes-config.md** — 加载工作模式配置
 
-### Platform Auto-Detection
+---
 
-The skill automatically detects platform type from keywords:
-- **UpSeller**: "UpSeller", "VIP套餐", "采购单", "NF-e", "CFDI"
-- **Generic**: No specific platform identifiers
+## 核心执行约束
 
-## Core Workflow (5 Steps)
+### 强制规则
 
-When processing a test case generation request:
+| 约束 | 规则 | 违规后果 |
+|------|------|----------|
+| 约束1 | 必须首先加载 execution-engine.md | 执行失败 |
+| 约束2 | 必须从 pattern-registry.md 获取路由规则 | 执行失败 |
+| 约束3 | Step 0.5 需求验证必须执行（防误操作） | 执行失败 |
+| 约束4 | Risk Pattern 必须智能匹配 | 执行失败 |
+| 约束5 | Step 5 去重与规范化是强制步骤 | 执行失败 |
+| 约束6 | Step 7 4项覆盖率验证必须执行 | 执行失败 |
+| 约束7 | 输出文件必须遵循命名规范 | 执行失败 |
 
-1. **Understand Input**: Parse API/PRD for parameters, constraints, state transitions
-2. **Select Methods**: Choose testing methods based on input characteristics
-3. **Generate Cases**: Apply templates to generate P0/P1/P2/P3 test cases
-4. **Deduplicate & Prioritize**: Merge duplicates, ensure 20-60 cases per interface
-5. **Format Output**: Generate in requested format (default: Markdown)
+### 关键纪律（按重要性排序）
 
-## Key Testing Methods
+#### 1. 【最高优先级】图片处理强制流程（最容易遗漏）
 
-| Method | When to Use | Required Combo |
-|--------|-------------|----------------|
-| Equivalence Class + Boundary Value | Input parameters with ranges/constraints | Always paired |
-| State Transition | Objects with state machines (orders, inventory) | + Error Guessing |
-| Scenario Method | End-to-end user flows | Optional |
-| Invariant Validation | Data consistency constraints | DDD modeling |
-| Idempotency Testing | Distributed/retry scenarios | High priority |
-| Concurrency Testing | Resource competition scenarios | Lock verification |
+**⚠️ 这是最容易被遗漏的步骤，必须严格执行**：
 
-## Output Formats
+- **检测**：检查源文档是否包含图片（Word/PDF/PPT）
+- **提取**：提取所有内嵌图片到 `extracted/images/`
+- **分析**：对每个图片进行AI视觉分析，识别界面元素、流程步骤
+- **输出**：分析结果保存到 `extracted/images-content.md`
+- **同步**：确保图片可在 `output/images/` 访问（复制或符号链接）
+- **整合**：生成测试用例时必须参考 `images-content.md`
 
-Supported formats (user specifies, default is Markdown):
-- **Markdown** - Documentation, version control
-- **Excel** - Double-sheet structure for test management tools
-- **JSON** - CI/CD automation integration
-- **CSV** - Data analysis
-- **XMind Markdown** - Mind map visualization
+**检查点**：
+- [ ] `extracted/images/` 目录存在且非空
+- [ ] `extracted/images-content.md` 存在且包含详细分析
+- [ ] 界面截图识别出所有字段、按钮、表单
+- [ ] 流程图识别出所有步骤、分支、异常路径
+- [ ] `output/images/` 可正常访问
 
-Format specifications: `test-case-writer-pro/references/schemas/output-schema.md`
+**参考文档**：`references/guides/image-extraction-guide.md`
 
-## Invariant Checklist (Must-Generate)
+#### 2. Step 0.5 需求验证（强制）
+- 读取 extracted/prd.json 确认需求名称
+- 向用户确认当前操作的需求
+- 检查当前目录是否与需求匹配
+- **不确认不继续**
 
-For every business module, generate these test cases:
+#### 3. AI视觉分析优先于OCR
+- PRD图片必须使用AI视觉分析（Claude Vision）
+- 识别界面元素、流程步骤、代码细节
+- 输出到 extracted/images-content.md
 
-| Type | Template | Priority |
-|------|----------|----------|
-| Uniqueness | `{entity}-{condition} duplicate blocked` | P0 |
-| State Legality | `{entity}-illegal {state} operation blocked` | P0 |
-| Association Integrity | `{entity}-associated {object} missing handling` | P0 |
-| Concurrency Safety | `concurrent {operation} on {entity} - data consistency` | P0 |
-| Idempotency | `{operation} then repeat {operation} - idempotent` | P0 |
-| Cross-tenant Isolation | `cross-account access to {entity} blocked` | P1 |
+#### 4. 严格按执行流程
+- 不允许跳过任何步骤
+- 不允许更改执行顺序
+- 必须从 pattern-registry.md 获取路由
 
-## Priority Definitions
+---
 
-- **P0**: Core functions, high-risk scenarios (30%+ of cases, must execute)
-- **P1**: Important functions, boundary scenarios (should execute)
-- **P2**: Secondary functions, exception scenarios (recommended)
-- **P3**: Edge cases, optimization suggestions (optional)
+## 数据流架构
 
-## Data Flow Architecture
-
-### Directory Structure
+### 目录结构
 
 ```
 test-case-writer-plus/
@@ -126,142 +211,223 @@ test-case-writer-plus/
 │       │   ├── prd.md               # Word → Markdown
 │       │   ├── prd.json             # 结构化数据
 │       │   ├── api-schema.yaml      # API定义
-│       │   └── images/              # 提取的图片
+│       │   ├── images/              # 提取的图片
+│       │   └── images-content.md    # 图片AI分析结果
 │       └── output/                  # 生成的测试用例
 │           ├── test-cases/          # 始终指向最新版本
 │           ├── images/              # 符号链接
 │           ├── version-report.md    # 版本差异报告
 │           └── versions/            # 版本历史
 │
-└── test-case-writer-pro/            # Skill目录
-    ├── references/                  # 参考文档
-    └── assets/                      # 模板资源
+└── references/                      # 技能参考文档
 ```
 
-### Data Flow Workflow
+### 输入来源优先级
+
+1. **`extracted/prd.json`** — 首选（结构化数据）
+2. **`extracted/prd.md`** — 次选（完整文本，含图片引用）
+3. **`extracted/images-content.md`** — 图片分析结果（如PRD含图片）
+4. **`input/prd/*.docx`** — 备选（原始Word，需提取）
+
+**技术方案输入优先级**：
+1. **`extracted/tech-design-api.yaml`** — 首选（详细接口定义）
+2. **`extracted/tech-design.md`** — 次选（技术方案文本）
+3. **`input/tech-design/*.docx`** — 备选（原始技术方案）
+
+---
+
+## 4项强制校验（Step 7）
+
+输出测试用例前必须执行以下校验：
+
+### 校验 1：优先级分布检查
+
+| 模式 | P0目标 | P1目标 | P2目标 | P3目标 |
+|------|--------|--------|--------|--------|
+| 快速 | ≤45% | ≥30% | ≥15% | ≥0% |
+| 标准 | 25-40% | 30-45% | 15-30% | 5-15% |
+| 深度 | 20-30% | 25-35% | 20-30% | 15-25% |
+
+### 校验 2：风险覆盖检查
+
+- 业务对象 = Inventory → 至少触发 INV-001/INV-002/INV-003 中 2 个
+- 业务对象 = Order → 至少触发 ORD-001/ORD-002/ORD-003 中 2 个
+- 业务对象 = Payment → 至少触发 PAY-001/PAY-002 中 1 个
+- 涉及并发操作 → 必须有 ≥ 2 条并发用例
+- 涉及数据写入 → 必须有 ≥ 1 条数据一致性用例
+
+### 校验 3：参数覆盖检查
+
+- 边界值：min, max, min-1, max+1（数值型参数）
+- 枚举值：所有合法值 + 1 个非法值（枚举型参数）
+- 必填：参数缺失场景
+
+### 校验 4：结构化断言检查
+
+- P0/P1 用例必须包含结构化断言
+- 断言类型：SQL、Response、State、DB
+
+---
+
+## 不变性检查清单（Must-Generate）
+
+每个业务模块必须生成以下测试用例：
+
+| 类型 | 模板 | 优先级 |
+|------|------|--------|
+| 唯一性 | `{entity}-{condition} duplicate blocked` | P0 |
+| 状态合法性 | `{entity}-illegal {state} operation blocked` | P0 |
+| 关联完整性 | `{entity}-associated {object} missing handling` | P0 |
+| 并发安全性 | `concurrent {operation} on {entity} - data consistency` | P0 |
+| 幂等性 | `{operation} then repeat {operation} - idempotent` | P0 |
+| 跨租户隔离 | `cross-account access to {entity} blocked` | P1 |
+
+---
+
+## 优先级定义
+
+- **P0**: 核心功能、高风险场景（资金/库存/状态/并发）
+- **P1**: 重要功能、边界场景、异常处理
+- **P2**: 次要功能、UI展示、配置类
+- **P3**: 边缘场景、极端异常、低频操作
+
+---
+
+## 输出格式
+
+支持格式（用户指定，默认Markdown）：
+- **Markdown** - 标准文档格式
+- **XMind Markdown** - 思维导图导入格式
+- **Excel** - 测试管理工具格式
+- **JSON** - CI/CD集成格式
+- **CSV** - 数据分析格式
+
+**文件命名规范**（强制）：
+```
+{需求名}-v{版本号}-{格式标识}.{扩展名}
+
+示例：
+订单支持更改商品配对信息-v2.0-xmind.md
+库存同步功能-v1.1-excel.xlsx
+```
+
+---
+
+## 版本控制
+
+### 版本命名
+
+格式：`v{major}.{minor}_{YYYYMMDD}`
+
+| 变更类型 | 版本升级 | 示例 |
+|----------|----------|------|
+| 重大变更 | Major +1 | v1.0 → v2.0 |
+| 功能增强 | Minor +1 | v1.0 → v1.1 |
+
+### 版本目录结构
 
 ```
-用户拖放文件到 input/
-         ↓
-创建/识别 requirements/REQ-XXX-需求名称/
-         ↓
-Step 0: 数据提取
-  - Word → Markdown (prd.md)
-  - Word → JSON (prd.json)
-  - 图片提取到 extracted/images/
-         ↓
-Step 1-5: 测试用例生成（SKILL.md 5步流程）
-         ↓
-Step 6: 覆盖验证（4项强制校验）
-Step 7: 版本归档
-         ↓
-输出到 output/test-cases/（始终最新）
+output/
+├── test-cases/              # 始终指向最新版本（简化文件名）
+├── images/                  # 符号链接到 extracted/images/
+├── version-report.md        # 版本差异报告
+└── versions/                # 版本历史
+    ├── v1.0_20240410/
+    │   ├── test-cases/
+    │   └── version-meta.yaml
+    └── v1.1_20240415/
+        ├── test-cases/
+        └── version-meta.yaml
 ```
 
-### Input Source Priority
+---
 
-When reading requirements, select input source in this order:
+## 常用操作
 
-1. **`extracted/prd.json`** — Preferred (structured data)
-2. **`extracted/prd.md`** — Secondary (full text with images)
-3. **`input/prd/*.docx`** — Fallback (raw Word, needs extraction)
+### 创建新需求
 
-## Common File Operations
-
-Since this is a documentation/knowledge base project:
-
-- **No build process** - Pure Markdown documentation
-- **No tests to run** - Knowledge base is consumed by Claude Code
-- **Edit SKILL.md** when updating core workflows
-- **Add templates** to `test-case-writer-pro/assets/templates/` for new scenario types
-- **Add platform docs** to `test-case-writer-pro/references/platforms/{platform}/` for new platforms
-
-### Working with Requirements
-
-**Create new requirement:**
 ```bash
-# User places file in input/
+# 用户放置文件到 input/
 cp "PRD.docx" input/prd/
 
-# Or create manually
-mkdir -p "requirements/REQ-XXX-需求名称"/{input/{prd,tech-design},extracted,output/{test-cases,images}}
+# AI自动创建目录结构
+mkdir -p "requirements/REQ-XXX-需求名称"/{input/{prd,tech-design},extracted,output/{test-cases,images,versions}}
 ```
 
-**Check requirement status:**
+### 检查需求状态
+
 ```bash
-ls requirements/                          # List all requirements
-ls requirements/REQ-001-*/extracted/      # Check extracted data
-ls requirements/REQ-001-*/output/         # Check generated test cases
+ls requirements/                          # 列出所有需求
+ls requirements/REQ-001-*/extracted/      # 检查提取的数据
+ls requirements/REQ-001-*/output/         # 检查生成的测试用例
+cat requirements/REQ-XXX-*/output/version-report.md  # 查看版本历史
 ```
 
-**View version history:**
+### 手动数据提取
+
 ```bash
-cat requirements/REQ-XXX-*/output/version-report.md
-ls requirements/REQ-XXX-*/output/versions/
+# Word 转 Markdown + 提取图片
+cd "requirements/REQ-XXX-需求名称"
+pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract-media="extracted/images"
 ```
 
-## Version Control
+---
 
-### Version Detection
+## 平台特定规则
 
-Compare input/ files with last version hash:
-- Change detected → Trigger new version creation
-- No change → Continue with existing version
+当关键词指示UpSeller上下文时，参考以下文件：
+- `references/platforms/upseller/platform-rules.md` - 业务规则和不变性
+- `references/platforms/upseller/business-scenarios.md` - 平台业务场景
+- `references/platforms/upseller/vip-subscription.md` - VIP套餐测试
+- `references/platforms/upseller/procurement.md` - 采购单测试
+- `references/platforms/upseller/tax-compliance.md` - NF-e/CFDI税务测试
 
-### Version Naming
+---
 
-Format: `v{major}.{minor}_{YYYYMMDD}`
+## 注意事项
 
-| Change Type | Version Bump | Example |
-|-------------|--------------|---------|
-| Major change | Major +1 | v1.0 → v2.0 |
-| Feature enhancement | Minor +1 | v1.0 → v1.1 |
+### 关键执行纪律
 
-### Version Directory Structure
+1. **不要直接读取 Pattern 文件** — 必须通过 pattern-registry.md 路由
+2. **Step 0.5 需求验证是强制步骤** — 不确认不继续
+3. **AI视觉分析优先于OCR** — PRD图片必须使用AI视觉分析
+4. **技术方案文档必须同时参考** — 存在tech-design时必须参考
+5. **严格遵循文件命名规范** — 版本号+格式标识必须包含
 
-```
-output/versions/v1.1_20240415/
-├── test-cases/              # Archived test cases
-├── extracted/               # Archived extracted data
-└── version-meta.yaml        # Version metadata
-```
+### 常见错误预防
 
-### Version Report
+| 错误场景 | 后果 | 预防措施 |
+|----------|------|----------|
+| 操作了错误的需求 | 生成错误需求的用例 | Step 0.5 强制确认需求身份 |
+| **忘记提取图片** | 遗漏界面元素测试场景 | 强制检查extracted/images/目录 |
+| **图片未进行AI分析** | 无法识别界面字段和流程 | 强制输出images-content.md |
+| **图片位置错误** | 引用失效、无法查看 | 验证output/images/可访问 |
+| 图片分析不充分 | 测试用例覆盖不足 | AI视觉分析识别所有字段/按钮/流程 |
+| 遗漏技术方案细节 | 接口测试缺失 | 强制检查tech-design.md |
+| Pattern直接访问 | 路由错误 | 必须通过registry路由 |
+| 输出命名不规范 | 版本混乱 | 强制使用{需求}-v{版本}-{格式}格式 |
 
-`output/version-report.md` contains:
-- Change summary (added/modified/removed)
-- Test case impact analysis
-- Statistics comparison between versions
-- Recommended actions
+### 图片处理错误案例分析（CRM需求）
 
-### Workflow: PRD Update
+**问题**：
+1. 没有从Word文档提取内嵌图片
+2. 没有进行AI视觉分析
+3. 图片没有放到output/images/目录
+4. 生成的测试用例缺少界面元素验证
 
-```
-1. User: "Regenerate test cases for updated PRD"
-2. AI detects existing version v1.0
-3. AI compares input/ with v1.0
-4. AI creates v1.1_YYYYMMDD
-5. AI regenerates test cases
-6. AI generates version-report.md
-7. output/test-cases/ points to latest
-```
+**解决方案**（已更新到流程）：
+1. **新增检查点**：Step 0 增加3个图片处理强制检查点
+2. **新增文档**：`references/guides/image-extraction-guide.md`
+3. **新增脚本**：`scripts/extract_images.py`
+4. **更新检查清单**：执行检查清单增加8项图片相关检查
 
-## Working with UpSeller Platform
+---
 
-When keywords indicate UpSeller context, reference these files:
-- `test-case-writer-pro/references/platforms/upseller/platform-rules.md` - Business rules & invariants
-- `test-case-writer-pro/references/platforms/upseller/business-scenarios.md` - Platform scenarios
-- `test-case-writer-pro/references/platforms/upseller/vip-subscription.md` - VIP tier testing
-- `test-case-writer-pro/references/platforms/upseller/procurement.md` - Purchase order testing
-- `test-case-writer-pro/references/platforms/upseller/tax-compliance.md` - NF-e/CFDI tax testing
-- `test-case-writer-pro/assets/templates/upseller-*.md` - Platform-specific test case templates
+## 更新记录
 
-## Quality Checklist
-
-After generating test cases, verify:
-- [ ] Case ID format correct and unique (TC-{MODULE}-{NNN})
-- [ ] P0 cases cover all invariants (uniqueness, state legality, concurrency)
-- [ ] 20-60 cases per interface with ≥30% P0
-- [ ] Steps are specific and executable
-- [ ] Expected results are verifiable (HTTP codes, DB states, events)
-- [ ] Format matches user request
+| 日期 | 版本 | 更新内容 |
+|------|------|----------|
+| 2025-04-13 | v2.1 | **强化图片处理流程**：新增image-extraction-guide.md、extract_images.py脚本、Step 0增加3个图片处理强制检查点 |
+| 2025-04-13 | v2.0 | 补充完整文档架构，新增rules/、完整schemas/、quality/目录 |
+| 2025-04-10 | v1.1 | 新增Step 0.5需求验证，AI视觉分析作为主方案 |
+| 2025-04-10 | v1.0 | 初始版本，9步执行流程 |

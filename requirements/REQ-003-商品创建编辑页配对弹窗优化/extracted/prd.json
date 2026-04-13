@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "title": "商品创建/编辑页配对弹窗优化",
+    "source": "2025_12-【库存-B】商品创建_编辑页配对弹窗优化.docx",
+    "version": "1.0",
+    "platform": "UpSeller",
+    "module": "库存管理-商品配对",
+    "requirement_id": "REQ-003",
+    "extracted_at": "2025-04-13"
+  },
+  "business_objects": [
+    "Product",
+    "StoreSKU",
+    "SKU_Pairing"
+  ],
+  "features": [
+    {
+      "id": "F-001",
+      "name": "配对弹窗默认筛选优化",
+      "description": "首次进入弹窗，不再查询所有产品数据，【配对筛选】默认展示【未配对】",
+      "priority": "P1",
+      "rules": [
+        "顶部筛选框保持不变",
+        "配对筛选默认改为【未配对】（原默认是【全部】）",
+        "搜索项跟随所选平台变更"
+      ]
+    },
+    {
+      "id": "F-002",
+      "name": "空状态文案优化",
+      "description": "无数据时展示引导性空状态文案",
+      "priority": "P1",
+      "rules": [
+        "文案内容：请搜索后选择需要配对的店铺 SKU；若无结果请检查是否存在未配对的店铺 SKU"
+      ]
+    },
+    {
+      "id": "F-003",
+      "name": "已选择下拉交互保留",
+      "description": "保留已选择SKU的下拉展示交互",
+      "priority": "P1"
+    },
+    {
+      "id": "F-004",
+      "name": "搜索回显内容",
+      "description": "搜索后的结果回显保持现状",
+      "priority": "P2"
+    }
+  ],
+  "ui_elements": {
+    "filters": [
+      {"name": "平台选择", "type": "dropdown", "default": "跟随店铺平台"},
+      {"name": "店铺选择", "type": "dropdown", "default": "All Stores"},
+      {"name": "配对筛选", "type": "dropdown", "default": "Un Map（未配对）", "options": ["全部", "已配对", "未配对"]},
+      {"name": "搜索框", "type": "search", "placeholder": "SKU搜索"}
+    ],
+    "actions": [
+      {"name": "搜索", "type": "button", "icon": "放大镜"},
+      {"name": "Cancel", "type": "button", "style": "secondary"},
+      {"name": "Map", "type": "button", "style": "primary"}
+    ],
+    "empty_state": {
+      "icon": "空盒子图标",
+      "title": "",
+      "description": "请搜索后选择需要配对的店铺 SKU；若无结果请检查是否存在未配对的店铺 SKU"
+    },
+    "selected_panel": {
+      "trigger": "Selected 0 下拉",
+      "content": "已选择的SKU列表",
+      "actions": ["Remove", "Remove Todos"]
+    }
+  },
+  "images": [
+    {
+      "filename": "image1.png",
+      "type": "界面截图",
+      "description": "Map Store SKU弹窗空状态界面",
+      "elements": [
+        "标题：Map Store SKU",
+        "平台选择下拉：Mercado Libre",
+        "店铺选择下拉：All Stores",
+        "配对筛选下拉：Un Map（新默认）",
+        "搜索类型下拉：SKU",
+        "搜索框",
+        "已选择计数：Selected 0",
+        "分页：Total 0, 1/1, 50/page",
+        "空状态：图标+中文引导文案",
+        "Cancel按钮",
+        "Map按钮（蓝色主按钮）"
+      ]
+    },
+    {
+      "filename": "image2.png",
+      "type": "界面截图",
+      "description": "已选择SKU下拉列表面板",
+      "elements": [
+        "标题：Selecionado 50",
+        "表头：Produtos, Ação",
+        "列表项：SKU编码+商品名称+缩略图",
+        "操作：Remove按钮",
+        "批量操作：Remove Todos"
+      ]
+    }
+  ],
+  "content": "2025/12-【库存-B】商品创建/编辑页配对弹窗优化\n\n一、项目背景\n1、商品创建/编辑页配对弹窗存在性能问题，主要由于目前该弹窗需要查询产品单品表和产品多变种表数据后平铺分页展示，用户加载时间过长，用户体验下降\n2、该弹窗实际用户配对操作时，直接在弹窗内列表查看+识别+配对的模式不符合我们判断的用户使用习惯，当用户SKU数量过多时，会直接使用检索功能进行搜索+配对的模式，因此目前该弹窗交互需要进一步优化。\n\n二、项目概述\n1、优化创建/编辑页面店铺SKU配对交互弹窗\n\n三、需求说明\n1、首次进入弹窗，不再查询所有产品数据，顶部筛选框不变，【配对筛选】调整为默认展示【未配对】（现状是默认展示"全部"），搜索项与现状一致（跟随所选平台变更）\n2、空状态文案：【请搜索后选择需要配对的店铺 SKU；若无结果请检查是否存在未配对的店铺 SKU】\n3、已选择下拉交互保留\n4、搜索后回显内容不做调整"
+}
