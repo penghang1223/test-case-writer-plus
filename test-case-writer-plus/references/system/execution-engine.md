@@ -167,6 +167,21 @@ step_0_validation:
     item: "extracted/tech-design.md 存在（如提供技术方案）"
     action: "如input/tech-design/有文件但未提取，重新提取"
 
+  check_3_enhanced:
+    item: "【强制】技术方案文档API提取"
+    critical: true
+    condition: "input/tech-design/ 目录非空"
+    validations:
+      - "extracted/tech-design.json 存在"
+      - "JSON中包含 api_definitions 或 sql_definitions"
+      - "代码块识别完整（JSON/SQL）"
+    action_if_failed: |
+      1. 使用增强提取模式重新提取：
+         python scripts/extract_docx.py input/tech-design/xxx.docx extracted/ --mode=tech-design
+      2. 检查提取结果中的 api_definitions
+      3. 如仍失败，手动分析tech-design.md内容
+    blocking: true
+
   check_4_image_extraction:
     item: "【强制】图片提取完整性检查"
     critical: true  # 关键检查点，不通过则停止
@@ -345,11 +360,119 @@ business_object_identifier:
     - "识别关键词：订单(Order)、库存(Inventory)、支付(Payment)、用户(User)"
     - "识别操作类型：创建、修改、删除、查询、扣减、同步"
     - "识别业务场景：并发、状态流转、跨系统、跨表"
-    
+
   output:
     - "business_objects: [Order, Inventory, Payment, ...]"
     - "operations: [create, update, deduct, sync, ...]"
     - "scenarios: [concurrency, state_machine, data_consistency, ...]"
+```
+
+---
+
+## Step 1.5: 技术方案分析（强制）
+
+### 目的
+解决 **PRD JSON 提取不完整导致 API 内容丢失** 的问题。强制分析技术方案文档，检测 API 相关内容。
+
+### 触发条件
+```yaml
+tech_design_analysis:
+  condition: "input/tech-design/ 目录存在 .docx/.md 文件"
+  mandatory: true
+  blocking: true  # 如存在但未分析，阻塞流程
+```
+
+### 分析流程
+```yaml
+analysis_steps:
+  step_1_detect:
+    action: "检测技术方案文档存在性"
+    check_paths:
+      - "extracted/tech-design.md"
+      - "extracted/tech-design.json"
+      - "input/tech-design/*.docx"
+      - "input/tech-design/*.md"
+
+  step_2_extract:
+    action: "如未提取，调用增强提取脚本"
+    command: |
+      python scripts/extract_docx.py \
+        "input/tech-design/技术方案.docx" \
+        "extracted/" \
+        --mode=tech-design
+
+  step_3_api_detection:
+    action: "检测API相关内容"
+    detection_rules:
+      json_code_blocks:
+        indicators: ["\"erpNo\"", "\"trackingNo\"", "\"skuList\"", "\"boxList\""]
+        type: "API_REQUEST/RESPONSE"
+
+      sql_definitions:
+        indicators: ["CREATE TABLE", "ENGINE=InnoDB"]
+        type: "DATABASE_SCHEMA"
+
+      api_interfaces:
+        indicators: ["接口", "API", "POST", "GET", "请求", "响应"]
+        type: "API_INTERFACE"
+
+      http_methods:
+        patterns: ["POST\\s+/\\w+", "GET\\s+/\\w+", "PUT\\s+/\\w+"]
+        type: "HTTP_ENDPOINT"
+
+  step_4_classification_override:
+    action: "根据检测结果覆写分类"
+    override_rules: |
+      IF tech_design.api_definitions.count > 0:
+        classification = "Hybrid"  # 强制设为混合类型
+        has_api_content = true
+
+      IF tech_design.sql_definitions.count > 0:
+        has_database_schema = true
+
+      IF tech_design.code_blocks.count > 0:
+        has_structured_data = true
+
+  step_5_merge_inputs:
+    action: "合并 PRD + 技术方案输入"
+    merge_strategy: |
+      primary_input = merged(prd.json, tech-design.json)
+      api_definitions = tech-design.api_definitions
+      sql_definitions = tech-design.sql_definitions
+      business_rules = prd.business_rules + tech-design.business_rules
+```
+
+### API 内容检测清单
+```yaml
+api_detection_checklist:
+  json_structures:
+    - "请求JSON结构体（含字段名、类型）"
+    - "响应JSON结构体"
+    - "嵌套对象（如 skuList, boxList）"
+
+  sql_tables:
+    - "CREATE TABLE 语句"
+    - "字段定义（名称、类型、约束）"
+    - "索引定义"
+
+  interface_tables:
+    - "接口名称列表"
+    - "HTTP方法"
+    - "接口路径/URL"
+    - "功能描述"
+```
+
+### 检测输出
+```yaml
+output:
+  tech_design_analysis_report:
+    document_found: true/false
+    extraction_success: true/false
+    api_content_detected: true/false
+    detected_apis: [{name, method, path, description}]
+    detected_sql_tables: [{table_name, columns}]
+    detected_json_schemas: [{source, structure}]
+    classification_override: "Business|API|Hybrid"
 ```
 
 ---
@@ -676,11 +799,13 @@ output_structure:
 |------|------|----------|
 | 约束1 | 必须从 pattern-registry.md 获取路由规则 | 执行失败 |
 | 约束2 | 不允许跳过步骤 | 执行失败 |
+| **约束2.5** | **【新增】Step 1.5 技术方案分析必须执行** | **执行失败** |
 | 约束3 | Risk Pattern 必须智能匹配 | 执行失败 |
 | 约束4 | 覆盖率验证必须执行 | 执行失败 |
 | 约束5 | Pattern 冲突必须通过 registry 解决 | 执行失败 |
 | 约束6 | 输出文件必须遵循命名规范 | 执行失败 |
 | 约束7 | test-cases/ 目录必须包含 README.md | 警告 |
+| **约束8** | **【新增】检测到API内容时必须加载 api-test-patterns** | **执行失败** |
 
 ---
 
@@ -699,7 +824,13 @@ output_structure:
 
 ### Step 1-3 分析与路由
 - [ ] Step 1: 输入分类完成？业务对象识别完成？
+- [ ] **Step 1.5: 技术方案分析完成？【强制】**
+  - [ ] 技术方案文档已提取？
+  - [ ] API定义已识别？（api_definitions）
+  - [ ] SQL定义已识别？（sql_definitions）
+  - [ ] 分类已修正为Hybrid（如检测到API）？
 - [ ] Step 2: 从 pattern-registry.md 获取路由规则？
+  - [ ] 如为Hybrid类型，同时加载 api-test-patterns + business-test-patterns？
 - [ ] Step 3: Risk Pattern 智能匹配完成？
 
 ### Step 4-6 生成与优化

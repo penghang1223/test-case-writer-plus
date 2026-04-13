@@ -1,0 +1,249 @@
+openapi: 3.0.0
+info:
+  title: API Documentation
+  version: 1.0.0
+  description: Auto-generated from 采购单支持箱唛.docx
+paths:
+  /api/procure/create:
+    post:
+      summary: 创建采购+采购+发货
+      description: 创建采购单+采购+收货
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/confirm:
+    post:
+      summary: 确认采购 （待采购）
+      description: 会把创建的采购单推送给三方仓+并且生成收货单-》变成在途 （确认箱唛信息）
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/ship:
+    post:
+      summary: 发货
+      description: 会把三方仓的采购单改为在途中（发货接口）
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/print:
+    get:
+      summary: 打印箱唛URL
+      description: 调用三方仓采购单
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/save:
+    post:
+      summary: 在途采购单保存
+      description: 在途采购单库存清单编辑与计算
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/cancel:
+    post:
+      summary: 取消采购单
+      description: 取消采购单库存计算
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/suspend:
+    post:
+      summary: 中止采购单
+      description: 取消采购单库存计算
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/export:
+    post:
+      summary: 导出采购单
+      description: 取消采购单库存计算
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/action:
+    post:
+      summary: 同步三方仓采购单
+      description: 取消采购单库存计算
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/procure/import:
+    post:
+      summary: 导入采购单
+      description: 采购单结构变化+库存计算
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/boxmark:
+    ? ''
+    : summary: 箱唛的信息增删改查
+      description: 箱唛信息维护增删改
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+components:
+  schemas:
+    TWarehouseProcureBox:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: null
+        puid:
+          type: integer
+          description: 用户id
+        procure_id:
+          type: integer
+          description: 采购单ID
+        common_no:
+          type: string
+          description: 采购单号
+        cust_box_no:
+          type: string
+          description: 箱号
+        tpl_box_no:
+          type: string
+          description: 箱号
+        serial_no:
+          type: string
+          description: 序列号
+        length:
+          type: number
+          description: 长
+        width:
+          type: number
+          description: 宽
+        height:
+          type: number
+          description: 高
+        weight:
+          type: number
+          description: 重量
+        update_time:
+          type: string
+          description: 修改时间
+        create_time:
+          type: string
+          description: 创建时间
+        box_id:
+          type: integer
+          description: 采购单ID
+        sku:
+          type: string
+          description: sku名称-sku个上限 10个
+        sku_id:
+          type: string
+          description: sku名称-sku个上限 10个
+        sku_qty:
+          type: integer
+          description: sku个数
+      required:
+      - id
+      - common_no
+      - cust_box_no
+      - tpl_box_no
+      - serial_no
+      - id
+      - common_no
+      - tpl_box_no
+      - sku
+      - sku_id

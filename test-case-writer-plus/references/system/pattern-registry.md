@@ -722,6 +722,150 @@ keyword_matching_priority:
 
 ---
 
+## 技术方案文档触发规则
+
+### 技术方案 Pattern 加载
+
+当检测到技术方案文档包含 API/数据库相关内容时，强制触发以下 Pattern。
+
+```yaml
+tech_design_trigger_rules:
+  # 触发条件
+  trigger_conditions:
+    - "input/tech-design/ 目录存在文档"
+    - "extracted/tech-design.json 存在 api_definitions"
+    - "extracted/tech-design.json 存在 sql_definitions"
+    - "extracted/tech-design.md 包含 API 关键词"
+
+  # 强制 Pattern 组合
+  mandatory_patterns:
+    condition: "技术方案包含API相关内容"
+    patterns:
+      - level: "LEVEL_1"
+        source: "risk-patterns.md"
+        rule: "ALWAYS APPLY"
+
+      - level: "LEVEL_2"
+        source: "api-test-patterns.md"
+        rule: "MUST APPLY when API detected"
+        reason: "技术方案包含接口定义"
+
+      - level: "LEVEL_2"
+        source: "business-test-patterns.md"
+        rule: "MUST APPLY"
+        reason: "技术方案包含业务流程"
+
+      - level: "LEVEL_3"
+        source: "error-patterns.md"
+        rule: "ALWAYS APPLY"
+
+  # 输入分类覆写
+  classification_override:
+    rule: "检测到API内容时强制设为 Hybrid"
+    conditions:
+      - "api_definitions.count > 0"
+      - "json_schemas.count > 0"
+      - "sql_definitions.count > 0"
+    action: "classification = 'Hybrid'"
+
+  # SQL表结构触发
+  sql_schema_triggers:
+    condition: "检测到SQL表定义"
+    patterns:
+      - name: "DataConsistency"
+        source: "api-test-patterns.md"
+        min_cases: 3
+        reason: "需要验证数据库操作一致性"
+
+      - name: "SchemaValidation"
+        source: "api-test-patterns.md"
+        min_cases: 2
+        reason: "需要验证表结构变更"
+
+  # JSON结构触发
+  json_schema_triggers:
+    condition: "检测到JSON请求/响应结构"
+    patterns:
+      - name: "ParameterValidation"
+        source: "api-test-patterns.md"
+        min_cases: 5
+        reason: "JSON字段需要参数校验"
+
+      - name: "BoundaryValue"
+        source: "api-test-patterns.md"
+        min_cases: 4
+        reason: "数值型字段需要边界值测试"
+```
+
+### API 内容检测矩阵
+
+```yaml
+api_detection_matrix:
+  json_request_body:
+    indicators: ["erpNo", "trackingNo", "skuList", "boxList", "warehouse"]
+    detected_patterns:
+      - "ParameterValidation"
+      - "BoundaryValue"
+      - "DataConsistency"
+
+  json_response_body:
+    indicators: ["code", "message", "data", "requestId"]
+    detected_patterns:
+      - "ResponseValidation"
+      - "ErrorHandling"
+
+  sql_create_table:
+    indicators: ["CREATE TABLE", "ENGINE=InnoDB"]
+    detected_patterns:
+      - "DataConsistency"
+      - "SchemaValidation"
+      - "INV-*"  # 库存相关风险模式（如果是库存表）
+
+  http_endpoints:
+    indicators: ["POST", "GET", "PUT", "DELETE", "/api/"]
+    detected_patterns:
+      - "Authorization"
+      - "Concurrency"
+      - "Idempotency"
+```
+
+### 路由决策树
+
+```yaml
+routing_decision_tree:
+  start:
+    question: "技术方案文档是否存在？"
+    yes: "check_api_content"
+    no: "use_prd_classification_only"
+
+  check_api_content:
+    question: "是否检测到API相关内容？"
+    conditions:
+      - "api_definitions.count > 0"
+      - "json_schemas.count > 0"
+      - "http_methods_detected"
+    yes: "route_hybrid"
+    no: "use_prd_classification"
+
+  route_hybrid:
+    action: "classification = 'Hybrid'"
+    patterns:
+      - "risk-patterns.md"
+      - "api-test-patterns.md"
+      - "business-test-patterns.md"
+      - "error-patterns.md"
+    note: "同时加载API和业务Pattern"
+
+  use_prd_classification_only:
+    action: "仅使用PRD分类"
+    patterns:
+      - "risk-patterns.md"
+      - "business-test-patterns.md"  # 或 api-test-patterns.md
+      - "error-patterns.md"
+```
+
+---
+
 ## 注意事项
 
 - 本文档是**Pattern 注册中心**，是 Pattern 的"唯一真相来源"
@@ -730,3 +874,4 @@ keyword_matching_priority:
 - Risk Pattern 是最高优先级，**强制执行**
 - Pattern 组合必须满足最小用例数量要求
 - **专项测试领域 Pattern 按需加载**，仅在输入匹配关键词时触发
+- **技术方案文档触发规则强制优先**：检测到API内容时，必须加载 api-test-patterns

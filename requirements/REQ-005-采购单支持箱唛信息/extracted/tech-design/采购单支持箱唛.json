@@ -1,0 +1,775 @@
+{
+  "metadata": {
+    "source": "采购单支持箱唛.docx",
+    "title": "",
+    "version": "",
+    "author": "",
+    "doc_type": "tech-design",
+    "extracted_at": "2026-04-13T20:57:05.756112"
+  },
+  "sections": [],
+  "tables": [
+    {
+      "index": 1,
+      "headers": [
+        "JSON\n{\n    \"erpNo\": \"string\",\n    \"trackingNo\": \"string\",\n    \"expectedTime\": \"string\",\n    \"warehouse\": \"string\",\n    \"remark\": \"string\",\n    \"receiptType\": 1,  //1:快递包裹 2:按箱\n    \"transportMode\": 0,\n    \"skuList\": [\n        {\n            \"sku\": \"string\",\n            \"count\": 0\n        }\n    ],\n    \"boxList\": [\n        {\n            \"length\": 0,\n            \"width\": 0,\n            \"height\": 0,\n            \"weight\": 0,\n            \"boxMark\": \"string\",\n            \"skuVos\": [\n                {\n                    \"sku\": \"string\",\n                    \"count\": 0\n                }\n            ]\n        }\n    ]\n}"
+      ],
+      "rows": [],
+      "contains_json": true,
+      "contains_sql": false,
+      "extracted_apis": null,
+      "extracted_json": null,
+      "extracted_sql": null
+    },
+    {
+      "index": 2,
+      "headers": [
+        "JSON\n{\n  \"code\": 0,\n  \"message\": \"\",\n  \"data\": {\n    \"warehouseCode\": \"\",\n    \"inboundNo\": \"\",\n    \"status\": 0,\n    \"signTime\": \"\",\n    \"receiveLastTime\": \"\",\n    \"putawayLastTime\": \"\",\n    \"finishTime\": \"\",\n    \"receiveStatus\": 0,\n    \"putawayStatus\": 0,\n    \"checkOutLogistics\": \"\",\n    \"checkOutTrackingNo\": \"\",\n    \"forceFinish\": 0,\n    \"receiptType\": 0,\n    \"putawayMode\": 0,\n    \"transportMode\": 0,\n    \"trackingNoList\": [\n      \"\"\n    ],\n    \"skuList\": [\n      {\n        \"sku\": \"\",\n        \"count\": 0,\n        \"receiveCount\": 0,\n        \"putawayCount\": 0,\n        \"goodCount\": 0,\n        \"badCount\": 0,\n        \"actualLength\": 0.0,\n        \"actualWidth\": 0.0,\n        \"actualHeight\": 0.0,\n        \"actualWeight\": 0.0,\n        \"actualVolume\": 0.0\n      }\n    ],\n    \"boxList\": [\n      {\n        \"boxNumber\": 0,\n        \"boxNo\": \"\",\n        \"boxMark\": \"\",\n        \"skuCount\": 0,\n        \"length\": 0.0,\n        \"width\": 0.0,\n        \"height\": 0.0,\n        \"weight\": 0.0,\n        \"skuList\": [\n          {\n            \"sku\": \"\",\n            \"count\": 0,\n            \"receiveCount\": 0,\n            \"putawayCount\": 0,\n            \"goodCount\": 0,\n            \"badCount\": 0,\n            \"actualLength\": 0.0,\n            \"actualWidth\": 0.0,\n            \"actualHeight\": 0.0,\n            \"actualWeight\": 0.0,\n            \"actualVolume\": 0.0\n          }\n        ]\n      }\n    ],\n    \"actualPalletCount\": 0\n  },\n  \"requestId\": \"\"\n}"
+      ],
+      "rows": [],
+      "contains_json": true,
+      "contains_sql": false,
+      "extracted_apis": null,
+      "extracted_json": null,
+      "extracted_sql": null
+    },
+    {
+      "index": 3,
+      "headers": [
+        "接口",
+        "功能描述",
+        "备注",
+        ""
+      ],
+      "rows": [
+        [
+          "创建采购单（草稿）",
+          "单纯的创建采购单",
+          "",
+          ""
+        ],
+        [
+          "确认采购 （待采购）",
+          "会把创建的采购单推送给三方仓+并且生成收货单-》变成在途 （确认箱唛信息）",
+          "",
+          ""
+        ],
+        [
+          "发货",
+          "会把三方仓的采购单改为在途中（发货接口）",
+          "",
+          ""
+        ],
+        [
+          "创建+采购",
+          "创建采购单 + 生成收货单",
+          "",
+          ""
+        ],
+        [
+          "创建采购+采购+发货",
+          "创建采购单+采购+收货",
+          "",
+          ""
+        ],
+        [
+          "打印箱唛URL",
+          "调用三方仓采购单",
+          "",
+          ""
+        ],
+        [
+          "在途采购单保存",
+          "在途采购单库存清单编辑与计算",
+          "",
+          ""
+        ],
+        [
+          "取消采购单",
+          "取消采购单库存计算",
+          "",
+          ""
+        ],
+        [
+          "中止采购单",
+          "取消采购单库存计算",
+          "",
+          ""
+        ],
+        [
+          "导出采购单",
+          "取消采购单库存计算",
+          "",
+          ""
+        ],
+        [
+          "同步三方仓采购单",
+          "取消采购单库存计算",
+          "",
+          ""
+        ],
+        [
+          "导入采购单",
+          "采购单结构变化+库存计算",
+          "",
+          ""
+        ],
+        [
+          "箱唛的信息增删改查",
+          "箱唛信息维护增删改",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "contains_json": false,
+      "contains_sql": false,
+      "extracted_apis": {
+        "apis": [
+          {
+            "name": "创建采购单（草稿）",
+            "method": "POST",
+            "path": "/api/procure/create",
+            "description": "单纯的创建采购单",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "确认采购 （待采购）",
+            "method": "POST",
+            "path": "/api/procure/confirm",
+            "description": "会把创建的采购单推送给三方仓+并且生成收货单-》变成在途 （确认箱唛信息）",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "发货",
+            "method": "POST",
+            "path": "/api/procure/ship",
+            "description": "会把三方仓的采购单改为在途中（发货接口）",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "创建+采购",
+            "method": "POST",
+            "path": "/api/procure/create",
+            "description": "创建采购单 + 生成收货单",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "创建采购+采购+发货",
+            "method": "POST",
+            "path": "/api/procure/create",
+            "description": "创建采购单+采购+收货",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "打印箱唛URL",
+            "method": "GET",
+            "path": "/api/procure/print",
+            "description": "调用三方仓采购单",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "在途采购单保存",
+            "method": "POST",
+            "path": "/api/procure/save",
+            "description": "在途采购单库存清单编辑与计算",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "取消采购单",
+            "method": "POST",
+            "path": "/api/procure/cancel",
+            "description": "取消采购单库存计算",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "中止采购单",
+            "method": "POST",
+            "path": "/api/procure/suspend",
+            "description": "取消采购单库存计算",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "导出采购单",
+            "method": "POST",
+            "path": "/api/procure/export",
+            "description": "取消采购单库存计算",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "同步三方仓采购单",
+            "method": "POST",
+            "path": "/api/procure/action",
+            "description": "取消采购单库存计算",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "导入采购单",
+            "method": "POST",
+            "path": "/api/procure/import",
+            "description": "采购单结构变化+库存计算",
+            "parameters": [],
+            "responses": []
+          },
+          {
+            "name": "箱唛的信息增删改查",
+            "method": "",
+            "path": "/api/boxmark",
+            "description": "箱唛信息维护增删改",
+            "parameters": [],
+            "responses": []
+          }
+        ]
+      },
+      "extracted_json": null,
+      "extracted_sql": null
+    },
+    {
+      "index": 4,
+      "headers": [
+        "SQL\n\n-- 采购单\n-- t_warehouse_procure_box 箱唛信息\nCREATE TABLE `t_warehouse_procure_box` (\n  `id` bigint NOT NULL,\n  `puid` int DEFAULT NULL COMMENT '用户id', \n  `procure_id` bigint DEFAULT NULL COMMENT '采购单ID',\n  `common_no` varchar(50) NOT NULL COMMENT '采购单号',\n  `cust_box_no` varchar(50) NOT NULL COMMENT '箱号',\n  `tpl_box_no` varchar(50) NOT NULL COMMENT 'tpl箱号-最多支持500个箱子',\n  `serial_no` varchar(50) NOT NULL COMMENT '序列号',\n  `length` double(8,2) DEFAULT NULL COMMENT '长',\n  `width` double(8,2) DEFAULT NULL COMMENT '宽',\n  `height` double(8,2) DEFAULT NULL COMMENT '高',\n  `weight` double(8,2) DEFAULT NULL COMMENT '重量',\n  `update_time` datetime(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '修改时间',\n  `create_time` datetime(3) DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',\n  PRIMARY KEY (`id`),\n  KEY `idx_p_t` (`puid`,`common_no`, `tpl_box_no`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COMMENT='采购单-箱唛表';\n\n\n-- t_warehouse_procure_box 箱唛sku维度的信息 \nCREATE TABLE `t_warehouse_procure_box_sku` (\n  `id` bigint NOT NULL,\n  `box_id` bigint DEFAULT NULL COMMENT '采购单ID',\n  `puid` int DEFAULT NULL COMMENT '用户id',\n  `common_no` varchar(100) NOT NULL COMMENT '采购单号',\n  `tpl_box_no` varchar(100) NOT NULL COMMENT '箱号',\n  `sku` varchar(100)  NOT NULL COMMENT 'sku名称-sku个上限 10个',\n  `sku_id` varchar(100)  NOT NULL COMMENT 'sku名称-sku个上限 10个',\n  `sku_qty` int DEFAULT NULL COMMENT 'sku个数',\n  `update_time` datetime(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '修改时间',\n  `create_time` datetime(3) DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',\n  PRIMARY KEY (`id`),\n  KEY `idx_p_c` (`puid`,`common_no`,`tpl_box_no`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COMMENT='采购单-箱唛-sku维度的信息';"
+      ],
+      "rows": [],
+      "contains_json": false,
+      "contains_sql": true,
+      "extracted_apis": null,
+      "extracted_json": null,
+      "extracted_sql": {
+        "type": "CREATE_TABLE",
+        "table_name": "t_warehouse_procure_box",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "name": "puid",
+            "type": "int",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "用户id"
+          },
+          {
+            "name": "procure_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "采购单ID"
+          },
+          {
+            "name": "common_no",
+            "type": "varchar(50)",
+            "nullable": false,
+            "default": null,
+            "comment": "采购单号"
+          },
+          {
+            "name": "cust_box_no",
+            "type": "varchar(50)",
+            "nullable": false,
+            "default": null,
+            "comment": "箱号"
+          },
+          {
+            "name": "tpl_box_no",
+            "type": "varchar(50)",
+            "nullable": false,
+            "default": null,
+            "comment": "tpl箱号-最多支持500个箱子"
+          },
+          {
+            "name": "serial_no",
+            "type": "varchar(50)",
+            "nullable": false,
+            "default": null,
+            "comment": "序列号"
+          },
+          {
+            "name": "length",
+            "type": "double(8,2)",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "长"
+          },
+          {
+            "name": "width",
+            "type": "double(8,2)",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "宽"
+          },
+          {
+            "name": "height",
+            "type": "double(8,2)",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "高"
+          },
+          {
+            "name": "weight",
+            "type": "double(8,2)",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "重量"
+          },
+          {
+            "name": "update_time",
+            "type": "datetime(3)",
+            "nullable": true,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "comment": "修改时间"
+          },
+          {
+            "name": "create_time",
+            "type": "datetime(3)",
+            "nullable": true,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "comment": "创建时间"
+          },
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "name": "box_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "采购单ID"
+          },
+          {
+            "name": "puid",
+            "type": "int",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "用户id"
+          },
+          {
+            "name": "common_no",
+            "type": "varchar(100)",
+            "nullable": false,
+            "default": null,
+            "comment": "采购单号"
+          },
+          {
+            "name": "tpl_box_no",
+            "type": "varchar(100)",
+            "nullable": false,
+            "default": null,
+            "comment": "箱号"
+          },
+          {
+            "name": "sku",
+            "type": "varchar(100)",
+            "nullable": false,
+            "default": null,
+            "comment": "sku名称-sku个上限 10个"
+          },
+          {
+            "name": "sku_id",
+            "type": "varchar(100)",
+            "nullable": false,
+            "default": null,
+            "comment": "sku名称-sku个上限 10个"
+          },
+          {
+            "name": "sku_qty",
+            "type": "int",
+            "nullable": true,
+            "default": "NULL",
+            "comment": "sku个数"
+          },
+          {
+            "name": "update_time",
+            "type": "datetime(3)",
+            "nullable": true,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "comment": "修改时间"
+          },
+          {
+            "name": "create_time",
+            "type": "datetime(3)",
+            "nullable": true,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "comment": "创建时间"
+          }
+        ],
+        "indexes": [
+          {
+            "unique": false,
+            "name": "idx_p_t",
+            "columns": [
+              "puid",
+              "common_no",
+              "tpl_box_no"
+            ]
+          },
+          {
+            "unique": false,
+            "name": "idx_p_c",
+            "columns": [
+              "puid",
+              "common_no",
+              "tpl_box_no"
+            ]
+          }
+        ],
+        "raw": "SQL\n\n-- 采购单\n-- t_warehouse_procure_box 箱唛信息\nCREATE TABLE `t_warehouse_procure_box` (\n  `id` bigint NOT NULL,\n  `puid` int DEFAULT NULL COMMENT '用户id', \n  `procure_id` bigint DEFAULT NULL COMMENT '采购单ID',\n  `common_no` varchar(50) NOT NULL COMMENT '采购单号',\n  `cust_box_no` varchar(50) NOT NULL COMMENT '箱号',\n  `tpl_box_no` varchar(50) NOT NULL COMMENT 'tpl箱号-最多支持500个箱子',\n  `serial_no` varchar(50) NOT NULL COMMENT '序列号',\n  `length` double(8,2) DEFAULT NULL COMMENT '长',\n  `width` double(8,2) DEFAULT N"
+      }
+    }
+  ],
+  "code_blocks": [],
+  "api_definitions": [
+    {
+      "name": "创建采购单（草稿）",
+      "method": "POST",
+      "path": "/api/procure/create",
+      "description": "单纯的创建采购单",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "确认采购 （待采购）",
+      "method": "POST",
+      "path": "/api/procure/confirm",
+      "description": "会把创建的采购单推送给三方仓+并且生成收货单-》变成在途 （确认箱唛信息）",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "发货",
+      "method": "POST",
+      "path": "/api/procure/ship",
+      "description": "会把三方仓的采购单改为在途中（发货接口）",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "创建+采购",
+      "method": "POST",
+      "path": "/api/procure/create",
+      "description": "创建采购单 + 生成收货单",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "创建采购+采购+发货",
+      "method": "POST",
+      "path": "/api/procure/create",
+      "description": "创建采购单+采购+收货",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "打印箱唛URL",
+      "method": "GET",
+      "path": "/api/procure/print",
+      "description": "调用三方仓采购单",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "在途采购单保存",
+      "method": "POST",
+      "path": "/api/procure/save",
+      "description": "在途采购单库存清单编辑与计算",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "取消采购单",
+      "method": "POST",
+      "path": "/api/procure/cancel",
+      "description": "取消采购单库存计算",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "中止采购单",
+      "method": "POST",
+      "path": "/api/procure/suspend",
+      "description": "取消采购单库存计算",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "导出采购单",
+      "method": "POST",
+      "path": "/api/procure/export",
+      "description": "取消采购单库存计算",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "同步三方仓采购单",
+      "method": "POST",
+      "path": "/api/procure/action",
+      "description": "取消采购单库存计算",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "导入采购单",
+      "method": "POST",
+      "path": "/api/procure/import",
+      "description": "采购单结构变化+库存计算",
+      "parameters": [],
+      "responses": []
+    },
+    {
+      "name": "箱唛的信息增删改查",
+      "method": "",
+      "path": "/api/boxmark",
+      "description": "箱唛信息维护增删改",
+      "parameters": [],
+      "responses": []
+    }
+  ],
+  "sql_definitions": [
+    {
+      "type": "CREATE_TABLE",
+      "table_name": "t_warehouse_procure_box",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "comment": null
+        },
+        {
+          "name": "puid",
+          "type": "int",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "用户id"
+        },
+        {
+          "name": "procure_id",
+          "type": "bigint",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "采购单ID"
+        },
+        {
+          "name": "common_no",
+          "type": "varchar(50)",
+          "nullable": false,
+          "default": null,
+          "comment": "采购单号"
+        },
+        {
+          "name": "cust_box_no",
+          "type": "varchar(50)",
+          "nullable": false,
+          "default": null,
+          "comment": "箱号"
+        },
+        {
+          "name": "tpl_box_no",
+          "type": "varchar(50)",
+          "nullable": false,
+          "default": null,
+          "comment": "tpl箱号-最多支持500个箱子"
+        },
+        {
+          "name": "serial_no",
+          "type": "varchar(50)",
+          "nullable": false,
+          "default": null,
+          "comment": "序列号"
+        },
+        {
+          "name": "length",
+          "type": "double(8,2)",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "长"
+        },
+        {
+          "name": "width",
+          "type": "double(8,2)",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "宽"
+        },
+        {
+          "name": "height",
+          "type": "double(8,2)",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "高"
+        },
+        {
+          "name": "weight",
+          "type": "double(8,2)",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "重量"
+        },
+        {
+          "name": "update_time",
+          "type": "datetime(3)",
+          "nullable": true,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "comment": "修改时间"
+        },
+        {
+          "name": "create_time",
+          "type": "datetime(3)",
+          "nullable": true,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "comment": "创建时间"
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": null,
+          "comment": null
+        },
+        {
+          "name": "box_id",
+          "type": "bigint",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "采购单ID"
+        },
+        {
+          "name": "puid",
+          "type": "int",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "用户id"
+        },
+        {
+          "name": "common_no",
+          "type": "varchar(100)",
+          "nullable": false,
+          "default": null,
+          "comment": "采购单号"
+        },
+        {
+          "name": "tpl_box_no",
+          "type": "varchar(100)",
+          "nullable": false,
+          "default": null,
+          "comment": "箱号"
+        },
+        {
+          "name": "sku",
+          "type": "varchar(100)",
+          "nullable": false,
+          "default": null,
+          "comment": "sku名称-sku个上限 10个"
+        },
+        {
+          "name": "sku_id",
+          "type": "varchar(100)",
+          "nullable": false,
+          "default": null,
+          "comment": "sku名称-sku个上限 10个"
+        },
+        {
+          "name": "sku_qty",
+          "type": "int",
+          "nullable": true,
+          "default": "NULL",
+          "comment": "sku个数"
+        },
+        {
+          "name": "update_time",
+          "type": "datetime(3)",
+          "nullable": true,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "comment": "修改时间"
+        },
+        {
+          "name": "create_time",
+          "type": "datetime(3)",
+          "nullable": true,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "comment": "创建时间"
+        }
+      ],
+      "indexes": [
+        {
+          "unique": false,
+          "name": "idx_p_t",
+          "columns": [
+            "puid",
+            "common_no",
+            "tpl_box_no"
+          ]
+        },
+        {
+          "unique": false,
+          "name": "idx_p_c",
+          "columns": [
+            "puid",
+            "common_no",
+            "tpl_box_no"
+          ]
+        }
+      ],
+      "raw": "SQL\n\n-- 采购单\n-- t_warehouse_procure_box 箱唛信息\nCREATE TABLE `t_warehouse_procure_box` (\n  `id` bigint NOT NULL,\n  `puid` int DEFAULT NULL COMMENT '用户id', \n  `procure_id` bigint DEFAULT NULL COMMENT '采购单ID',\n  `common_no` varchar(50) NOT NULL COMMENT '采购单号',\n  `cust_box_no` varchar(50) NOT NULL COMMENT '箱号',\n  `tpl_box_no` varchar(50) NOT NULL COMMENT 'tpl箱号-最多支持500个箱子',\n  `serial_no` varchar(50) NOT NULL COMMENT '序列号',\n  `length` double(8,2) DEFAULT NULL COMMENT '长',\n  `width` double(8,2) DEFAULT N"
+    }
+  ],
+  "business_rules": [
+    "1.需求文档：",
+    "2.需求理解：",
+    "3.技术方案接口逻辑改造：",
+    "1.保存采购单主干（包含编辑功能）",
+    "2.计算采购单成本价",
+    "3.保留采购单详情",
+    "1.采购清单更新",
+    "2.创建收货单",
+    "3.计算在途数量+库存清单数量计算",
+    "4.推送三方仓库存入库单，获取箱唛。计算箱唛维度的信息落库",
+    "5.获取箱唛打印相关的URL",
+    "1.更新运单号，把运单号更新给三方仓",
+    "2.将采购单更改为在途中",
+    "3.需要确定，（在途中哪个节点去更新库存清单）",
+    "1.按照箱唛的维度计算库存，采购单的明细表会把箱唛的sku库存进行汇总。",
+    "2.涉及到的相关接口是：取消采购单、中止采购单、同步三方仓采购单、导入采购单",
+    "4.接口设计流程图：",
+    "5.接口设计",
+    "3.数据库设计"
+  ],
+  "images": [
+    {
+      "filename": "image_001.jpeg",
+      "path": "./images/image_001.jpeg",
+      "original_ref": "media/image1.jpeg",
+      "size": 167805
+    }
+  ]
+}
