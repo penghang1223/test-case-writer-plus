@@ -65,8 +65,23 @@ test-case-writer-plus/
 ├── CLAUDE.md                             # 本文件
 │
 ├── scripts/                              # 【辅助脚本】
-│   ├── extract_docx.py                   # Word文档提取工具
-│   └── extract_images.py                 # 图片提取与AI分析工具
+│   ├── extract_docx.py                   # Word文档提取工具（Markdown/JSON/YAML/OCR）
+│   ├── extract_images.py                 # 图片提取与AI分析工具
+│   ├── tech_design_extractor.py          # 技术方案增强提取器（API/SQL/表结构识别）
+│   └── xmind_generator.py                # XMind思维导图文件生成器
+│
+├── assets/                               # 【模板资源】
+│   ├── template.xmind                    # XMind空白模板文件
+│   └── templates/                        # 文档模板库
+│       ├── test-plan-template.md         # 测试计划模板
+│       ├── test-report-template.md       # 测试报告模板
+│       ├── xmind-template.md             # XMind格式模板
+│       ├── multi-platform-scenarios.md   # 多平台测试场景
+│       ├── order-sync-test-cases.md      # 订单同步用例模板
+│       ├── inventory-sync-test-cases.md  # 库存同步用例模板
+│       ├── upseller-vip-subscription-test-cases.md   # VIP套餐用例模板
+│       ├── upseller-procurement-test-cases.md        # 采购单用例模板
+│       └── upseller-tax-compliance-test-cases.md     # 税务合规用例模板
 │
 └── references/
     ├── system/                           # 系统核心（P0必须加载）
@@ -111,15 +126,45 @@ test-case-writer-plus/
     │       └── tax-compliance.md
     │
     ├── knowledge/                        # 知识支撑
-    │   └── defect-root-causes.md         # 缺陷根因分析
+    │   ├── README.md                     # 知识库说明
+    │   ├── defect-root-causes.md         # 缺陷根因分析
+    │   ├── business-entities/            # 业务实体定义
+    │   │   ├── index.md                  # 实体索引
+    │   │   ├── order.md                  # 订单实体（字段、状态机）
+    │   │   ├── inventory.md              # 库存实体（类型、流水）
+    │   │   └── promotion.md              # 促销实体（活动、自动续期）
+    │   ├── api-patterns/                 # API接口模式库
+    │   │   └── upseller-apis.md          # UpSeller接口规范
+    │   └── data-samples/                 # 测试数据样本
+    │       └── sku-formats.md            # SKU编码格式
     │
-    └── [其他专业领域]/
+    ├── platforms/upseller/               # UpSeller平台特定规则
+    │   ├── platform-rules.md             # 平台规则与不变性
+    │   ├── business-scenarios.md         # 业务场景库
+    │   ├── vip-subscription.md           # VIP套餐测试
+    │   ├── procurement.md                # 采购单测试
+    │   ├── tax-compliance.md             # NF-e/CFDI税务测试
+    │   └── faq.md                        # 常见问题
+    │
+    └── [专业领域测试]/                    # 专项测试领域（按需加载）
         ├── automation/
-        ├── compatibility/
-        ├── finance/
+        │   └── automation-testing-guide.md
         ├── performance/
+        │   └── performance-testing.md
         ├── security/
-        └── ...
+        │   └── security-testing.md
+        ├── compatibility/
+        │   └── compatibility-testing.md
+        ├── finance/
+        │   └── reconciliation-testing.md
+        ├── products/
+        │   └── product-sync-testing.md
+        ├── regression/
+        │   └── regression-testing-guide.md
+        ├── defect-management/
+        │   └── defect-management-guide.md
+        └── data-generation/
+            └── data-generation-guide.md
 ```
 
 ### 文档加载顺序
@@ -381,6 +426,51 @@ pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract
 - `references/platforms/upseller/vip-subscription.md` - VIP套餐测试
 - `references/platforms/upseller/procurement.md` - 采购单测试
 - `references/platforms/upseller/tax-compliance.md` - NF-e/CFDI税务测试
+- `references/platforms/upseller/faq.md` - 常见问题解答
+
+## 辅助脚本
+
+### 数据提取脚本
+
+**extract_docx.py** - Word文档提取（Markdown/JSON/YAML/OCR）
+```bash
+python scripts/extract_docx.py <input.docx> <output_dir>
+```
+
+**tech_design_extractor.py** - 技术方案增强提取（API/SQL/表结构识别）
+```bash
+python scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+```
+
+**extract_images.py** - 图片提取与AI分析
+```bash
+python scripts/extract_images.py <input.docx> <output_dir>
+```
+
+### 输出生成脚本
+
+**xmind_generator.py** - 生成.xmind思维导图文件（支持XMind Zen 2020+）
+```bash
+python scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
+```
+
+## 模板资源
+
+### 测试用例模板
+- `assets/templates/order-sync-test-cases.md` - 订单同步用例模板
+- `assets/templates/inventory-sync-test-cases.md` - 库存同步用例模板
+- `assets/templates/upseller-vip-subscription-test-cases.md` - VIP套餐用例模板
+- `assets/templates/upseller-procurement-test-cases.md` - 采购单用例模板
+- `assets/templates/upseller-tax-compliance-test-cases.md` - 税务合规用例模板
+
+### 测试管理模板
+- `assets/templates/test-plan-template.md` - 测试计划模板
+- `assets/templates/test-report-template.md` - 测试报告模板
+- `assets/templates/xmind-template.md` - XMind格式模板
+- `assets/templates/multi-platform-scenarios.md` - 多平台测试场景
+
+### XMind模板文件
+- `assets/template.xmind` - XMind空白模板（可直接用XMind打开）
 
 ---
 
@@ -427,6 +517,7 @@ pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract
 
 | 日期 | 版本 | 更新内容 |
 |------|------|----------|
+| 2025-04-14 | v2.2 | **补全所有文件引用**：新增tech_design_extractor.py、xmind_generator.py、assets/模板、完整知识库结构、9个专业领域测试目录 |
 | 2025-04-13 | v2.1 | **强化图片处理流程**：新增image-extraction-guide.md、extract_images.py脚本、Step 0增加3个图片处理强制检查点 |
 | 2025-04-13 | v2.0 | 补充完整文档架构，新增rules/、完整schemas/、quality/目录 |
 | 2025-04-10 | v1.1 | 新增Step 0.5需求验证，AI视觉分析作为主方案 |

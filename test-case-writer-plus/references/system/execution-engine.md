@@ -715,14 +715,82 @@ fallback_rules:
 
 ## Step 8: 输出格式化
 
-### 版本控制
+### 版本控制（基于日期的新方案）
+
+**版本号格式**：`YYYY-MM-DD-N`（日期 + 当日序号）
+
+**优点**：
+- 一眼看出时间顺序
+- 同一天多次生成不冲突
+- 与 Git 提交历史对应
+- 无需手动决定 major/minor
+
 ```yaml
 version_control:
-  step_1_detect: "检测历史版本（读取 version-metadata.json）"
-  step_2_bump: "生成新版本号（自动递增 v1.0 → v1.1）"
-  step_3_create: "创建版本目录（versions/v{X.Y}_{date}/）"
-  step_4_diff: "对比新旧版本差异"
-  step_5_output: "输出版本相关文件"
+  step_1_detect: "检测历史版本（读取 versions/ 目录）"
+  step_2_generate_version: "生成新版本号"
+    format: "YYYY-MM-DD-N"
+    examples:
+      - "2025-04-10-1"   # 4月10日第1次生成
+      - "2025-04-10-2"   # 4月10日第2次生成
+      - "2025-04-13-1"   # 4月13日第1次生成
+    
+  step_3_move_current: "将 current/ 移入 versions/"
+    condition: "current/ 目录已存在"
+    action: "mv current/ versions/{previous_version}/"
+    
+  step_4_create_current: "创建新的 current/ 目录"
+    structure:
+      current/:               # 【当前版本】固定目录名，始终指向最新
+        test-cases/          # 测试用例文件（不含版本号，简化使用）
+          {需求名}-{格式标识}.{扩展名}   # 示例: 订单功能-xmind.md
+          README.md          # 当前版本说明
+        images/              # 图片符号链接
+          
+  step_5_archive_version: "创建版本归档"
+    structure:
+      versions/:
+        {YYYY-MM-DD-N}/:     # 历史版本
+          test-cases/        # 该版本的测试用例
+          extracted/         # 该版本的源数据（prd.json等）
+          version-meta.yaml  # 版本元数据
+          
+  step_6_generate_report: "生成版本报告"
+    output:
+      - "version-history.md"   # 所有版本历史总览
+      - "version-latest.md"    # 最新版本与前版本的对比
+```
+
+### 目录结构对比
+
+**旧方案（混乱）**：
+```
+output/
+├── test-cases/              # 当前版本，但文件名带版本号
+│   ├── 需求-v3.1-xmind.md   # 版本号在文件名中
+│   └── README.md            # 版本历史
+├── versions/
+│   ├── v1.0_20250410/       # 版本号格式不一致
+│   └── v2.0_20250410/       # 同一天多个版本难以区分顺序
+└── version-report.md        # 仅对比两个版本
+```
+
+**新方案（清晰）**：
+```
+output/
+├── current/                 # 【当前版本】固定目录名
+│   └── test-cases/
+│       ├── 需求-xmind.md    # 文件名不含版本号，始终是最新
+│       └── README.md        # 当前版本信息
+│
+├── versions/                # 【历史版本】
+│   ├── 2025-04-10-1/        # 第1次生成
+│   ├── 2025-04-10-2/        # 第2次生成（同日下午）
+│   ├── 2025-04-13-1/        # 4月13日生成
+│   └── 2025-04-14-1/        # 4月14日生成
+│
+├── version-history.md       # 【版本历史总览】所有版本对比
+└── version-latest.md        # 【最新对比】本次 vs 上次
 ```
 
 ### 输出格式
@@ -742,53 +810,46 @@ output_formats:
       - "优先级放在用例属性中: `  - **优先级**: P0`"
       - "模块带优先级标签: `## 一、[P0] 模块名`"
       - "禁止用标题形式写用例: `### TC-XXX-P0:`"
-```
-
-### 输出结构
-```yaml
-output_structure:
-  output/:
-    test-cases/:              # 始终指向最新版本
-      {需求名}-v{版本号}-{格式标识}.{扩展名}   # 规范命名
-      README.md                # 当前版本说明
-    images/:                  # 符号链接到 extracted/images/
-    version-report.md:        # 版本差异报告
-    version-metadata.json:    # 版本元数据
-    versions/:                # 版本历史
-      v1.0_20240410/:
-        test-cases/
-        extracted/             # 该版本的源数据
-        version-meta.yaml
+  
+  xmind_file:
+    description: "XMind 原生二进制文件"
+    use_case: "直接用 XMind 软件打开"
+    extension: ".xmind"
+    generator: "scripts/xmind_generator.py"
 ```
 
 ### 文件命名规范（强制）
 
-**命名格式**：
+**current/ 目录中的文件（无版本号）**：
 ```
-{需求名}-v{版本号}-{格式标识}.{扩展名}
+{需求名}-{格式标识}.{扩展名}
 ```
 
-**命名元素**：
 | 元素 | 格式 | 示例 |
 |------|------|------|
 | 需求名 | 中文需求名 | `订单支持更改商品配对信息` |
-| 版本号 | v{major}.{minor} | `v2.0`, `v1.1` |
 | 格式标识 | xmind/excel/json/csv | `xmind` |
-| 扩展名 | .md/.xlsx/.json | `.md` |
+| 扩展名 | .md/.xlsx/.json/.xmind | `.md` |
 
-**正确示例**：
+**正确示例（current/ 目录）**：
 ```
-订单支持更改商品配对信息-v2.0-xmind.md
-库存同步功能-v1.1-excel.xlsx
-支付接口测试-v2.0-json.json
+订单支持更改商品配对信息-xmind.md
+库存同步功能-excel.xlsx
+支付接口测试-json.json
+```
+
+**versions/ 目录中的文件（保留版本号）**：
+```
+versions/2025-04-10-1/test-cases/订单支持更改商品配对信息-xmind.md
+versions/2025-04-10-2/test-cases/订单支持更改商品配对信息-xmind.md
 ```
 
 **禁止的命名**（会导致混乱）：
 ```
-❌ 订单支持更改商品配对信息-XMind格式.md        (无版本号)
-❌ 订单支持更改商品配对信息-完整版-XMind格式.md  (主观描述)
-❌ 补充测试用例-API数据库库存.md               (无法关联需求)
-❌ test-cases-final.md                         (无需求名)
+❌ 订单支持更改商品配对信息-v3.1-xmind.md     (current/ 中不需要版本号)
+❌ 订单支持更改商品配对信息-XMind格式.md       (主观描述)
+❌ 补充测试用例-API数据库库存.md              (无法关联需求)
+❌ test-cases-final.md                        (无需求名)
 ```
 
 ---
@@ -840,9 +901,21 @@ output_structure:
 
 ### Step 7-8 验证与输出
 - [ ] Step 7: 4项覆盖率验证完成？达标？
-- [ ] Step 8: 版本控制完成？格式化输出完成？
+- [ ] Step 8: 版本控制完成？
+  - [ ] 版本号生成正确（YYYY-MM-DD-N 格式）？
+  - [ ] 旧版本已移入 versions/{日期}/？
+  - [ ] current/ 目录创建成功？
+  - [ ] current/test-cases/ 文件名**不含版本号**？
+  - [ ] version-history.md 已更新？
 - [ ] Step 8: 输出文件命名符合规范？
-- [ ] Step 8: test-cases/README.md 已创建？
+- [ ] Step 8: current/README.md 已创建？
+
+### Step 9 知识提取（可选但建议）
+- [ ] Step 9: 识别新的业务实体？
+- [ ] Step 9: 识别新的 API 模式？
+- [ ] Step 9: 提取测试数据样本？
+- [ ] Step 9: 更新知识库文件？
+- [ ] Step 9: 生成知识提取报告？
 
 ---
 
@@ -859,6 +932,46 @@ output_structure:
 5. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
 6. **error-patterns.md** — 加载错误模式（Level 3）
 7. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+
+### 知识库加载（Step 1.5 技术方案分析阶段）
+
+根据识别的业务实体和 API 类型，加载对应的知识库文档：
+
+```yaml
+knowledge_base_loading:
+  trigger: "Step 1.5 技术方案分析"
+  
+  business_entities:
+    detection: "从 prd.json 识别 business_objects"
+    mapping:
+      - entity: "Order"
+        document: "references/knowledge/business-entities/order.md"
+        patterns: ["ORD-001", "ORD-002", "ORD-003"]
+      
+      - entity: "Inventory"
+        document: "references/knowledge/business-entities/inventory.md"
+        patterns: ["INV-001", "INV-002", "INV-003"]
+      
+      - entity: "Promotion"
+        document: "references/knowledge/business-entities/promotion.md"
+        patterns: ["PRM-001", "PRM-002"]
+    
+  api_patterns:
+    detection: "从 api_definitions 识别接口路径"
+    mapping:
+      - pattern: "/api/order/*"
+        document: "references/knowledge/api-patterns/upseller-apis.md#订单模块"
+      
+      - pattern: "/api/tiktok/promotion/*"
+        document: "references/knowledge/api-patterns/upseller-apis.md#TikTok促销模块"
+      
+      - pattern: "/api/procure/*"
+        document: "references/knowledge/api-patterns/upseller-apis.md#采购模块"
+    
+  data_samples:
+    detection: "生成测试数据时"
+    usage: "参考 data-samples/ 中的样本生成合法测试数据"
+```
 
 ### 按需加载（根据输入关键词智能匹配）
 
@@ -915,6 +1028,319 @@ on_demand_loading:
 
 ---
 
+## 任务完成后清理（必须执行）
+
+**原则**：AI 在执行任务过程中产生的临时数据，必须在任务完成后清理，不在用户本地保留。
+
+### 清理清单
+
+```yaml
+cleanup_on_task_complete:
+  temp_directories:
+    - path: "temp_images/"
+      description: "图片提取临时目录"
+      condition: "确认图片已归档到 extracted/images/ 后可删除"
+    
+    - path: "/tmp/docx_extract_*/"
+      description: "文档解压临时目录"
+      condition: "提取完成后立即删除"
+    
+    - path: "output/temp/"
+      description: "输出生成临时文件"
+      condition: "生成完成后立即删除"
+  
+  temp_files:
+    - pattern: "*.tmp"
+      description: "所有临时文件"
+    - pattern: "*.temp"
+      description: "临时数据文件"
+    - pattern: "*~"
+      description: "备份文件"
+  
+  process_temp:
+    - "pandoc 中间文件"
+    - "Python 缓存文件 (__pycache__, *.pyc)"
+    - "解压的文档内容（已提取所需数据后）"
+```
+
+### 清理命令
+
+```bash
+# 清理项目根目录下的临时目录
+rm -rf temp_images/ 2>/dev/null
+rm -rf output/temp/ 2>/dev/null
+
+# 清理系统临时目录中的相关文件
+rm -rf /tmp/docx_extract_* 2>/dev/null
+rm -rf /tmp/test-case-* 2>/dev/null
+
+# 清理Python缓存
+find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null
+find . -type f -name "*.pyc" -delete 2>/dev/null
+find . -type f -name "*.tmp" -delete 2>/dev/null
+```
+
+### 清理确认
+
+任务结束前必须执行：
+- [ ] 检查项目根目录是否有 `temp_images/` 残留
+- [ ] 检查是否有 `.tmp`、`.temp` 文件残留
+- [ ] 检查 `/tmp/` 中是否遗留了本次任务的临时目录
+- [ ] 确认所有临时数据已清理后再结束任务
+
+---
+
+## Step 9: 知识提取（持续学习）
+
+### 目的
+
+从每次生成的测试用例中提取有价值的业务数据，沉淀到知识库，用于持续提升后续生成的准确性和覆盖率。
+
+### 触发时机
+
+- Step 8 输出格式化完成后
+- 用户确认测试用例质量可接受后
+- 可选步骤，但强烈建议执行
+
+### 提取内容
+
+```yaml
+knowledge_extraction:
+  business_entities:
+    source: "prd.json, tech-design.json, 生成的测试用例"
+    extract_fields:
+      - 实体名称和描述
+      - 字段列表（名称、类型、约束）
+      - 状态机定义
+      - 业务规则
+    output: "references/knowledge/business-entities/{entity}.md"
+    
+  api_patterns:
+    source: "tech-design.json 中的 api_definitions"
+    extract_fields:
+      - URL 模式（/api/{module}/{action}）
+      - 请求参数结构
+      - 响应格式
+      - 错误码模式
+    output: "references/knowledge/api-patterns/upseller-apis.md"
+    
+  data_samples:
+    source: "测试用例中的测试数据"
+    extract_fields:
+      - SKU 编码格式
+      - 订单号格式
+      - 典型测试数据值
+      - 边界值样本
+    output: "references/knowledge/data-samples/{type}-formats.md"
+    
+  platform_rules:
+    source: "业务规则、校验逻辑"
+    extract_fields:
+      - 字段长度限制
+      - 数值范围限制
+      - 状态流转规则
+      - 平台特定约束
+    output: "references/knowledge/platform-rules/upseller/{category}.md"
+```
+
+### 提取流程
+
+```yaml
+extraction_steps:
+  step_1_analyze_input:
+    action: "分析本次输入的 PRD 和技术方案"
+    extract:
+      - 识别业务实体（Order, Inventory, Promotion等）
+      - 识别 API 接口列表
+      - 识别字段定义和约束
+    
+  step_2_compare_existing:
+    action: "与现有知识库对比"
+    check:
+      - 实体是否已存在？
+      - 字段是否有新增？
+      - 规则是否有变更？
+    
+  step_3_update_knowledge_base:
+    action: "更新知识库文件"
+    rules:
+      - 新实体: 创建新的 .md 文件
+      - 字段新增: 追加到现有实体文件
+      - 规则变更: 追加新规则，保留历史
+      - API模式: 补充到 api-patterns 文件
+    
+  step_4_generate_report:
+    action: "生成知识提取报告"
+    output:
+      - 本次提取的实体清单
+      - 新增/变更的字段
+      - 新增的业务规则
+      - 更新的知识库文件列表
+```
+
+### 知识库文件更新示例
+
+**更新 Order 实体**:
+```markdown
+## 新增字段（来自 REQ-XXX）
+
+| 字段名 | 类型 | 必填 | 说明 | 来源 |
+|--------|------|------|------|------|
+| newField | string | N | 新字段说明 | REQ-XXX |
+
+## 新增业务规则（来自 REQ-XXX）
+
+```yaml
+rule_id: ORDER-NEW-001
+name: 新规则名称
+source: REQ-XXX
+description: 规则描述
+```
+```
+
+### 与 Pattern 的联动
+
+```yaml
+知识驱动 Pattern 优化:
+  场景: 从知识库识别到 Order 实体
+  动作:
+    - 自动触发 Order Risk Pattern
+    - 自动触发 Inventory Risk Pattern（如有关联）
+    - 自动应用订单状态机测试
+    - 自动应用库存扣减测试
+  
+  场景: 从知识库识别到 promotion 接口
+  动作:
+    - 自动识别为 TK 促销活动
+    - 自动应用时间边界测试
+    - 自动应用自动延续测试
+```
+
+### 使用知识库提升生成质量
+
+```yaml
+场景1_字段类型识别:
+  输入: "skuId 字段"
+  知识库: sku-formats.md
+  提升: 自动生成合法的 SKU 测试数据
+
+场景2_状态机生成:
+  输入: "订单状态流转"
+  知识库: order.md 中的状态机定义
+  提升: 自动生成完整的状态流转用例
+
+场景3_API 模式识别:
+  输入: "/api/order/edit-relation"
+  知识库: upseller-apis.md
+  提升: 自动识别为编辑配对接口，触发关联测试
+
+场景4_业务规则应用:
+  输入: "库存扣减"
+  知识库: inventory.md 中的扣减规则
+  提升: 自动生成并发扣减、幂等性测试
+```
+
+### 提取报告模板
+
+```markdown
+# 知识提取报告
+
+## 本次提取摘要
+
+- **需求**: REQ-XXX-需求名称
+- **提取时间**: YYYY-MM-DD HH:mm:ss
+- **知识库版本**: v1.X
+
+## 实体更新
+
+| 实体 | 操作 | 变更内容 |
+|------|------|----------|
+| Order | 更新 | 新增字段 xxx |
+| Promotion | 新增 | 创建新实体文件 |
+
+## API 模式更新
+
+| 模块 | 新增接口 | 模式识别 |
+|------|----------|----------|
+| 订单 | /api/order/xxx | 编辑类接口 |
+
+## 数据样本更新
+
+| 类型 | 新增样本数 |
+|------|-----------|
+| SKU 编码 | 5 个 |
+
+## 文件变更清单
+
+- `business-entities/order.md` - 更新
+- `business-entities/promotion.md` - 新增
+- `api-patterns/upseller-apis.md` - 更新
+```
+
+---
+
+## 任务完成后清理（必须执行）
+
+**原则**：AI 在执行任务过程中产生的临时数据，必须在任务完成后清理，不在用户本地保留。
+
+### 清理清单
+
+```yaml
+cleanup_on_task_complete:
+  temp_directories:
+    - path: "temp_images/"
+      description: "图片提取临时目录"
+      condition: "确认图片已归档到 extracted/images/ 后可删除"
+    
+    - path: "/tmp/docx_extract_*/"
+      description: "文档解压临时目录"
+      condition: "提取完成后立即删除"
+    
+    - path: "output/temp/"
+      description: "输出生成临时文件"
+      condition: "生成完成后立即删除"
+  
+  temp_files:
+    - pattern: "*.tmp"
+      description: "所有临时文件"
+    - pattern: "*.temp"
+      description: "临时数据文件"
+    - pattern: "*~"
+      description: "备份文件"
+  
+  process_temp:
+    - "pandoc 中间文件"
+    - "Python 缓存文件 (__pycache__, *.pyc)"
+    - "解压的文档内容（已提取所需数据后）"
+```
+
+### 清理命令
+
+```bash
+# 清理项目根目录下的临时目录
+rm -rf temp_images/ 2>/dev/null
+rm -rf output/temp/ 2>/dev/null
+
+# 清理系统临时目录中的相关文件
+rm -rf /tmp/docx_extract_* 2>/dev/null
+rm -rf /tmp/test-case-* 2>/dev/null
+
+# 清理Python缓存
+find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null
+find . -type f -name "*.pyc" -delete 2>/dev/null
+find . -type f -name "*.tmp" -delete 2>/dev/null
+```
+
+### 清理确认
+
+任务结束前必须执行：
+- [ ] 检查项目根目录是否有 `temp_images/` 残留
+- [ ] 检查是否有 `.tmp`、`.temp` 文件残留
+- [ ] 检查 `/tmp/` 中是否遗留了本次任务的临时目录
+- [ ] 确认所有临时数据已清理后再结束任务
+
+---
+
 ## 注意事项
 
 - 本文档是**唯一执行入口**，是整个系统的"大脑"
@@ -923,3 +1349,5 @@ on_demand_loading:
 - **必须从 pattern-registry.md 获取路由规则**
 - **Risk Pattern 必须智能匹配**
 - **覆盖率验证必须执行（4项强制校验）**
+- **任务完成后必须清理临时数据，不在用户本地保留**
+- **Step 9 知识提取可提升后续生成质量，建议执行**

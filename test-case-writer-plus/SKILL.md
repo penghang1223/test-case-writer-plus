@@ -74,7 +74,17 @@ step_0_data_extraction:
         - "extracted/prd.json"
       action: "自动执行Word文档提取"
 
-    script_2_image_extraction:
+    script_2_tech_design_extraction:
+      name: "tech_design_extractor.py"
+      path: "scripts/tech_design_extractor.py"
+      trigger: "input/tech-design/ 目录存在 .docx 文件"
+      output:
+        - "extracted/tech-design.md"
+        - "extracted/tech-design-api.yaml"
+        - "extracted/tech-design.json"
+      action: "自动执行技术方案增强提取（API/SQL/表结构识别）"
+
+    script_3_image_extraction:
       name: "extract_images.py"
       path: "scripts/extract_images.py"
       trigger: "源文档包含图片"
@@ -87,7 +97,9 @@ step_0_data_extraction:
   # 手动执行脚本命令（备用）
   manual_commands:
     extract_docx: "python scripts/extract_docx.py <input.docx> <output_dir>"
+    extract_tech_design: "python scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]"
     extract_images: "python scripts/extract_images.py <requirements_dir>"
+    generate_xmind: "python scripts/xmind_generator.py <input.md> <output.xmind> [--title '标题']"
 
   input_sources:
     prd_docs:
@@ -306,6 +318,41 @@ ai_vision_analysis:
 | [test-methods.md](references/base/test-methods.md) | 测试方法论 |
 | [defect-root-causes.md](references/knowledge/defect-root-causes.md) | 缺陷根因分析 |
 
+### 知识库（Knowledge Base）
+| 文档 | 职责 |
+|------|------|
+| [knowledge/README.md](references/knowledge/README.md) | 知识库说明与索引 |
+| [business-entities/index.md](references/knowledge/business-entities/index.md) | 业务实体索引 |
+| [business-entities/order.md](references/knowledge/business-entities/order.md) | 订单实体定义（字段、状态机） |
+| [business-entities/inventory.md](references/knowledge/business-entities/inventory.md) | 库存实体定义（类型、流水） |
+| [business-entities/promotion.md](references/knowledge/business-entities/promotion.md) | 促销实体定义（活动、自动续期） |
+| [api-patterns/upseller-apis.md](references/knowledge/api-patterns/upseller-apis.md) | UpSeller接口模式库 |
+| [data-samples/sku-formats.md](references/knowledge/data-samples/sku-formats.md) | SKU编码格式样本 |
+
+### 平台特定规则（UpSeller）
+| 文档 | 职责 |
+|------|------|
+| [platform-rules.md](references/platforms/upseller/platform-rules.md) | 平台规则与不变性 |
+| [business-scenarios.md](references/platforms/upseller/business-scenarios.md) | 平台业务场景库 |
+| [vip-subscription.md](references/platforms/upseller/vip-subscription.md) | VIP套餐测试指南 |
+| [procurement.md](references/platforms/upseller/procurement.md) | 采购单测试指南 |
+| [tax-compliance.md](references/platforms/upseller/tax-compliance.md) | NF-e/CFDI税务测试 |
+| [faq.md](references/platforms/upseller/faq.md) | 常见问题解答 |
+
+### 模板资源（Templates）
+| 文档 | 职责 |
+|------|------|
+| [test-plan-template.md](assets/templates/test-plan-template.md) | 测试计划模板 |
+| [test-report-template.md](assets/templates/test-report-template.md) | 测试报告模板 |
+| [xmind-template.md](assets/templates/xmind-template.md) | XMind格式模板 |
+| [multi-platform-scenarios.md](assets/templates/multi-platform-scenarios.md) | 多平台测试场景 |
+| [order-sync-test-cases.md](assets/templates/order-sync-test-cases.md) | 订单同步用例模板 |
+| [inventory-sync-test-cases.md](assets/templates/inventory-sync-test-cases.md) | 库存同步用例模板 |
+| [upseller-vip-subscription-test-cases.md](assets/templates/upseller-vip-subscription-test-cases.md) | VIP套餐用例模板 |
+| [upseller-procurement-test-cases.md](assets/templates/upseller-procurement-test-cases.md) | 采购单用例模板 |
+| [upseller-tax-compliance-test-cases.md](assets/templates/upseller-tax-compliance-test-cases.md) | 税务合规用例模板 |
+| template.xmind | XMind空白模板文件（二进制） |
+
 ### 专项测试领域（按需加载）
 
 当用户输入包含特定关键词时，加载对应专项测试文档：
@@ -510,6 +557,7 @@ step_2_test_generation:
 
 | 日期 | 版本 | 更新内容 |
 |------|------|----------|
+| 2025-04-14 | v1.3 | **补全所有文件引用**：新增tech_design_extractor.py、xmind_generator.py、assets/模板库、完整知识库结构、平台规则faq.md |
 | 2025-04-13 | v1.2 | 补充完整Pattern体系（risk/api/business/error）、新增rules/引擎目录、完善schemas/和quality/ |
 | 2025-04-10 | v1.1 | 新增Step 0.5需求验证，AI视觉分析作为主方案 |
 | 2025-04-10 | v1.0 | 初始版本，9步执行流程 |

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-XMind文件生成器 - 将测试用例直接生成为.xmind文件
+XMind文件生成器 - 将测试用例直接生成为.xmind文件（支持 XMind Zen / XMind 2020+）
 
 使用方法:
     python xmind_generator.py <input.json> <output.xmind>
     python xmind_generator.py <input.md> <output.xmind>
+    python xmind_generator.py <input.md> <output.xmind> --title "标题"
 
 示例:
     python xmind_generator.py requirements/REQ-001/test-cases.json output/test-cases.xmind
@@ -14,469 +15,380 @@ import json
 import re
 import sys
 import os
+import uuid
+import zipfile
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 
-try:
-    import xmind
-    from xmind.core import workbook, saver
-    from xmind.core.topic import TopicElement
-except ImportError:
-    print("[错误] 请先安装xmind库: pip install xmind")
-    sys.exit(1)
+
+def generate_uuid() -> str:
+    """生成UUID"""
+    return str(uuid.uuid4())
 
 
-class XMindGenerator:
-    """XMind文件生成器"""
-
-    # 优先级对应的图标
-    PRIORITY_MARKERS = {
-        'P0': 'priority-1',  # 红色
-        'P1': 'priority-2',  # 橙色
-        'P2': 'priority-3',  # 黄色
-        'P3': 'priority-4',  # 绿色
+def create_topic(title: str, branch_folded: bool = False) -> Dict:
+    """创建一个主题节点"""
+    topic = {
+        "id": generate_uuid(),
+        "class": "topic",
+        "title": title,
     }
+    if branch_folded:
+        topic["branch"] = "folded"
+    return topic
 
-    # 测试方法对应的图标
-    METHOD_MARKERS = {
-        '场景法': 'symbol-right',
-        '边界值': 'symbol-exclamation',
-        '等价类': 'symbol-question',
-        '状态迁移': 'symbol-number',
-        '错误推测': 'symbol-minus',
-        '并发测试': 'symbol-star',
-        '幂等性': 'symbol-refresh',
-        '安全测试': 'symbol-lock',
-    }
+
+def add_children(topic: Dict, children: List[Dict]):
+    """为主题添加子节点"""
+    if "children" not in topic:
+        topic["children"] = {"attached": []}
+    topic["children"]["attached"].extend(children)
+
+
+class XMindZenGenerator:
+    """XMind Zen 2020+ 格式生成器（基于 content.json）"""
 
     def __init__(self, title: str = "测试用例集"):
         self.title = title
-        # 从模板加载工作簿
-        import xmind
-        template_path = self._get_template_path()
-        self.workbook = xmind.load(template_path)
-        self.sheet = self.workbook.getPrimarySheet()
-        self.sheet.setTitle(title)
-        self.root_topic = self.sheet.getRootTopic()
-        self.root_topic.setTitle(title)
+        self.sheets = []
+        self._create_sheet(title)
 
-    def _get_template_path(self) -> str:
-        """获取模板文件路径"""
-        # 尝试多个可能的路径
-        possible_paths = [
-            # 相对于脚本的路径
-            os.path.join(os.path.dirname(__file__), '..', 'test-case-writer-plus', 'assets', 'template.xmind'),
-            os.path.join(os.path.dirname(__file__), '..', 'assets', 'template.xmind'),
-            # 相对于当前工作目录
-            'test-case-writer-plus/assets/template.xmind',
-            'assets/template.xmind',
-            'template.xmind',
-        ]
+    def _create_sheet(self, title: str):
+        """创建一个新的 sheet"""
+        self.root_topic = {
+            "id": generate_uuid(),
+            "class": "topic",
+            "title": title,
+            "structureClass": "org.xmind.ui.map.clockwise",
+        }
+        self.current_sheet = {
+            "id": generate_uuid(),
+            "class": "sheet",
+            "title": title,
+            "rootTopic": self.root_topic,
+        }
+        self.sheets.append(self.current_sheet)
 
-        for path in possible_paths:
-            if os.path.exists(path):
-                return path
-
-        # 如果没有找到，创建临时模板
-        return self._create_temp_template()
-
-    def _create_temp_template(self) -> str:
-        """创建临时模板文件"""
-        import tempfile
-        import zipfile
-
-        temp_dir = tempfile.gettempdir()
-        template_path = os.path.join(temp_dir, 'xmind_template.xmind')
-
-        content_xml = '''<?xml version="1.0" encoding="UTF-8"?>
-<xmap-content version="2.0" xmlns="urn:xmind:xmap:xmlns:content:2.0">
-  <sheet id="1">
-    <topic id="2" structure-class="org.xmind.ui.logic.right">
-      <title>测试用例集</title>
-    </topic>
-  </sheet>
-</xmap-content>
-'''
-
-        manifest_xml = '''<?xml version="1.0" encoding="UTF-8"?>
-<manifest xmlns="urn:xmind:xmap:xmlns:manifest:1.0" version="1.0">
-  <file-entry full-path="content.xml" media-type="text/xml"/>
-</manifest>
-'''
-
-        meta_xml = '''<?xml version="1.0" encoding="UTF-8"?>
-<meta xmlns="urn:xmind:xmap:xmlns:meta:2.0" version="2.0">
-  <Creator>
-    <Name>XMind</Name>
-    <Version>8.0</Version>
-  </Creator>
-</meta>
-'''
-
-        with zipfile.ZipFile(template_path, 'w') as zf:
-            zf.writestr('content.xml', content_xml)
-            zf.writestr('META-INF/manifest.xml', manifest_xml)
-            zf.writestr('meta.xml', meta_xml)
-
-        return template_path
-
-    def set_root_style(self):
-        """设置根主题样式"""
-        # 设置根主题为中心主题样式
-        self.root_topic.setAttribute('structure-class', 'org.xmind.ui.logic.right')
-
-    def add_module(self, module_name: str, priority: str = "") -> TopicElement:
+    def add_module(self, module_name: str, priority: str = "") -> Dict:
         """添加模块主题"""
-        module_topic = self.root_topic.addSubTopic()
-
-        # 如果有优先级，添加标记
-        if priority and priority in self.PRIORITY_MARKERS:
-            module_name = f"[{priority}] {module_name}"
-            module_topic.addMarker(self.PRIORITY_MARKERS[priority])
-
-        module_topic.setTitle(module_name)
-        module_topic.setAttribute('structure-class', 'org.xmind.ui.logic.right')
-
-        # 设置样式 - 使用不同颜色区分优先级
-        style_id = self._get_module_style(priority)
-        if style_id:
-            module_topic.setAttribute('style-id', style_id)
-
+        display_name = f"{module_name}" if not priority else f"{module_name} [{priority}]"
+        module_topic = create_topic(display_name)
+        add_children(self.root_topic, [module_topic])
         return module_topic
 
-    def _get_module_style(self, priority: str) -> Optional[str]:
-        """根据优先级获取样式ID"""
-        # XMind内置样式ID
-        styles = {
-            'P0': 'red',  # 红色 - 最重要
-            'P1': 'orange',  # 橙色
-            'P2': 'yellow',  # 黄色
-            'P3': 'green',  # 绿色
-        }
-        return styles.get(priority)
-
-    def add_subgroup(self, parent: TopicElement, subgroup_name: str) -> TopicElement:
+    def add_subgroup(self, parent: Dict, subgroup_name: str) -> Dict:
         """添加子分组"""
-        subgroup_topic = parent.addSubTopic()
-        subgroup_topic.setTitle(subgroup_name)
+        subgroup_topic = create_topic(subgroup_name, branch_folded=True)
+        add_children(parent, [subgroup_topic])
         return subgroup_topic
 
-    def add_test_case(self, parent: TopicElement, test_case: Dict) -> TopicElement:
+    def add_test_case(self, parent: Dict, case_id: str, case_name: str, details: Dict):
         """添加测试用例"""
-        case_id = test_case.get('id', 'TC-UNKNOWN')
-        case_name = test_case.get('name', '未命名用例')
-        priority = test_case.get('priority', 'P3')
-        test_method = test_case.get('testMethod', '')
+        case_topic = create_topic(f"{case_id}: {case_name}", branch_folded=True)
+        add_children(parent, [case_topic])
 
-        # 创建用例主题
-        case_topic = parent.addSubTopic()
-        case_topic.setTitle(f"{case_id}: {case_name}")
+        # 添加优先级
+        priority = details.get("priority", "")
+        if priority:
+            p_topic = create_topic(f"优先级: {priority}", branch_folded=True)
+            add_children(case_topic, [p_topic])
 
-        # 添加优先级标记
-        if priority in self.PRIORITY_MARKERS:
-            case_topic.addMarker(self.PRIORITY_MARKERS[priority])
+        # 添加测试方法
+        test_method = details.get("testMethod", "")
+        if test_method:
+            m_topic = create_topic(f"测试方法: {test_method}", branch_folded=True)
+            add_children(case_topic, [m_topic])
 
-        # 添加测试方法标记
-        for method, marker in self.METHOD_MARKERS.items():
-            if method in test_method:
-                case_topic.addMarker(marker)
-                break
+        # 前置条件
+        preconditions = details.get("preconditions", [])
+        if preconditions:
+            pre_topic = create_topic("前置条件", branch_folded=True)
+            add_children(case_topic, [pre_topic])
+            for pre in preconditions:
+                p = create_topic(str(pre), branch_folded=True)
+                add_children(pre_topic, [p])
 
-        # 添加详细信息作为子主题
-        self._add_case_details(case_topic, test_case)
+        # 测试步骤
+        test_steps = details.get("testSteps", [])
+        if test_steps:
+            steps_topic = create_topic("测试步骤", branch_folded=True)
+            add_children(case_topic, [steps_topic])
+            for i, step in enumerate(test_steps, 1):
+                s = create_topic(f"{i}. {step}", branch_folded=True)
+                add_children(steps_topic, [s])
+
+        # 测试数据
+        test_data = details.get("testData", {})
+        if test_data:
+            data_topic = create_topic("测试数据", branch_folded=True)
+            add_children(case_topic, [data_topic])
+            for key, value in test_data.items():
+                d = create_topic(f"{key}: {value}", branch_folded=True)
+                add_children(data_topic, [d])
+
+        # 预期结果
+        expected_results = details.get("expectedResults", [])
+        if expected_results:
+            exp_topic = create_topic("预期结果", branch_folded=True)
+            add_children(case_topic, [exp_topic])
+            for exp in expected_results:
+                e = create_topic(str(exp), branch_folded=True)
+                add_children(exp_topic, [e])
 
         return case_topic
 
-    def _add_case_details(self, case_topic: TopicElement, test_case: Dict):
-        """添加用例详细信息"""
-
-        # 基本信息
-        info_topic = case_topic.addSubTopic()
-        info_topic.setTitle("📋 基本信息")
-        info_topic.addMarker('info')
-
-        priority = test_case.get('priority', '')
-        if priority:
-            p_topic = info_topic.addSubTopic()
-            p_topic.setTitle(f"优先级: {priority}")
-
-        test_method = test_case.get('testMethod', '')
-        if test_method:
-            m_topic = info_topic.addSubTopic()
-            m_topic.setTitle(f"测试方法: {test_method}")
-
-        module = test_case.get('module', '')
-        if module:
-            mod_topic = info_topic.addSubTopic()
-            mod_topic.setTitle(f"模块: {module}")
-
-        # 前置条件
-        preconditions = test_case.get('preconditions', [])
-        if preconditions:
-            pre_topic = case_topic.addSubTopic()
-            pre_topic.setTitle("🔧 前置条件")
-            pre_topic.addMarker('flag-red')
-            for pre in preconditions:
-                p = pre_topic.addSubTopic()
-                p.setTitle(str(pre))
-
-        # 测试步骤
-        test_steps = test_case.get('testSteps', [])
-        if test_steps:
-            steps_topic = case_topic.addSubTopic()
-            steps_topic.setTitle("📌 测试步骤")
-            steps_topic.addMarker('flag-blue')
-            for i, step in enumerate(test_steps, 1):
-                s = steps_topic.addSubTopic()
-                if isinstance(step, dict):
-                    action = step.get('action', '')
-                    data = step.get('data', '')
-                    if data:
-                        s.setTitle(f"{i}. {action}\n数据: {json.dumps(data, ensure_ascii=False)}")
-                    else:
-                        s.setTitle(f"{i}. {action}")
-                else:
-                    s.setTitle(f"{i}. {step}")
-
-        # 测试数据
-        test_data = test_case.get('testData', {})
-        if test_data:
-            data_topic = case_topic.addSubTopic()
-            data_topic.setTitle("📝 测试数据")
-            data_topic.addMarker('flag-green')
-            for key, value in test_data.items():
-                d = data_topic.addSubTopic()
-                d.setTitle(f"{key}: {value}")
-
-        # 预期结果
-        expected_results = test_case.get('expectedResults', [])
-        if expected_results:
-            exp_topic = case_topic.addSubTopic()
-            exp_topic.setTitle("✅ 预期结果")
-            exp_topic.addMarker('flag-purple')
-            for exp in expected_results:
-                e = exp_topic.addSubTopic()
-                e.setTitle(str(exp))
-
-        # 断言详情
-        assertions = test_case.get('assertions', [])
-        if assertions:
-            assert_topic = case_topic.addSubTopic()
-            assert_topic.setTitle("🔍 断言详情")
-            assert_topic.addMarker('star-red')
-            for assertion in assertions:
-                a = assert_topic.addSubTopic()
-                if isinstance(assertion, dict):
-                    atype = assertion.get('type', '')
-                    query = assertion.get('query', '')
-                    expected = assertion.get('expected', '')
-                    a.setTitle(f"[{atype}] {query} = {expected}")
-                else:
-                    a.setTitle(str(assertion))
-
-        # 备注
-        remarks = test_case.get('remarks', '')
-        if remarks:
-            rem_topic = case_topic.addSubTopic()
-            rem_topic.setTitle("💬 备注")
-            rem_topic.addMarker('note')
-            r = rem_topic.addSubTopic()
-            r.setTitle(str(remarks))
-
     def add_summary(self, summary: Dict):
         """添加统计汇总"""
-        summary_topic = self.root_topic.addSubTopic()
-        summary_topic.setTitle("📊 统计汇总")
-        summary_topic.addMarker('group')
+        summary_topic = create_topic("统计汇总", branch_folded=True)
+        add_children(self.root_topic, [summary_topic])
 
-        total = summary.get('total', 0)
+        total = summary.get("total", 0)
         if total:
-            t = summary_topic.addSubTopic()
-            t.setTitle(f"总用例数: {total}")
+            t = create_topic(f"总用例数: {total}", branch_folded=True)
+            add_children(summary_topic, [t])
 
-        for priority in ['P0', 'P1', 'P2', 'P3']:
+        for priority in ["P0", "P1", "P2", "P3"]:
             count = summary.get(priority.lower(), 0)
             if count:
-                p = summary_topic.addSubTopic()
-                p.setTitle(f"{priority}用例数: {count}")
-                if priority in self.PRIORITY_MARKERS:
-                    p.addMarker(self.PRIORITY_MARKERS[priority])
+                p = create_topic(f"{priority}用例数: {count}", branch_folded=True)
+                add_children(summary_topic, [p])
 
-    def save(self, output_path: str):
-        """保存XMind文件"""
-        # 确保目录存在
-        os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    def save(self, output_path: str, thumbnail_png: Optional[bytes] = None):
+        """保存为.xmind文件"""
+        os.makedirs(os.path.dirname(os.path.abspath(output_path)) if os.path.dirname(output_path) else ".", exist_ok=True)
 
-        # 使用WorkbookSaver直接保存
-        from xmind.core.saver import WorkbookSaver
-        saver = WorkbookSaver(self.workbook)
-        saver.save(output_path)
+        content_json = json.dumps(self.sheets, ensure_ascii=False, indent=2)
+
+        manifest = {
+            "file-entries": {
+                "content.json": {},
+                "metadata.json": {},
+            }
+        }
+
+        metadata = {
+            "creator": {
+                "name": "test-case-writer-plus",
+                "version": "1.0"
+            }
+        }
+
+        with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("content.json", content_json)
+            zf.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
+            zf.writestr("metadata.json", json.dumps(metadata, ensure_ascii=False, indent=2))
+
+            # 如果有缩略图则添加
+            if thumbnail_png:
+                zf.writestr("Thumbnails/thumbnail.png", thumbnail_png)
+                manifest["file-entries"]["Thumbnails/thumbnail.png"] = {}
+
         print(f"[OK] XMind文件已保存: {output_path}")
 
 
 def parse_test_cases_from_json(json_path: str) -> Dict:
     """从JSON文件解析测试用例"""
-    with open(json_path, 'r', encoding='utf-8') as f:
+    with open(json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    # 处理标准JSON格式
-    if 'testCases' in data:
+    if "testCases" in data:
         return data
-
-    # 处理简化格式（只有用例列表）
     if isinstance(data, list):
-        return {'testCases': data, 'testSuite': {'name': '测试用例集'}}
-
+        return {"testCases": data, "testSuite": {"name": "测试用例集"}}
     return data
 
 
 def parse_test_cases_from_md(md_path: str) -> Dict:
-    """从Markdown文件解析测试用例"""
-    with open(md_path, 'r', encoding='utf-8') as f:
+    """从Markdown文件解析测试用例（XMind格式Markdown）"""
+    with open(md_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    test_cases = []
+    lines = content.split("\n")
+
+    # 数据结构
+    modules = {}  # {module_name: {subgroup_name: [cases]}}
+    current_module = None
+    current_subgroup = None
     current_case = None
     current_section = None
 
-    lines = content.split('\n')
+    # 正则匹配
+    module_re = re.compile(r"^##\s+.*\[(P[0-3])\]\s*(.+)$")
+    subgroup_re = re.compile(r"^###\s+(\d+\.\d+)\s+(.+)$")
+    case_re = re.compile(r"^-\s*(TC-[A-Z]+-\d+(?:-P[0-3])?)[：:]\s*(.+)$")
+    attr_re = re.compile(r"^-\s*\*\*(.+?)\*\*[：:]\s*(.+)$")
+    content_re = re.compile(r"^\s+(\d+)\.\s+(.+)$")
+
     i = 0
     while i < len(lines):
-        line = lines[i].strip()
+        line = lines[i]
+        stripped = line.strip()
 
-        # 匹配用例行: - TC-XXX-001: 用例名称
-        case_match = re.match(r'^-\s*(TC-[A-Z]+-\d+)[：:]\s*(.+)$', line)
-        if case_match:
-            if current_case:
-                test_cases.append(current_case)
-            current_case = {
-                'id': case_match.group(1),
-                'name': case_match.group(2),
-                'priority': '',
-                'testMethod': '',
-                'preconditions': [],
-                'testSteps': [],
-                'testData': {},
-                'expectedResults': [],
-                'remarks': ''
-            }
+        # 模块标题
+        m = module_re.match(stripped)
+        if m:
+            current_module = m.group(2).strip()
+            if current_module not in modules:
+                modules[current_module] = {}
+            current_subgroup = None
+            current_case = None
             i += 1
             continue
 
-        # 匹配属性
+        # 子分组标题
+        m = subgroup_re.match(stripped)
+        if m:
+            current_subgroup = m.group(2).strip()
+            if current_module and current_module in modules:
+                if current_subgroup not in modules[current_module]:
+                    modules[current_module][current_subgroup] = []
+            current_case = None
+            i += 1
+            continue
+
+        # 用例标题
+        m = case_re.match(stripped)
+        if m:
+            case_id = m.group(1)
+            case_name = m.group(2)
+            current_case = {
+                "id": case_id,
+                "name": case_name,
+                "priority": "",
+                "testMethod": "",
+                "preconditions": [],
+                "testSteps": [],
+                "testData": {},
+                "expectedResults": [],
+            }
+            if current_module and current_subgroup:
+                modules[current_module][current_subgroup].append(current_case)
+            elif current_module:
+                if "默认分组" not in modules[current_module]:
+                    modules[current_module]["默认分组"] = []
+                modules[current_module]["默认分组"].append(current_case)
+            i += 1
+            continue
+
+        # 用例属性
         if current_case:
-            # 优先级
-            priority_match = re.match(r'^\s+-\s*\*\*优先级\*\*[：:]\s*(P\d)', line)
-            if priority_match:
-                current_case['priority'] = priority_match.group(1)
+            m = attr_re.match(stripped)
+            if m:
+                key = m.group(1)
+                value = m.group(2)
+                if key == "优先级":
+                    current_case["priority"] = value
+                elif key == "测试方法":
+                    current_case["testMethod"] = value
+                else:
+                    current_section = key
                 i += 1
                 continue
 
-            # 测试方法
-            method_match = re.match(r'^\s+-\s*\*\*测试方法\*\*[：:]\s*(.+)$', line)
-            if method_match:
-                current_case['testMethod'] = method_match.group(1)
-                i += 1
-                continue
-
-            # 前置条件、测试步骤等（简化处理）
-            section_match = re.match(r'^\s+-\s*\*\*(.+?)\*\*', line)
+            # 章节标题（无冒号内容，如 **前置条件**）
+            section_match = re.match(r'^-\s*\*\*(.+?)\*\*$', stripped)
             if section_match:
                 current_section = section_match.group(1)
                 i += 1
                 continue
 
-            # 收集内容
-            if current_section and line.startswith('- ') and not line.startswith('- TC-'):
-                content = line[2:].strip()
-                if current_section == '前置条件':
-                    current_case['preconditions'].append(content)
-                elif current_section == '预期结果':
-                    current_case['expectedResults'].append(content)
-                elif current_section == '备注':
-                    current_case['remarks'] = content
+            # 收集前置条件、预期结果等内容
+            if stripped.startswith("-") and not case_re.match(stripped):
+                content = stripped[1:].strip()
+                if current_section == "前置条件":
+                    current_case["preconditions"].append(content)
+                elif current_section == "预期结果":
+                    current_case["expectedResults"].append(content)
+                elif current_section == "测试数据":
+                    if ":" in content or "：" in content:
+                        parts = re.split(r'[:：]', content, 1)
+                        current_case["testData"][parts[0].strip()] = parts[1].strip()
+                i += 1
+                continue
+
+            # 测试步骤（带序号）
+            m = content_re.match(line)
+            if m and current_section == "测试步骤":
+                current_case["testSteps"].append(m.group(2))
+                i += 1
+                continue
+            # 测试步骤（无序号，以-开头）
+            if stripped.startswith("-") and current_section == "测试步骤" and not case_re.match(stripped):
+                current_case["testSteps"].append(stripped[1:].strip())
                 i += 1
                 continue
 
         i += 1
 
-    if current_case:
-        test_cases.append(current_case)
-
     return {
-        'testCases': test_cases,
-        'testSuite': {'name': '测试用例集'}
+        "modules": modules,
+        "testSuite": {"name": "测试用例集"},
     }
 
 
-def generate_xmind_from_structure(data: Dict, output_path: str):
-    """从数据结构生成XMind文件"""
-    test_suite = data.get('testSuite', {})
-    test_cases = data.get('testCases', [])
+def generate_xmind_from_md_structure(data: Dict, output_path: str, title: str = "测试用例集"):
+    """从Markdown结构生成XMind文件"""
+    modules = data.get("modules", {})
 
-    title = test_suite.get('name', '测试用例集')
-    summary = test_suite.get('summary', {})
+    generator = XMindZenGenerator(title)
 
-    # 创建生成器
-    generator = XMindGenerator(title)
-    generator.set_root_style()
+    total_cases = 0
+    priority_counts = {"P0": 0, "P1": 0, "P2": 0, "P3": 0}
 
-    # 按模块和优先级分组
-    modules = {}
-    for case in test_cases:
-        module = case.get('module', '未分类')
-        priority = case.get('priority', 'P3')
-
-        if module not in modules:
-            modules[module] = {}
-        if priority not in modules[module]:
-            modules[module][priority] = []
-
-        modules[module][priority].append(case)
-
-    # 添加模块和用例
-    for module_name, priorities in sorted(modules.items()):
-        # 确定模块优先级（取最高优先级）
-        module_priority = ''
-        for p in ['P0', 'P1', 'P2', 'P3']:
-            if p in priorities:
-                module_priority = p
+    for module_name, subgroups in modules.items():
+        # 计算模块最高优先级
+        module_priority = ""
+        for p in ["P0", "P1", "P2", "P3"]:
+            for subgroup_name, cases in subgroups.items():
+                for case in cases:
+                    if case.get("priority") == p:
+                        module_priority = p
+                        break
+                if module_priority:
+                    break
+            if module_priority:
                 break
 
         module_topic = generator.add_module(module_name, module_priority)
 
-        # 添加子分组和用例
-        subgroup_count = 0
-        for priority in ['P0', 'P1', 'P2', 'P3']:
-            if priority not in priorities:
+        for subgroup_name, cases in subgroups.items():
+            if not cases:
                 continue
 
-            cases = priorities[priority]
-            if len(cases) > 3:
-                # 用例较多时，按优先级分子组
-                subgroup_count += 1
-                subgroup = generator.add_subgroup(module_topic, f"{priority}用例 ({len(cases)}个)")
-                for case in cases:
-                    generator.add_test_case(subgroup, case)
+            # 如果子分组名不是"默认分组"，则创建子分组节点
+            if subgroup_name != "默认分组":
+                subgroup_topic = generator.add_subgroup(module_topic, subgroup_name)
+                parent = subgroup_topic
             else:
-                # 用例较少时，直接添加
-                for case in cases:
-                    generator.add_test_case(module_topic, case)
+                parent = module_topic
+
+            for case in cases:
+                generator.add_test_case(
+                    parent,
+                    case["id"],
+                    case["name"],
+                    case,
+                )
+                total_cases += 1
+                p = case.get("priority", "P3")
+                if p in priority_counts:
+                    priority_counts[p] += 1
 
     # 添加统计汇总
-    if summary:
-        generator.add_summary(summary)
+    summary = {"total": total_cases}
+    summary.update({k.lower(): v for k, v in priority_counts.items()})
+    generator.add_summary(summary)
 
-    # 保存文件
     generator.save(output_path)
 
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description='将测试用例转换为XMind文件')
-    parser.add_argument('input', help='输入文件路径 (.json 或 .md)')
-    parser.add_argument('output', help='输出XMind文件路径 (.xmind)')
-    parser.add_argument('--title', '-t', help='思维导图标题', default='测试用例集')
+
+    parser = argparse.ArgumentParser(description="将测试用例转换为XMind文件（XMind Zen 2020+ 格式）")
+    parser.add_argument("input", help="输入文件路径 (.json 或 .md)")
+    parser.add_argument("output", help="输出XMind文件路径 (.xmind)")
+    parser.add_argument("--title", "-t", help="思维导图标题", default="测试用例集")
 
     args = parser.parse_args()
 
@@ -486,35 +398,21 @@ def main():
 
     input_ext = Path(args.input).suffix.lower()
 
-    # 解析输入文件
-    if input_ext == '.json':
+    if input_ext == ".json":
         data = parse_test_cases_from_json(args.input)
-    elif input_ext == '.md':
+        # TODO: JSON格式生成（保持兼容）
+        print("[错误] JSON格式暂不支持，请使用Markdown格式")
+        sys.exit(1)
+    elif input_ext == ".md":
         data = parse_test_cases_from_md(args.input)
+        generate_xmind_from_md_structure(data, args.output, args.title)
     else:
         print(f"[错误] 不支持的输入格式: {input_ext}")
-        print("支持的格式: .json, .md")
+        print("支持的格式: .md")
         sys.exit(1)
-
-    # 生成XMind文件
-    generate_xmind_from_structure(data, args.output)
-
-    # 输出统计
-    test_cases = data.get('testCases', [])
-    print(f"\n[统计信息]")
-    print(f"  - 用例总数: {len(test_cases)}")
-
-    priority_counts = {}
-    for case in test_cases:
-        p = case.get('priority', 'P3')
-        priority_counts[p] = priority_counts.get(p, 0) + 1
-
-    for p in ['P0', 'P1', 'P2', 'P3']:
-        if p in priority_counts:
-            print(f"  - {p}用例数: {priority_counts[p]}")
 
     print(f"\n[完成] XMind文件生成完成: {args.output}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
