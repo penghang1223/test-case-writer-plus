@@ -63,35 +63,49 @@ AI 将自动完成：
 
 ```
 test-case-writer-plus/
-├── input/                    # 原始文档（PRD、技术方案、图片）
-├── requirements/             # 需求工作区（AI 自动生成）
+├── input/                               # 原始文档（PRD、技术方案、图片）
+│   ├── prd/
+│   ├── tech-design/
+│   └── images/
+├── requirements/                        # 需求工作区（AI 自动生成）
 │   └── REQ-XXX-需求名称/
-│       ├── input/            # 复制的原始文档
-│       ├── extracted/        # 提取的结构化数据
+│       ├── input/                       # 复制的原始文档
+│       ├── extracted/                   # 提取的结构化数据
 │       │   ├── prd.md
 │       │   ├── prd.json
-│       │   └── images/
-│       └── output/           # 生成的测试用例
+│       │   ├── images/
+│       │   └── images-content.md
+│       └── output/                      # 生成的测试用例
 │           ├── test-cases/
+│           ├── images/
 │           ├── version-report.md
 │           └── versions/
-├── scripts/                  # 辅助脚本
+├── scripts/                             # 项目辅助脚本
 │   ├── extract_docx.py
 │   ├── tech_design_extractor.py
 │   ├── extract_images.py
 │   └── xmind_generator.py
-├── assets/                   # 模板资源
-├── references/               # 技能参考文档
-│   ├── system/               # 执行引擎、Pattern 路由
-│   ├── patterns/             # 风险/API/业务模式
-│   ├── rules/                # 生成/覆盖/优先级引擎
-│   ├── quality/              # 4 项强制校验
-│   ├── platforms/upseller/   # UpSeller 平台规则
-│   └── knowledge/            # 业务知识库
-├── SKILL.md                  # AI 执行入口
-├── TUTORIAL.md               # 标准操作手册
-├── OPERATIONS.md             # 操作指引
-└── CLAUDE.md                 # AI 开发指南
+├── TUTORIAL.md                          # 标准操作手册
+├── OPERATIONS.md                        # 操作指引
+├── CLAUDE.md                            # AI 开发指南
+├── README.md                            # 项目说明
+│
+└── test-case-writer-plus/               # Skill 核心目录
+    ├── SKILL.md                         # AI 执行入口
+    ├── QUICKSTART.md                    # 快速开始指南
+    ├── scripts/                         # Skill 内部脚本
+    ├── assets/                          # 模板资源
+    │   └── templates/
+    └── references/                      # 技能参考文档
+        ├── system/                      # 执行引擎、Pattern 路由
+        ├── patterns/                    # 风险/API/业务模式
+        ├── rules/                       # 生成/覆盖/优先级引擎
+        ├── schemas/                     # 格式规范
+        ├── quality/                     # 4 项强制校验
+        ├── guides/                      # 操作指南
+        ├── platforms/upseller/          # UpSeller 平台规则
+        ├── knowledge/                   # 业务知识库
+        └── ...                          # 其他专业领域
 ```
 
 ---
