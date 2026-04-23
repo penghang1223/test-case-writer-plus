@@ -2,3 +2,24 @@
 __pycache__/
 *.pyc
 *.pyo
+
+# Obsidian workspace files
+knowledgebase/.obsidian/workspace.json
+knowledgebase/.obsidian/workspace-mobile.json
+knowledgebase/.obsidian/graph.json
+knowledgebase/.obsidian/plugins/**/data.json
+knowledgebase/.obsidian/cache
+
+# Obsidian plugins (large files, auto-downloaded)
+knowledgebase/.obsidian/plugins/**/*.js
+knowledgebase/.obsidian/plugins/**/*.css
+knowledgebase/.obsidian/themes/**/*.css
+knowledgebase/.obsidian/themes/**/*.js
+
+# Obsidian auto-generated
+knowledgebase/.obsidian/types.json
+knowledgebase/.obsidian/app.json
+knowledgebase/.obsidian/appearance.json
+knowledgebase/.obsidian/core-plugins.json
+knowledgebase/Untitled*
+knowledgebase/*.canvas
