@@ -1,0 +1,61 @@
+version: v1.0
+version_code: v2026.04.21-1
+generated_at: "2026-04-21"
+mode: deep
+
+source:
+  prd: extracted/prd.md
+  tech_design: extracted/tech-design.md
+  images_content: extracted/images-content.md
+
+statistics:
+  total_cases: 120
+  priority_distribution:
+    P0: { count: 33, percentage: "27.5%" }
+    P1: { count: 38, percentage: "31.7%" }
+    P2: { count: 33, percentage: "27.5%" }
+    P3: { count: 16, percentage: "13.3%" }
+  module_distribution:
+    创建页-自动延续功能: 20
+    编辑页-自动延续操作: 13
+    列表页-自动延续状态与标签: 18
+    自动延续记录查询: 5
+    定时任务-MQ消费者: 21
+    VIP套餐权益与限制: 12
+    异常处理与失败场景: 9
+    邮件通知: 5
+    操作日志: 5
+    数据库与表结构验证: 4
+    性能与边界场景: 8
+
+coverage_validation:
+  priority_check: PASS
+  risk_coverage_check: PASS
+  parameter_coverage_check: PASS
+  structured_assertion_check: PASS
+
+pattern_coverage:
+  HappyPath: 15
+  BusinessRules: 25
+  BoundaryValue: 22
+  StateMachine: 18
+  Concurrency: 10
+  Idempotency: 8
+  DataConsistency: 20
+  IntegrationSync: 14
+  ExceptionHandling: 28
+  Authorization: 6
+  TimeoutHandling: 2
+  ExternalServiceFailure: 6
+
+invariants:
+  唯一性: [TC-MQ-003]
+  状态合法性: [TC-EDIT-005, TC-MQ-005, TC-MQ-007]
+  关联完整性: [TC-DB-001, TC-DB-002, TC-DB-003, TC-DB-004, TC-ERROR-008]
+  并发安全性: [TC-ERROR-005, TC-ERROR-006, TC-ERROR-007, TC-MQ-001, TC-MQ-002, TC-MQ-003]
+  幂等性: [TC-MQ-002, TC-ERROR-007]
+  跨租户隔离: [TC-VIP-001, TC-CREATE-003]
+
+output_files:
+  - test-cases/全托管商品Shopee折扣自动延续-xmind.md
+  - test-cases/README.md

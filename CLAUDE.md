@@ -65,8 +65,8 @@ test-case-writer-plus/
 ├── CLAUDE.md                             # 本文件
 │
 ├── scripts/                              # 【辅助脚本】
-│   ├── extract_docx.py                   # Word文档提取工具（Markdown/JSON/YAML/OCR）
-│   ├── extract_images.py                 # 图片提取与AI分析工具
+│   ├── extract_docx.py                   # Word文档提取工具（Markdown/JSON/YAML/OCR，内置图片提取）
+│   ├── extract_feishu_doc.py             # 飞书文档链接提取工具（docx/wiki）
 │   ├── tech_design_extractor.py          # 技术方案增强提取器（API/SQL/表结构识别）
 │   └── xmind_generator.py                # XMind思维导图文件生成器
 │
@@ -432,19 +432,19 @@ pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract
 
 ### 数据提取脚本
 
-**extract_docx.py** - Word文档提取（Markdown/JSON/YAML/OCR）
+**extract_docx.py** - Word文档提取（Markdown/JSON/YAML/OCR，内置图片提取）
 ```bash
 python scripts/extract_docx.py <input.docx> <output_dir>
+```
+
+**extract_feishu_doc.py** - 飞书文档链接提取（docx/wiki）
+```bash
+python scripts/extract_feishu_doc.py <feishu_url> <requirements_dir>
 ```
 
 **tech_design_extractor.py** - 技术方案增强提取（API/SQL/表结构识别）
 ```bash
 python scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
-```
-
-**extract_images.py** - 图片提取与AI分析
-```bash
-python scripts/extract_images.py <input.docx> <output_dir>
 ```
 
 ### 输出生成脚本
@@ -508,8 +508,74 @@ python scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
 **解决方案**（已更新到流程）：
 1. **新增检查点**：Step 0 增加3个图片处理强制检查点
 2. **新增文档**：`references/guides/image-extraction-guide.md`
-3. **新增脚本**：`scripts/extract_images.py`
+3. **图片提取**：由 `extract_docx.py` 在文档提取时自动完成内嵌图片提取
 4. **更新检查清单**：执行检查清单增加8项图片相关检查
+
+---
+
+## cc-connect 集成配置
+
+### 连接方式
+- **工具**: cc-connect v1.2.1
+- **平台**: 飞书机器人
+- **代理**: Claude Code
+- **项目**: test-case-writer-plus
+
+### 配置文件
+- **cc-connect 配置**: `C:\Users\admin\.cc-connect\config.toml`
+- **Claude Code MCP 配置**: `C:\Users\admin\.claude\mcp-servers.json`
+- **项目配置**: `C:\Users\admin\Desktop\test-case-writer-plus\.claude\settings.local.json`
+
+### 已安装的 MCP 服务器
+1. **github** - GitHub 集成
+2. **gitlab** - GitLab 集成
+3. **linear** - Linear 集成
+4. **asana** - Asana 集成
+5. **stripe** - Stripe 集成
+6. **firebase** - Firebase 集成
+7. **supabase** - Supabase 集成
+8. **playwright** - 浏览器自动化
+9. **greptile** - 代码搜索
+10. **memory** - 记忆服务器
+11. **sequential-thinking** - 顺序思考
+
+### 已安装的 Claude Code 工具
+1. **claude-code-setup** - Claude Code 项目设置
+2. **@schuettc/claude-code-setup** - 扩展插件系统
+3. **cc-safe-setup** - Claude Code 安全设置
+4. **claude-code-autoconfig** - 智能配置
+5. **claude-code-review** - 代码审查
+6. **code-review-buddy** - AI 代码审查
+
+### 自动重启机制
+- **启动**: `scripts\cc-connect-auto-restart.bat`
+- **监控**: `scripts\monitor-cc-connect.bat`
+- **停止**: `scripts\stop-cc-connect.bat`
+
+### 使用方式
+1. **启动 cc-connect**: 运行 `scripts\cc-connect-auto-restart.bat`
+2. **在飞书中使用**: `/help`, `/new`, `/list`, `/dir`
+3. **生成测试用例**: 直接输入自然语言命令
+
+### 配置更新
+- **日期**: 2026-04-16
+- **版本**: v2.3
+- **内容**: 新增 cc-connect 集成、MCP 服务器、Claude Code 工具
+
+---
+
+## 当前能力边界
+
+以下列出本系统**当前实际可用**与**暂不可用**的能力，供使用者参考：
+
+| 能力 | 状态 | 说明 |
+|------|------|------|
+| 飞书文档链接解析（docx / wiki） | ✅ 可用 | `scripts/extract_feishu_doc.py` 已部署，支持通过飞书开放平台 API 拉取文档内容 |
+| cc-connect 飞书机器人触发用例生成 | ✅ 可用 | cc-connect 进程已运行，配置完成，可在飞书聊天窗口直接发送链接或命令触发 |
+| OpenClaw 飞书官方插件 | ❌ 不可用 | 未安装 OpenClaw MCP 服务器，项目中无相关集成代码 |
+| `extract_images.py` 独立脚本 | ⚠️ 暂不存在 | 图片提取由 `extract_docx.py` 在文档提取时自动完成，无需单独调用 |
+
+> **提示**：如果你在飞书中使用，直接发送飞书文档链接即可触发完整的 9 步用例生成流程，生成结果会通过 cc-connect 返回到聊天窗口。
 
 ---
 
@@ -517,6 +583,7 @@ python scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
 
 | 日期 | 版本 | 更新内容 |
 |------|------|----------|
+| 2026-04-16 | v2.4 | **修正当前能力边界**：明确 OpenClaw 不可用、cc-connect 已可用、`extract_images.py` 由 `extract_docx.py` 替代；同步修正 SKILL.md 主入口 |
 | 2025-04-14 | v2.2 | **补全所有文件引用**：新增tech_design_extractor.py、xmind_generator.py、assets/模板、完整知识库结构、9个专业领域测试目录 |
 | 2025-04-13 | v2.1 | **强化图片处理流程**：新增image-extraction-guide.md、extract_images.py脚本、Step 0增加3个图片处理强制检查点 |
 | 2025-04-13 | v2.0 | 补充完整文档架构，新增rules/、完整schemas/、quality/目录 |

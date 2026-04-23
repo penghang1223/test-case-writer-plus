@@ -16,15 +16,16 @@
 ## 9步执行流程
 
 ```
-输入 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类 → Step2:Pattern路由
-     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范 → Step6:优先级判定
-     → Step7:覆盖验证 → Step8:输出格式化 → 输出测试用例集
+输入 → Step0:数据提取 → Step0.5:需求验证 → Step0.6:图片分析闸门 → Step1:输入分类
+     → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
+     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化 → 输出测试用例集
 ```
 
 | 步骤 | 名称 | 职责 | 关键输出 |
 |------|------|------|----------|
-| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片AI分析 | extracted/prd.json, images-content.md |
+| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片下载 | extracted/prd.json, extracted/images/ |
 | **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
+| **Step 0.6** | **图片分析闸门** | **强制AI视觉分析，不分析不继续** | **extracted/images-content.md** |
 | Step 1 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
 | Step 2 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
 | Step 3 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases |
@@ -44,24 +45,30 @@
 - **.xlsx** - Excel表格（pandas + openpyxl）
 - **.pptx** - PowerPoint（markitdown + python-pptx）
 - **.png/.jpg/.jpeg** - 图片（pytesseract OCR）
+- **飞书文档链接** - docx/wiki（`scripts/extract_feishu_doc.py`，通过飞书开放平台 API 拉取）
 
 ### 输出文件
+
 ```yaml
 extracted/:
   prd.md:           # 完整文本 + 图片引用
   prd.json:         # 结构化数据
   api-schema.yaml:  # API定义（OpenAPI 3.0）
   tech-design.md:   # 技术方案文本（如有）
+  tech-design.json: # 技术方案结构化数据（如有）
   tech-design-api.yaml: # 详细接口定义（如有）
   images-content.md:    # 图片AI视觉分析结果（新增）
+  extraction-report.md: # 【新增】提取完整性报告
   images/:
-    prd/:           # PRD文档提取的图片
-    tech-design/:   # 技术方案文档提取的图片
+    prd/:           # PRD文档提取的图片（按来源隔离）
+    tech-design/:   # 技术方案文档提取的图片（按来源隔离）
+    feishu/:        # 飞书文档提取的图片（遗留兼容）
 
 output/:
   images/:
     prd/:           # PRD图片（从extracted复制/链接）
     tech-design/:   # 技术方案图片（从extracted复制/链接）
+    feishu/:        # 飞书文档图片（从extracted复制/链接）
 ```
 
 ### 图片提取与分析规则（强制步骤）
@@ -155,6 +162,27 @@ image_extraction:
 
 ```yaml
 step_0_validation:
+  check_0_extraction_completeness:
+    item: "【强制】文档提取完整性校验（回答用户问题1）"
+    critical: true
+    method: "三重校验法"
+    validations:
+      - name: "Block数量校验"
+        description: "飞书API返回的block总数 vs 实际写入的block数"
+        action: "对比API返回的has_more和实际提取数量"
+        pass_criteria: "提取block数 >= API返回总数"
+      - name: "内容长度校验"
+        description: "prd.md字符数 vs 原始文档预估字符数"
+        action: "统计prd.md字数，与飞书API返回的文档字数元数据对比"
+        pass_criteria: "提取字数 >= 原始文档字数的90%"
+      - name: "结构完整性校验"
+        description: "检查标题层级是否连续、段落是否完整"
+        action: "扫描prd.md中的标题结构(# ## ###)和段落"
+        pass_criteria: "标题层级连续，无大面积空白段落"
+    output: "extracted/extraction-report.md（包含校验结果和差异说明）"
+    action_if_failed: "标记差异项，重新提取缺失部分，不能跳过"
+    blocking: true
+
   check_1:
     item: "extracted/prd.md 存在且非空"
     action: "如不存在，重新执行Word→Markdown转换"
@@ -183,14 +211,27 @@ step_0_validation:
     blocking: true
 
   check_4_image_extraction:
-    item: "【强制】图片提取完整性检查"
-    critical: true  # 关键检查点，不通过则停止
+    item: "【强制】图片提取完整性检查（回答用户问题2）"
+    critical: true
+    method: "双重校验法"
     validations:
-      - "检测源文档是否包含图片"
-      - "extracted/images/ 目录存在且非空"
-      - "所有图片已复制到正确位置"
-    action_if_missing: "必须重新执行图片提取，不能跳过"
-    blocking: true  # 阻塞性检查，失败则停止流程
+      - name: "图片目录隔离校验"
+        description: "PRD和技术方案图片必须分目录存放（回答用户问题3）"
+        paths:
+          prd: "extracted/images/prd/"
+          tech_design: "extracted/images/tech-design/"
+        pass_criteria: "两个目录独立存在，图片不混放"
+      - name: "图片数量校验"
+        description: "飞书API返回的图片block数 vs 实际下载的图片文件数"
+        action: "统计API返回的image类型block数量，对比目录中实际文件数"
+        pass_criteria: "实际文件数 >= API返回图片block数"
+      - name: "图片可读性校验"
+        description: "确认每个图片文件实际可读、非空"
+        action: "逐文件检查文件大小 > 0 bytes，且格式正确"
+        pass_criteria: "所有图片文件大小 > 0，格式为png/jpg/jpeg"
+    output: "图片提取清单（文件名、来源文档、尺寸、md5）"
+    action_if_missing: "重新下载缺失图片，不能跳过"
+    blocking: true
 
   check_5_image_analysis:
     item: "【强制】图片AI视觉分析检查"
@@ -331,7 +372,128 @@ misoperation_protection:
 
 ---
 
-## Step 1: 输入分类
+## Step 0.6: 图片分析闸门（强制阻断）
+
+### 目的
+
+**解决 "图片已提取但未AI分析" 的系统性遗漏问题。**
+
+本步骤是一个**闸门（Gate）**：图片分析未完成或未通过校验，**禁止进入 Step 1**。
+
+### 触发条件
+
+```yaml
+trigger:
+  condition: "extracted/images/ 目录存在且包含 .png/.jpg/.jpeg 文件"
+  mandatory: true
+  blocking: true  # 不通过则阻塞流程
+```
+
+### 分析流程
+
+```yaml
+step_0_6_analysis:
+  step_1_detect_images:
+    action: "扫描 extracted/images/ 目录，列出所有图片文件"
+    count_images: "统计图片总数"
+
+  step_2_read_prd_references:
+    action: "从 extracted/prd.md 中提取所有图片引用标记"
+    pattern: "!\[.*\]\(images/.*\)"
+
+  step_3_ai_vision_analysis:
+    action: "对每张图片执行AI视觉分析"
+    for_each_image:
+      - "识别图片类型（界面截图/流程图/表格/架构图/代码）"
+      - "识别界面元素：标题、输入字段、按钮、标签、图标"
+      - "识别颜色/状态：成功（绿）、警告（黄）、错误（红）"
+      - "识别布局结构：卡片、表格、Tab、分割线"
+      - "识别交互状态：禁用态、选中态、收起/展开"
+      - "提取关键业务文案和提示文本"
+      - "输出结构化测试断言建议"
+    output_format: "参见下方图片分析输出模板"
+
+  step_4_generate_images_content_md:
+    action: "将所有分析结果写入 extracted/images-content.md"
+    required_sections:
+      - "图片分类总览表（按类型统计）"
+      - "每张图片的详细分析（标题、元素、状态、UI细节）"
+      - "关键UI断言总结（映射到测试场景）"
+
+  step_5_gate_validation:
+    action: "执行闸门校验"
+    checks:
+      - "extracted/images-content.md 存在且非空"
+      - "图片分析数量 >= extracted/images/ 中实际图片数"
+      - "界面截图类图片必须识别出字段和按钮"
+      - "流程图类图片必须识别出步骤和分支"
+    on_fail:
+      - "分析不充分：重新分析缺失图片"
+      - "文件不存在：立即执行AI视觉分析"
+      - "阻塞直到校验通过"
+
+  step_6_fallback_strategy: "【回答用户问题4】AI视觉分析失败兜底策略"
+    critical: true
+    strategy: "三级兜底"
+    level_1_retry:
+      condition: "AI视觉分析返回错误/超时"
+      action: "等待5秒后重试，最多2次"
+      max_retries: 2
+      backoff: "5s, 10s"
+    level_2_ocr:
+      condition: "2次重试均失败"
+      action: "使用Tesseract OCR提取文字，生成基础分析"
+      output: "包含文件名+OCR文本+文件尺寸的基础images-content.md"
+      quality: "降级但仍可继续"
+    level_3_degraded:
+      condition: "OCR也失败（罕见）"
+      action: "生成图片清单文件，标记为'待人工分析'"
+      output: "图片基础信息表（文件名、尺寸、来源文档、状态=待分析）"
+      blocking: false  # 不阻塞，但标记降级
+      flag: "⚠️ 图片分析降级模式 - 部分图片未分析，需人工复核"
+    decision_tree: |
+      AI视觉分析成功？
+        ├─ 是 → 正常生成images-content.md → 通过闸门
+        └─ 否 → 重试(最多2次)
+            ├─ 重试成功 → 正常通过
+            └─ 重试失败 → OCR兜底
+                ├─ OCR成功 → 降级通过（标记OCR来源）
+                └─ OCR失败 → 降级模式（标记待人工）→ 继续但打标
+```
+
+### 图片分析输出模板
+
+每张图片的分析结果必须包含以下结构：
+
+```markdown
+## 图片N：{图片标题/用途} ({文件名})
+
+**界面标题**：{界面/文档标题}
+
+**核心元素**：
+- 标题区域："{标题文案}"
+- 输入字段：[{名称}, {类型}, {placeholder}, {约束}]
+- 按钮/操作：[{按钮文案}, {状态（可用/禁用）}]
+- 状态标识：{图标/颜色/文案}
+
+**交互状态**：
+- {描述默认状态、选中态、禁用态等}
+
+**UI细节**：
+- {颜色主题、布局样式、分割线、hover效果等}
+
+**关键业务断言**：
+- 断言1：{可验证的UI断言}
+- 断言2：{可验证的UI断言}
+```
+
+### 与 Step 4 的联动
+
+Step 4 扩展生成**必须参考** `images-content.md` 中的分析结果：
+- 界面截图中的每个字段/按钮 → 至少1条UI验证用例
+- 颜色/状态标识（绿/黄/红） → 状态验证用例
+- 收起/展开交互 → 交互测试用例
+- 诊断建议文案 → 预期结果验证用例
 
 ### 分类规则
 ```yaml
@@ -861,12 +1023,86 @@ versions/2025-04-10-2/test-cases/订单支持更改商品配对信息-xmind.md
 | 约束1 | 必须从 pattern-registry.md 获取路由规则 | 执行失败 |
 | 约束2 | 不允许跳过步骤 | 执行失败 |
 | **约束2.5** | **【新增】Step 1.5 技术方案分析必须执行** | **执行失败** |
+| **约束2.6** | **【新增】Step 0.6 图片分析闸门必须通过** | **执行失败** |
 | 约束3 | Risk Pattern 必须智能匹配 | 执行失败 |
 | 约束4 | 覆盖率验证必须执行 | 执行失败 |
 | 约束5 | Pattern 冲突必须通过 registry 解决 | 执行失败 |
 | 约束6 | 输出文件必须遵循命名规范 | 执行失败 |
 | 约束7 | test-cases/ 目录必须包含 README.md | 警告 |
 | **约束8** | **【新增】检测到API内容时必须加载 api-test-patterns** | **执行失败** |
+
+---
+
+## 执行日志输出规范（回答用户问题5）
+
+### 目的
+确保用户能实时验证每一步是否真正执行，防止"虚报"。
+
+### 日志格式
+
+```yaml
+execution_log:
+  format: |
+    === Step {编号}: {名称} ===
+    [时间] {YYYY-MM-DD HH:MM:SS}
+    [状态] {进行中/已完成/失败/跳过}
+    [输入] {本步骤的输入数据摘要}
+    [动作] {具体执行的操作}
+    [输出] {本步骤产出的文件/数据}
+    [校验] {是否通过强制检查}
+    [耗时] {秒数}
+    ---
+
+  example: |
+    === Step 0: 数据提取 ===
+    [时间] 2026-04-21 14:32:15
+    [状态] 已完成
+    [输入] 飞书wiki链接: https://upseller.feishu.cn/wiki/xxx
+    [动作]
+      1. 解析URL → wiki类型, token=xxx
+      2. 获取tenant_access_token ✓
+      3. 查询文档元数据 → 标题="库存同步诊断", 字数=3520
+      4. 获取所有blocks → 共87个block
+      5. 渲染Markdown → 3520字符 ✓
+      6. 提取图片 → 发现7张图片
+      7. 下载图片 → 7/7 成功
+    [输出]
+      - extracted/prd.md (3520字符)
+      - extracted/prd.json (87个block)
+      - extracted/images/prd/ (7张图片)
+      - extracted/extraction-report.md
+    [校验]
+      ✓ Block数量校验: 87/87 通过
+      ✓ 内容长度校验: 3520/3800 通过(92.6%)
+      ✓ 图片数量校验: 7/7 通过
+    [耗时] 12.3秒
+    ---
+```
+
+### 每步必须打印的信息
+
+| 步骤 | 必须打印 |
+|------|----------|
+| Step 0 | 文档标题、字数、block数、图片数、提取校验结果 |
+| Step 0.5 | 需求名称、来源、向你确认的对话 |
+| Step 0.6 | 图片总数、分析完成数、images-content.md路径、闸门状态 |
+| Step 1 | 识别的业务对象列表、输入分类结果 |
+| Step 1.5 | 检测到的API数、SQL表数、分类修正结果 |
+| Step 2 | 加载的Pattern文件列表、匹配到的Pattern |
+| Step 3 | 触发的Risk Pattern、生成的风险用例数 |
+| Step 4 | 扩展生成的用例数、预算检查状态、UI断言来源 |
+| Step 5 | 去重前/后数量、规范化完成状态 |
+| Step 6 | P0/P1/P2/P3分布、是否达标 |
+| Step 7 | 4项校验结果（通过/失败项列表） |
+| Step 8 | 版本号、输出文件路径、README.md路径 |
+
+### 用户可见的输出
+
+每完成一步，向用户输出：
+1. **步骤名称和状态**（绿勾/红叉）
+2. **关键数据摘要**（数量、文件路径）
+3. **校验结果**（通过/失败的检查项）
+4. **下一步预告**
 
 ---
 
@@ -878,10 +1114,14 @@ versions/2025-04-10-2/test-cases/订单支持更改商品配对信息-xmind.md
 - [ ] **【强制】检测源文档是否包含图片 → 如有则继续以下检查**
 - [ ] **【强制】图片已提取到 extracted/images/ 目录**
 - [ ] **【强制】图片已复制/链接到 output/images/ 目录**
-- [ ] **【强制】AI视觉分析已完成，结果保存到 images-content.md**
+
+### Step 0.6 图片分析闸门（强制阻断）
+- [ ] **【强制】AI视觉分析已完成，结果保存到 extracted/images-content.md**
 - [ ] **【强制】界面截图识别出字段、按钮、表单**
 - [ ] **【强制】流程图识别出步骤、分支、异常路径**
-- [ ] **【强制】图片分析结果已整合到prd.md**
+- [ ] **【强制】图片分析数量 >= 实际图片数量**
+- [ ] **【强制】图片分析结果已整合到prd.md或单独可用**
+- [ ] **【闸门】images-content.md 不存在或为空 → 禁止进入 Step 1**
 
 ### Step 1-3 分析与路由
 - [ ] Step 1: 输入分类完成？业务对象识别完成？
@@ -895,7 +1135,11 @@ versions/2025-04-10-2/test-cases/订单支持更改商品配对信息-xmind.md
 - [ ] Step 3: Risk Pattern 智能匹配完成？
 
 ### Step 4-6 生成与优化
-- [ ] Step 4: 扩展引擎执行完成？预算检查通过？**【必须参考images-content.md】**
+- [ ] Step 4: 扩展引擎执行完成？预算检查通过？**【必须参考images-content.md生成UI断言用例】**
+  - [ ] 界面截图中的每个字段/按钮是否生成对应测试用例？
+  - [ ] 颜色/状态标识（绿/黄/红）是否有对应验证用例？
+  - [ ] 收起/展开交互是否有测试覆盖？
+  - [ ] 诊断建议/提示文案是否作为预期结果验证？
 - [ ] Step 5: 去重与规范化完成？
 - [ ] Step 6: 优先级判定完成？分布达标？
 

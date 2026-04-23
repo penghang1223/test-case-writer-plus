@@ -213,10 +213,11 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
     current_section = None
 
     # 正则匹配
-    module_re = re.compile(r"^##\s+.*\[(P[0-3])\]\s*(.+)$")
-    subgroup_re = re.compile(r"^###\s+(\d+\.\d+)\s+(.+)$")
-    case_re = re.compile(r"^-\s*(TC-[A-Z]+-\d+(?:-P[0-3])?)[：:]\s*(.+)$")
-    attr_re = re.compile(r"^-\s*\*\*(.+?)\*\*[：:]\s*(.+)$")
+    module_re = re.compile(r"^##\s+(.+)$")
+    subgroup_re = re.compile(r"^###\s+(.+)$")
+    case_re = re.compile(r"^-\s*(TC[-A-Z0-9]+(?:-P[0-3])?)[：:]\s*(.+)$")
+    # attr_re: 匹配 - **字段**: 值 或 - **字段**： (值可为空)
+    attr_re = re.compile(r"^-\s*\*\*(.+?)\*\*[：:]?\s*(.*)$")
     content_re = re.compile(r"^\s+(\d+)\.\s+(.+)$")
 
     i = 0
@@ -227,7 +228,7 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
         # 模块标题
         m = module_re.match(stripped)
         if m:
-            current_module = m.group(2).strip()
+            current_module = m.group(1).strip() if m.lastindex else m.group(0).strip()
             if current_module not in modules:
                 modules[current_module] = {}
             current_subgroup = None
@@ -238,7 +239,7 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
         # 子分组标题
         m = subgroup_re.match(stripped)
         if m:
-            current_subgroup = m.group(2).strip()
+            current_subgroup = m.group(1).strip()
             if current_module and current_module in modules:
                 if current_subgroup not in modules[current_module]:
                     modules[current_module][current_subgroup] = []
@@ -286,7 +287,7 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
                 continue
 
             # 章节标题（无冒号内容，如 **前置条件**）
-            section_match = re.match(r'^-\s*\*\*(.+?)\*\*$', stripped)
+            section_match = re.match(r'^-\s*\*\*(.+?)\*\*[：:]?$', stripped)
             if section_match:
                 current_section = section_match.group(1)
                 i += 1

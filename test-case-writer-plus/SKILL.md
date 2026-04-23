@@ -62,6 +62,7 @@ step_0_data_extraction:
     - ".xlsx - Excel表格（pandas + openpyxl）"
     - ".pptx - PowerPoint（markitdown + python-pptx）"
     - ".png/.jpg/.jpeg - 图片（pytesseract OCR）"
+    - "飞书文档链接 - docx/wiki（extract_feishu_doc.py）"
 
   # 【自动调用脚本】Step 0 会自动调用以下脚本完成数据提取
   auto_execution_scripts:
@@ -94,11 +95,22 @@ step_0_data_extraction:
         - "output/images/"
       action: "自动执行图片提取和AI分析模板生成"
 
+    script_4_feishu_doc_extraction:
+      name: "extract_feishu_doc.py"
+      path: "scripts/extract_feishu_doc.py"
+      trigger: "用户提供飞书文档链接（.feishu.cn/docx/ 或 .feishu.cn/wiki/）"
+      output:
+        - "extracted/prd.md"
+        - "extracted/prd.json"
+        - "extracted/images/feishu/"
+      action: "通过飞书开放平台API拉取文档内容并转换为Markdown/JSON"
+
   # 手动执行脚本命令（备用）
   manual_commands:
     extract_docx: "python scripts/extract_docx.py <input.docx> <output_dir>"
     extract_tech_design: "python scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]"
     extract_images: "python scripts/extract_images.py <requirements_dir>"
+    extract_feishu_doc: "python scripts/extract_feishu_doc.py <feishu_url> <requirements_dir>"
     generate_xmind: "python scripts/xmind_generator.py <input.md> <output.xmind> [--title '标题']"
 
   input_sources:

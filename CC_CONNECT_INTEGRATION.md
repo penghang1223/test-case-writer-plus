@@ -44,7 +44,7 @@ mkdir -p ~/.cc-connect
 
 1. 创建飞书应用
 2. 获取 App ID 和 App Secret
-3. 配置权限范围
+3. 配置权限范围（必须包含 `im:message`、`docx:document:readonly`、`drive:drive:readonly`）
 4. 发布应用
 
 ### 4. 更新配置文件
@@ -193,6 +193,24 @@ cc-connect --debug
 3. 生成测试用例
 4. 输出到 requirements/ 目录
 ```
+
+### 通过飞书文档链接生成测试用例
+
+如果你已经在项目中配置了 `docx:document:readonly` 和 `drive:drive:readonly` 权限，可以直接发送飞书文档链接：
+
+```
+用户: 请根据这个 PRD 生成测试用例：https://xxx.feishu.cn/docx/AbCdEfG
+机器人: [Claude Code 执行以下步骤:]
+1. 调用 scripts/extract_feishu_doc.py 拉取飞书文档内容
+2. 保存到 requirements/REQ-xxx/extracted/prd.md 和 prd.json
+3. 进入标准 9 步执行流程（Step 0.5 ~ Step 8）
+4. 输出测试用例到 requirements/REQ-xxx/output/
+```
+
+> **注意**：
+> - 支持 `docx` 和 `wiki` 两种链接格式
+> - 文档中的图片会自动下载到 `extracted/images/feishu/`
+> - AI 会对图片进行视觉分析并生成 `images-content.md`
 
 ### 4. 查看结果
 
