@@ -32,7 +32,7 @@
 | Step 4 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
 | Step 5 | 去重规范 | 去重、规范化 | unique_cases |
 | Step 6 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
-| Step 7 | 覆盖验证 | 4项强制校验 | coverage_report |
+| Step 7 | 覆盖验证 | 5项强制校验 | coverage_report |
 | Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
 
 ---
@@ -116,9 +116,14 @@ image_extraction:
   output_structure:
     file: "extracted/images-content.md"
     sections:
-      - "图片分类总览表（按类型统计）"
+      - "图片分类总览表（按来源+类型统计）"
       - "关键图片速查表（按测试场景索引）"
-      - "每张图片的AI视觉分析结果（尺寸、类型、内容描述、关键字段、关联用例）"
+      - "## PRD 文档图片分析（来源: extracted/images/prd/）"
+      - "  - 每张PRD图片的AI视觉分析结果（尺寸、类型、内容描述、关键字段）"
+      - "## 技术方案文档图片分析（来源: extracted/images/tech-design/）"
+      - "  - 每张技术方案图片的AI视觉分析结果（接口定义、表结构、架构图、SQL）"
+      - "## 图片→用例追溯表（Step 4 回填）"
+      - "  - 图片文件名 → 引用的用例编号列表"
       - "待办事项（需进一步分析的图片列表）"
 
   analysis_methods:
@@ -560,6 +565,9 @@ step_0_6_analysis:
 ```markdown
 ## 图片N：{图片标题/用途} ({文件名})
 
+**来源文档**：PRD / 技术方案（必填，与 extracted/images/prd/ 或 tech-design/ 对应）
+**图片路径**：extracted/images/{prd或tech-design}/{文件名}
+
 **界面标题**：{界面/文档标题}
 
 **核心元素**：
@@ -577,15 +585,51 @@ step_0_6_analysis:
 **关键业务断言**：
 - 断言1：{可验证的UI断言}
 - 断言2：{可验证的UI断言}
+
+**关联用例编号**：{Step 4 回填，确保每张图片至少被1条用例引用}
 ```
 
-### 与 Step 4 的联动
+### 与 Step 4 的联动（图片→用例追溯机制）
 
-Step 4 扩展生成**必须参考** `images-content.md` 中的分析结果：
-- 界面截图中的每个字段/按钮 → 至少1条UI验证用例
-- 颜色/状态标识（绿/黄/红） → 状态验证用例
-- 收起/展开交互 → 交互测试用例
-- 诊断建议文案 → 预期结果验证用例
+Step 4 扩展生成**必须参考** `images-content.md` 中的分析结果，并建立**追溯关系**：
+
+**生成规则**：
+- PRD图片中的每个字段/按钮 → 至少1条UI验证用例
+- PRD图片中的颜色/状态标识（绿/黄/红） → 状态验证用例
+- PRD图片中的收起/展开交互 → 交互测试用例
+- 技术方案图片中的接口定义 → API测试用例（参数/响应断言）
+- 技术方案图片中的表结构 → 数据一致性用例
+- 技术方案图片中的架构图 → 集成测试/异常场景用例
+
+**追溯机制（强制）**：
+```yaml
+image_to_test_case_traceability:
+  output: "extracted/image-usage-report.md"
+  rule: "每张图片的分析结果必须被至少1条用例引用"
+  columns:
+    - "图片文件名"
+    - "来源文档（PRD/技术方案）"
+    - "识别的关键元素"
+    - "引用该图片的用例编号列表"
+    - "引用状态（已引用/未引用）"
+
+  check_before_step_5:
+    condition: "存在状态=未引用的图片"
+    action: "补充生成对应用例，确保每张图片至少产生1条测试用例"
+    blocking: true
+
+  check_in_step_7:
+    item: "图片分析覆盖率检查"
+    pass_criteria: "未引用图片数 = 0"
+    action_if_failed: "返回Step 4补充用例"
+```
+
+**图片分析结果使用优先级**：
+1. PRD界面截图 → UI验证用例、功能测试用例
+2. PRD流程图 → 业务流程用例、异常分支用例
+3. 技术方案接口图 → API参数/响应用例、边界值用例
+4. 技术方案表结构图 → 数据一致性用例、DB断言用例
+5. 技术方案架构图 → 集成测试用例、故障场景用例
 
 ### 分类规则
 ```yaml
@@ -912,7 +956,7 @@ distribution:
 
 ---
 
-## Step 7: 覆盖验证（4项强制校验）
+## Step 7: 覆盖验证（5项强制校验）
 
 ### 校验 1：优先级分布检查
 ```yaml
@@ -954,6 +998,28 @@ structured_assertion_check:
   required: "每条 P0/P1 用例的预期结果中至少包含 1 条 type+query+expected 结构的断言"
   assertion_types: ["SQL", "Response", "State", "DB"]
   on_fail: "将自然语言预期转换为结构化断言后再输出"
+```
+
+### 校验 5：图片分析覆盖检查【新增】
+```yaml
+image_analysis_coverage_check:
+  rule: "提取到的每张图片必须被至少1条测试用例引用"
+  input: "extracted/image-usage-report.md（Step 4生成）"
+  mandatory:
+    - "未引用图片数 = 0（所有图片分析都被用例使用）"
+    - "PRD图片 → 至少生成UI验证/功能测试用例"
+    - "技术方案图片 → 至少生成API/数据一致性用例"
+    - "流程图图片 → 至少生成业务流程/异常分支用例"
+  check_method:
+    - "读取 image-usage-report.md 的引用状态列"
+    - "统计未引用图片数"
+    - "验证来源匹配：PRD图片被功能/UI用例引用，技术方案图片被API/DB用例引用"
+  output: "coverage_report 中追加图片覆盖章节"
+  on_fail:
+    step_1: "列出所有未引用的图片及其分析内容"
+    step_2: "返回 Step 4 补充对应测试用例"
+    step_3: "更新 image-usage-report.md 引用关系"
+    max_loops: 3
 ```
 
 ### 不达标处理
@@ -1185,7 +1251,7 @@ execution_log:
 | Step 4 | 扩展生成的用例数、预算检查状态、UI断言来源 |
 | Step 5 | 去重前/后数量、规范化完成状态 |
 | Step 6 | P0/P1/P2/P3分布、是否达标 |
-| Step 7 | 4项校验结果（通过/失败项列表） |
+| Step 7 | 5项校验结果（通过/失败项列表，含图片覆盖） |
 | Step 8 | 版本号、输出文件路径、README.md路径 |
 
 ### 用户可见的输出
@@ -1684,6 +1750,6 @@ find . -type f -name "*.tmp" -delete 2>/dev/null
 - 不允许跳过任何步骤，不允许更改执行顺序
 - **必须从 pattern-registry.md 获取路由规则**
 - **Risk Pattern 必须智能匹配**
-- **覆盖率验证必须执行（4项强制校验）**
+- **覆盖率验证必须执行（5项强制校验）**
 - **任务完成后必须清理临时数据，不在用户本地保留**
 - **Step 9 知识提取可提升后续生成质量，建议执行**
