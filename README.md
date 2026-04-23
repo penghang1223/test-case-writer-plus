@@ -62,7 +62,7 @@ AI 将自动完成：
 ## 目录结构
 
 ```
-test-case-writer-plus/
+test-case-writer-skill/
 ├── input/                               # 原始文档（PRD、技术方案、图片）
 │   ├── prd/
 │   ├── tech-design/
@@ -90,7 +90,7 @@ test-case-writer-plus/
 ├── CLAUDE.md                            # AI 开发指南
 ├── README.md                            # 项目说明
 │
-└── test-case-writer-plus/               # Skill 核心目录
+└── test-case-writer-skill/               # Skill 核心目录
     ├── SKILL.md                         # AI 执行入口
     ├── QUICKSTART.md                    # 快速开始指南
     ├── scripts/                         # Skill 内部脚本
@@ -116,7 +116,7 @@ test-case-writer-plus/
 |------|------|
 | [TUTORIAL.md](TUTORIAL.md) | 标准操作手册（推荐先看） |
 | [OPERATIONS.md](OPERATIONS.md) | 快速操作指引 |
-| [SKILL.md](test-case-writer-plus/SKILL.md) | AI 执行入口 |
+| [SKILL.md](test-case-writer-skill/SKILL.md) | AI 执行入口 |
 | [CLAUDE.md](CLAUDE.md) | AI 开发参考 |
 
 ---

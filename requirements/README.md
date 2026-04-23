@@ -65,7 +65,7 @@ versions/v{主版本}.{次版本}_{YYYYMMDD}/
 1. **放置文档**
    ```bash
    # 把文档放入根目录 input/
-   cp "订单功能PRD.docx" test-case-writer-plus/input/prd/
+   cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
    ```
 
 2. **调用AI生成**

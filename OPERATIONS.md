@@ -12,7 +12,7 @@
 
 ```bash
 # 用户操作：复制文档到input目录
-cp "订单功能PRD.docx" test-case-writer-plus/input/prd/
+cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
 ```
 
 **步骤2**：告诉AI生成测试用例
@@ -124,7 +124,7 @@ cp "订单功能PRD.docx" test-case-writer-plus/input/prd/
 ## 目录结构说明
 
 ```
-test-case-writer-plus/
+test-case-writer-skill/
 │
 ├── input/                           # 【放原始文档】
 │   ├── prd/                         # PRD需求文档
@@ -257,7 +257,7 @@ python scripts/convert_to_excel.py requirements/REQ-XXX-*/output/test-cases/*.md
 ### 1. 首次使用
 ```bash
 # 1. 准备PRD文档
-cp "你的PRD.docx" test-case-writer-plus/input/prd/
+cp "你的PRD.docx" test-case-writer-skill/input/prd/
 
 # 2. 告诉AI生成
 # "为 'input/prd/你的PRD.docx' 生成测试用例，使用深度模式"

@@ -12,7 +12,7 @@
 ## 方案架构
 
 ```
-test-case-writer-plus/
+test-case-writer-skill/
 ├── mcp-feishu-server/          # 【新增】飞书 MCP 服务器
 │   └── feishu_mcp_server.py    # Python 实现的稳定版 MCP 服务器
 │

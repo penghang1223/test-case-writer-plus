@@ -3,7 +3,7 @@
 ## 目录结构
 
 ```
-test-case-writer-plus/
+test-case-writer-skill/
 ├── input/                    # 原始文档（您拖放文件的地方）
 │   ├── prd/                  # PRD文档
 │   ├── tech-design/          # 技术设计文档
@@ -29,10 +29,10 @@ test-case-writer-plus/
 把文档放入 `input/` 目录：
 ```bash
 # 放入 PRD 文档
-cp "订单功能PRD.docx" test-case-writer-plus/input/prd/
+cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
 
 # 放入技术设计文档
-cp "订单接口设计.docx" test-case-writer-plus/input/tech-design/
+cp "订单接口设计.docx" test-case-writer-skill/input/tech-design/
 ```
 
 **步骤 2：调用 AI 生成**

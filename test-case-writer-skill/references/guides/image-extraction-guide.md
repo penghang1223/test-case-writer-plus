@@ -301,7 +301,7 @@ requirements/REQ-XXX/
 
 ```bash
 # 使用脚本提取图片（自动区分PRD和技术方案）
-python test-case-writer-plus/scripts/extract_images.py requirements/REQ-XXX-需求名称
+python test-case-writer-skill/scripts/extract_images.py requirements/REQ-XXX-需求名称
 
 # 检查PRD图片数量
 echo "PRD图片数量:"

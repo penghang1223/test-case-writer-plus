@@ -46,8 +46,8 @@ This is a **test case generation skill** for Claude Code, specializing in cross-
 
 ### 执行入口
 
-**主技能文件**: `test-case-writer-plus/SKILL.md`
-**执行引擎**: `test-case-writer-plus/references/system/execution-engine.md`
+**主技能文件**: `test-case-writer-skill/SKILL.md`
+**执行引擎**: `test-case-writer-skill/references/system/execution-engine.md`
 
 AI 必须首先加载 `execution-engine.md`，然后按顺序执行各步骤。
 
@@ -58,7 +58,7 @@ AI 必须首先加载 `execution-engine.md`，然后按顺序执行各步骤。
 ### 完整文档结构
 
 ```
-test-case-writer-plus/
+test-case-writer-skill/
 ├── SKILL.md                              # 主技能入口（轻量级引导）
 ├── QUICKSTART.md                         # 快速开始指南
 ├── OPERATIONS.md                         # 操作指引
@@ -243,7 +243,7 @@ test-case-writer-plus/
 ### 目录结构
 
 ```
-test-case-writer-plus/
+test-case-writer-skill/
 ├── input/                           # 原始数据层（用户手动存放）
 │   ├── prd/                         # PRD文档
 │   ├── tech-design/                 # 技术设计文档

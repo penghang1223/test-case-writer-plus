@@ -141,7 +141,7 @@ mkdir -p requirements
 ### 3.1 完整目录树
 
 ```
-test-case-writer-plus/
+test-case-writer-skill/
 ├── SKILL.md                          # 技能入口（AI读取）
 ├── QUICKSTART.md                     # 快速开始指南
 ├── OPERATIONS.md                     # 操作指引
