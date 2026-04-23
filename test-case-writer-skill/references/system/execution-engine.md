@@ -803,6 +803,24 @@ pattern_router:
       - level_1: "risk-patterns.md"
       - level_2: "api-test-patterns.md, business-test-patterns.md"
       - level_3: "error-patterns.md"
+
+### 知识库上下文增强路由
+
+```yaml
+knowledge_enhanced_routing:
+  trigger: "Step 1.5 注入的 knowledge_context"
+
+  risk_level_boost:
+    rule: "知识库中标记为 P0 的实体 → 强制加载更多 Risk Pattern"
+    example: "Inventory.risk_level = P0 → 自动触发 ConcurrentOperation + BoundaryTesting"
+
+  related_entity_cascade:
+    rule: "关联实体涉及跨实体操作时 → 加载关联实体的 Pattern"
+    example: "Order + Inventory（编辑配对）→ 同时加载 ORD-* 和 INV-* Pattern"
+
+  api_module_matching:
+    rule: "识别到 API 路径后 → 匹配知识库中的 API 模块"
+    example: "/api/order/* → 加载 order_module 的接口模式 → 推断参数结构"
 ```
 
 ### 冲突解决
@@ -832,6 +850,43 @@ risk_overlay:
     step_2: "遍历每个业务对象，查找 pattern-registry.md 中匹配的 Risk Pattern"
     step_3: "为每个匹配的 Risk Pattern 生成至少 2 条风险驱动用例"
     step_4: "风险用例标记为 P0 优先级"
+```
+
+### 知识库缺陷模式驱动（新增）
+
+```yaml
+knowledge_defect_driven:
+  source: "execution_context.knowledge.defect_patterns"
+  trigger: "Step 3 风险叠加"
+
+  rc_matching:
+    action: "根据当前业务实体匹配适用的 Root Cause"
+    input: "knowledge_context.entities.{entity}.risk_level + related_entities"
+    output: "applicable_rc_list"
+
+  example_order:
+    entity: "Order"
+    applicable_rc: ["RC-001", "RC-006", "RC-008"]
+    generated_cases:
+      RC-001: "边界值 → 订单字段最大长度、最大数量"
+      RC-006: "状态流转 → 二次编辑、非法状态转换"
+      RC-008: "并发幂等 → 重复提交编辑、并发修改同一订单"
+
+  example_inventory:
+    entity: "Inventory"
+    applicable_rc: ["RC-001", "RC-003", "RC-008"]
+    generated_cases:
+      RC-001: "边界值 → 库存数量为0、最大库存"
+      RC-003: "第三方依赖 → 三方仓同步超时、失败"
+      RC-008: "并发幂等 → 并发扣减、重复扣减"
+
+  enforcement:
+    rule: "每个 applicable_rc 至少生成对应 min_cases 数量的用例"
+    min_cases:
+      RC-001: 3  # 边界值
+      RC-002: 3  # 空指针
+      RC-003: 3  # 第三方依赖
+      RC-008: 4  # 并发幂等
 ```
 
 ### 业务对象 → Risk Pattern 映射
@@ -874,6 +929,59 @@ expansion_dimensions:
     - "并发场景（并发创建/修改/扣减）"
     - "状态机（合法/非法/回滚转换）"
     - "数据一致性（跨表/跨系统）"
+```
+
+### 知识库上下文驱动生成（新增）
+
+```yaml
+knowledge_driven_generation:
+  source: "execution_context.knowledge"
+  trigger: "Step 4 扩展生成"
+
+  field_based_expansion:
+    action: "使用知识库中的字段定义生成边界值用例"
+    input: "knowledge.entities.{entity}.fields"
+    output: "边界值测试用例"
+    example:
+      field: "availableQty (integer, >=0)"
+      generated:
+        - "值为 0 → 边界值测试"
+        - "值为 -1 → 非法值测试"
+        - "值为 null → 空值测试"
+
+  state_machine_expansion:
+    action: "使用知识库中的状态机生成状态流转用例"
+    input: "knowledge.entities.{entity}.state_machine"
+    output: "状态机测试用例"
+    example:
+      entity: "Order"
+      states: ["pending", "invoice_pending", "shipped", "completed"]
+      generated:
+        - "正常流: pending → invoice_pending → shipped → completed"
+        - "非法转换: shipped → pending（应拦截）"
+        - "重复状态: pending → pending（幂等）"
+
+  rule_based_expansion:
+    action: "使用知识库中的业务规则生成规则验证用例"
+    input: "knowledge.entities.{entity}.rules"
+    output: "规则验证用例"
+    example:
+      rule: "ORDER-EDIT-001: 开票后禁止编辑"
+      generated:
+        - "已开票订单编辑 → 应拦截"
+        - "未开票订单编辑 → 应允许"
+
+  api_pattern_expansion:
+    action: "使用知识库中的 API 模式生成接口测试用例"
+    input: "knowledge.api_patterns.{module}"
+    output: "接口测试用例"
+    example:
+      api: "/api/order/detail (GET)"
+      generated:
+        - "正常请求 → 返回订单详情"
+        - "orderId 为空 → 参数校验"
+        - "orderId 不存在 → 404"
+        - "无权限订单 → 403"
 ```
 
 ### 预算检查
@@ -1339,44 +1447,79 @@ execution_log:
 6. **error-patterns.md** — 加载错误模式（Level 3）
 7. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
 
-### 知识库加载（Step 1.5 技术方案分析阶段）
+### 知识库上下文注入（Step 1.5 技术方案分析阶段）【核心增强】
 
-根据识别的业务实体和 API 类型，加载对应的知识库文档：
+**定位**：知识库不再是"被参考的文档"，而是"注入执行上下文的结构化数据"。AI 在生成用例时直接消费知识库中的字段定义、状态机、业务规则。
 
 ```yaml
-knowledge_base_loading:
+knowledge_base_context_injection:
+  vault_path: "knowledgebase/"
   trigger: "Step 1.5 技术方案分析"
-  
-  business_entities:
-    detection: "从 prd.json 识别 business_objects"
-    mapping:
-      - entity: "Order"
-        document: "references/knowledge/business-entities/order.md"
-        patterns: ["ORD-001", "ORD-002", "ORD-003"]
-      
-      - entity: "Inventory"
-        document: "references/knowledge/business-entities/inventory.md"
-        patterns: ["INV-001", "INV-002", "INV-003"]
-      
-      - entity: "Promotion"
-        document: "references/knowledge/business-entities/promotion.md"
-        patterns: ["PRM-001", "PRM-002"]
-    
-  api_patterns:
-    detection: "从 api_definitions 识别接口路径"
-    mapping:
-      - pattern: "/api/order/*"
-        document: "references/knowledge/api-patterns/upseller-apis.md#订单模块"
-      
-      - pattern: "/api/tiktok/promotion/*"
-        document: "references/knowledge/api-patterns/upseller-apis.md#TikTok促销模块"
-      
-      - pattern: "/api/procure/*"
-        document: "references/knowledge/api-patterns/upseller-apis.md#采购模块"
-    
-  data_samples:
-    detection: "生成测试数据时"
-    usage: "参考 data-samples/ 中的样本生成合法测试数据"
+
+  step_1_detect_entities:
+    source: "prd.json 的 business_objects"
+    action: "识别本次需求涉及的业务实体"
+    example: ["Order", "Inventory"]
+
+  step_2_load_entity_files:
+    action: "读取知识库中对应实体的 YAML frontmatter + 关键内容"
+    path_pattern: "knowledgebase/01-业务实体/{EntityName}.md"
+    extract_from_frontmatter:
+      - entity_type      # 实体类型
+      - platform         # 所属平台
+      - risk_level       # 风险等级 (P0/P1/P2)
+      - status           # active/deprecated
+      - related_entities # 关联实体列表
+    extract_from_content:
+      - fields           # 字段定义表格
+      - state_machine    # 状态机定义
+      - rules            # 业务规则 (yaml block)
+      - api_list         # API 接口清单
+      - defect_patterns  # 历史缺陷模式
+
+  step_3_chain_load:
+    action: "加载关联实体（related_entities 链式展开，最多2层）"
+    example: "Order.related_entities = [Inventory, Product] → 同时加载 Inventory, Product"
+    max_depth: 2
+    purpose: "确保跨实体业务规则（如订单-库存联动）被完整覆盖"
+
+  step_4_load_api_patterns:
+    action: "读取 API 模式文件"
+    path: "knowledgebase/02-API模式/upseller-apis.md"
+    extract:
+      - module_api_list    # 按模块的接口列表
+      - common_parameters  # 通用参数模式
+      - response_codes     # 响应码定义
+
+  step_5_load_defect_patterns:
+    action: "读取缺陷根因库"
+    path: "knowledgebase/05-缺陷根因/defect-root-causes.md"
+    extract:
+      - root_cause_categories  # RC-001 ~ RC-009
+      - applicable_mapping     # 根因与实体的映射关系
+
+  step_6_inject_context:
+    action: "将提取的数据注入 execution_context.knowledge"
+    output_structure:
+      execution_context:
+        knowledge:
+          entities:
+            Order:
+              risk_level: "P0"
+              fields: [...]           # 字段定义
+              state_machine: {...}    # 状态流转
+              rules: [...]            # 业务规则
+              related: ["Inventory", "Product"]
+            Inventory:
+              risk_level: "P0"
+              fields: [...]
+              state_machine: {...}
+              rules: [...]
+          api_patterns:
+            order_module: [...]
+          defect_patterns:
+            applicable_rc: ["RC-001", "RC-006", "RC-008"]
+          loaded_at: "2026-04-23T16:50:00"
 ```
 
 ### 按需加载（根据输入关键词智能匹配）
@@ -1519,8 +1662,10 @@ knowledge_extraction:
       - 字段列表（名称、类型、约束）
       - 状态机定义
       - 业务规则
-    output: "references/knowledge/business-entities/{entity}.md"
-    
+    output: "knowledgebase/01-业务实体/{entity}.md"
+    format: "Obsidian YAML frontmatter + Markdown"
+    template: "knowledgebase/_templates/业务实体模板.md"
+
   api_patterns:
     source: "tech-design.json 中的 api_definitions"
     extract_fields:
@@ -1528,8 +1673,10 @@ knowledge_extraction:
       - 请求参数结构
       - 响应格式
       - 错误码模式
-    output: "references/knowledge/api-patterns/upseller-apis.md"
-    
+    output: "knowledgebase/02-API模式/{platform}-apis.md"
+    format: "Obsidian YAML frontmatter + Markdown"
+    template: "knowledgebase/_templates/API模式模板.md"
+
   data_samples:
     source: "测试用例中的测试数据"
     extract_fields:
@@ -1537,8 +1684,8 @@ knowledge_extraction:
       - 订单号格式
       - 典型测试数据值
       - 边界值样本
-    output: "references/knowledge/data-samples/{type}-formats.md"
-    
+    output: "knowledgebase/03-数据样本/{type}-formats.md"
+
   platform_rules:
     source: "业务规则、校验逻辑"
     extract_fields:
@@ -1546,7 +1693,13 @@ knowledge_extraction:
       - 数值范围限制
       - 状态流转规则
       - 平台特定约束
-    output: "references/knowledge/platform-rules/upseller/{category}.md"
+    output: "knowledgebase/04-平台规则/{platform}/{category}.md"
+
+  extraction_report:
+    source: "本次知识提取全过程"
+    output: "knowledgebase/99-知识提取报告/{YYYYMMDD}-{req_id}-知识提取.md"
+    format: "Obsidian YAML frontmatter + Markdown"
+    template: "knowledgebase/_templates/知识提取报告模板.md"
 ```
 
 ### 提取流程
