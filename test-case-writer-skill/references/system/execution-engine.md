@@ -290,6 +290,98 @@ common_mistakes_prevention:
     check: "界面元素、流程步骤必须在测试用例中体现"
 ```
 
+### Step 0 提取失败处理（飞书文档专用）
+
+当输入为飞书文档链接时，`scripts/extract_feishu_doc.py` 返回结构化结果。若提取失败，必须按以下流程处理：
+
+```yaml
+step_0_error_handling:
+  trigger: "extract_feishu_document() 返回 success = false"
+  action: "停止执行，不向用户输出任何不完整或假设性的测试用例"
+
+  error_response_format:
+    required_fields:
+      - "error_code: 错误码（见下方列表）"
+      - "error_message: 错误描述"
+      - "suggestion: 给用户的解决建议"
+    output_target: "飞书聊天窗口（直接返回给用户）"
+    forbidden: "禁止输出技术堆栈、HTTP状态码、API内部错误细节"
+
+  error_code_reference:
+    CONFIG_NOT_FOUND:
+      message: "未找到 cc-connect 配置文件"
+      user_action: "检查 ~/.cc-connect/config.toml 是否存在"
+    CONFIG_MISSING_APP_ID:
+      message: "配置文件中缺少 app_id"
+      user_action: "补全 config.toml 中的 app_id"
+    CONFIG_MISSING_APP_SECRET:
+      message: "配置文件中缺少 app_secret"
+      user_action: "补全 config.toml 中的 app_secret"
+    AUTH_FAILED:
+      message: "飞书认证失败"
+      user_action: "检查 app_id/app_secret 是否正确，确认飞书应用未被停用"
+    INVALID_URL:
+      message: "链接格式不正确"
+      user_action: "发送有效的飞书 docx 或 wiki 链接"
+    DOC_NOT_FOUND:
+      message: "文档不存在或已被删除"
+      user_action: "检查链接是否正确，确认文档未被删除或移动"
+    DOC_NO_PERMISSION:
+      message: "没有权限访问此文档"
+      user_action: "在飞书文档中将机器人添加为协作者（分享 → 添加协作者）"
+    DOC_EMPTY:
+      message: "文档内容为空"
+      user_action: "确认文档中有实际内容后再试"
+    WIKI_NOT_DOCX:
+      message: "Wiki 节点类型不是 docx"
+      user_action: "将 wiki 内容转为 docx 类型，或直接发送 docx 链接"
+    WIKI_NODE_NOT_FOUND:
+      message: "Wiki 节点不存在"
+      user_action: "检查 wiki 链接是否正确"
+    API_RATE_LIMIT:
+      message: "飞书 API 调用频率超限"
+      user_action: "稍等几秒后重试"
+    API_ERROR:
+      message: "飞书 API 返回未知错误"
+      user_action: "稍后重试"
+    NETWORK_ERROR:
+      message: "网络连接失败"
+      user_action: "检查网络连接"
+    TIMEOUT:
+      message: "请求飞书 API 超时"
+      user_action: "稍后重试"
+    PAGE_BLOCK_NOT_FOUND:
+      message: "文档结构异常"
+      user_action: "文档可能已损坏，尝试在飞书中重新创建"
+
+  flow_chart: |
+    用户发送飞书链接
+      │
+      ▼
+    调用 extract_feishu_document()
+      │
+      ├── success = true ──→ 继续 Step 0.5 需求验证
+      │
+      └── success = false
+            │
+            ▼
+      读取 error_code → 匹配错误码表
+            │
+            ▼
+      构造用户反馈：error_message + suggestion
+            │
+            ▼
+      发送到飞书聊天窗口
+            │
+            ▼
+      ❌ 终止执行，不生成测试用例
+```
+
+**关键纪律**：
+- 提取失败 = 整个流程终止，**不允许**基于假设或部分信息继续生成用例
+- 错误信息必须友好、可操作，用户能根据建议自行解决
+- 不要在飞书中暴露 HTTP 状态码、API 内部错误码、Python 异常堆栈
+
 ---
 
 ## Step 0.5: 需求验证（防误操作）
