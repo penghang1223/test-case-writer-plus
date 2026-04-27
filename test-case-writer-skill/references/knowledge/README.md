@@ -12,13 +12,16 @@ knowledge/
 │   ├── index.md               # 实体关系图谱
 │   ├── order.md               # 订单实体
 │   ├── inventory.md           # 库存实体
-│   └── promotion.md           # 促销活动实体
+│   ├── promotion.md           # 促销活动实体
+│   └── warehouse-3pl.md       # 三方仓实体（安兔海外仓）
 │
 ├── api-patterns/              # API 接口模式
-│   └── upseller-apis.md       # UpSeller 接口规范
+│   ├── upseller-apis.md       # UpSeller 接口规范
+│   └── antu-apis.md           # 安兔海外仓接口规范
 │
 ├── data-samples/              # 测试数据样本
-│   └── sku-formats.md         # SKU 编码样本
+│   ├── sku-formats.md         # SKU 编码样本
+│   └── antu-test-data.md      # 安兔海外仓测试数据
 │
 └── README.md                  # 本文件
 ```
@@ -129,31 +132,33 @@ step_9_knowledge_extraction:
 
 | 实体 | 来源需求 | 字段数 | 状态 |
 |------|----------|--------|------|
-| Order | REQ-001 | 20+ | ✅ 已提取 |
-| Inventory | REQ-001, REQ-005 | 15+ | ✅ 已提取 |
-| Promotion | REQ-002 | 25+ | ✅ 已提取 |
+| Order | REQ-001 | 20+ | 已提取 |
+| Inventory | REQ-001, REQ-005 | 15+ | 已提取 |
+| Promotion | REQ-002 | 25+ | 已提取 |
+| Warehouse-3PL | REQ-007 | 30+ | 已提取 |
 
 ### 已提取 API 模式
 
 | 模块 | 接口数 | 状态 |
 |------|--------|------|
-| 订单模块 | 4 | ✅ 已提取 |
-| 库存模块 | 3 | ✅ 已提取 |
-| 采购模块 | 3 | ✅ 已提取 |
-| 促销模块 | 3 | ✅ 已提取 |
+| 订单模块 | 4 | 已提取 |
+| 库存模块 | 3 | 已提取 |
+| 采购模块 | 3 | 已提取 |
+| 促销模块 | 3 | 已提取 |
+| 安兔海外仓 | 11 | 已提取 |
 
 ### 已提取数据样本
 
 | 类型 | 样本数 | 状态 |
 |------|--------|------|
-| SKU 编码 | 20+ | ✅ 已提取 |
+| SKU 编码 | 20+ | 已提取 |
+| 安兔测试数据 | 10+ | 已提取 |
 
 ## 待提取知识
 
 - [ ] CRM 任务实体 (REQ-004)
 - [ ] 采购单实体 (REQ-005 完整提取)
 - [ ] 商品配对实体 (REQ-003)
-- [ ] 仓库实体
 - [ ] 用户实体
 - [ ] 更多测试数据样本
 

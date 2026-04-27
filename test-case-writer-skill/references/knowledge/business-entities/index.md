@@ -20,6 +20,9 @@ graph TB
     PurchaseOrder -->|入库| Inventory
     Warehouse -->|存放| Inventory
     Order -->|推送| Warehouse
+    Warehouse -->|三方仓| Antu[安兔海外仓]
+    Antu -->|同步| Inventory
+    Antu -->|入库| InboundOrder[入库单]
 ```
 
 ## 实体清单
@@ -29,6 +32,7 @@ graph TB
 | [Order](order.md) | order.md | 订单生命周期、配对、发货 | OrderItem, Product, Inventory, Warehouse | 状态流转、库存超卖、并发编辑 |
 | [Inventory](inventory.md) | inventory.md | 库存管理、占用释放、同步 | Product, Order, PurchaseOrder, Warehouse | 并发扣减、三方同步、负库存 |
 | [Promotion](promotion.md) | promotion.md | 促销活动、自动延续 | Product, VIP Subscription | 时间边界、状态流转、VIP权益 |
+| [Warehouse-3PL](warehouse-3pl.md) | warehouse-3pl.md | 三方仓对接、入库单、订单拦截 | Product, Order, Inventory, Logistics | 状态映射、库存同步、截单逻辑 |
 
 ## 实体属性对比
 
@@ -141,8 +145,11 @@ special_values:
 |------|-----------|----------|----------|
 | Order | 编辑配对 | P0 | RC-008 并发、RC-006 状态流转 |
 | Order | 开票后编辑 | P0 | RC-006 状态流转 |
+| Order | 三方仓订单拦截 | P0 | RC-006 状态流转、RC-003 第三方依赖 |
 | Inventory | 并发扣减 | P0 | RC-008 并发、RC-001 边界值 |
 | Inventory | 三方仓同步 | P1 | RC-003 第三方依赖 |
+| Warehouse-3PL | 入库单状态同步 | P0 | RC-006 状态流转 |
+| Warehouse-3PL | 库存超卖防护 | P0 | RC-008 并发、RC-001 边界值 |
 | Promotion | 自动延续 | P0 | RC-001 时间边界、RC-006 状态流转 |
 | Promotion | VIP权益校验 | P1 | RC-002 空指针 |
 

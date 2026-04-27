@@ -1,0 +1,24 @@
+version: v1.0_20260424
+date: "2026-04-24"
+mode: deep
+requirement: "安兔海外仓对接"
+total_cases: 129
+priority_distribution:
+  P0: 35
+  P1: 34
+  P2: 38
+  P3: 22
+business_objects:
+  - OAuth
+  - Product
+  - InboundOrder
+  - Warehouse
+  - Logistics
+  - Inventory
+  - Order
+source_documents:
+  - "三方仓对接测试SOP"
+  - "antu接口文档"
+  - "安兔对接问题沟通清单"
+coverage_check: pass
+quality_check: pass

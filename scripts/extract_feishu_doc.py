@@ -32,6 +32,133 @@ from pathlib import Path
 FEISHU_API_BASE = "https://open.feishu.cn/open-apis"
 CC_CONNECT_CONFIG_PATH = os.path.expanduser("~/.cc-connect/config.toml")
 
+# ---------------------------------------------------------------------------
+# 知识库按需检索（集成）
+# ---------------------------------------------------------------------------
+
+KB_ROOT = Path(__file__).parent.parent / "knowledgebase"
+
+# 核心知识目录（结构化知识，非历史需求）
+KB_CORE_DIRS = [
+    "01-业务实体", "02-API模式", "03-数据样本", "04-平台规则",
+    "05-缺陷根因", "06-测试方法", "07-工程实践",
+    "08-需求文档", "09-技术方案", "10-测试资产",
+    "11-业务知识", "12-问题复盘", "13-参考资料",
+    "_indexes", "_templates",
+]
+
+# 业务关键词映射（用于从PRD标题自动匹配知识库文件）
+KB_KEYWORDS = {
+    "order": ["订单", "Order", "order"],
+    "inventory": ["库存", "Inventory", "inventory", "同步", "sync"],
+    "product": ["产品", "Product", "product", "SKU", "sku", "商品"],
+    "promotion": ["促销", "Promotion", "promotion", "活动", "coupon", "优惠券"],
+    "procurement": ["采购", "Procurement", "procurement", "采购单", "供应商"],
+    "vip": ["VIP", "vip", "套餐", "订阅", "会员"],
+    "tax": ["税务", "Tax", "tax", "NF-e", "CFDI", "发票"],
+    "logistics": ["物流", "Logistics", "logistics", "发货", "快递", "面单"],
+    "warehouse": ["仓库", "Warehouse", "warehouse", "海外仓", "WMS"],
+    "payment": ["支付", "Payment", "payment", "收款", "资金"],
+    "report": ["报表", "Report", "report", "统计", "数据"],
+    "platform": ["平台", "Platform", "platform", "Shopee", "Mercado", "TikTok", "Temu", "Shein", "Shopify", "Lazada", "Amazon"],
+}
+
+
+def extract_keywords_from_prd(title, sections):
+    """从PRD标题和章节中提取关键词"""
+    keywords = set()
+
+    # 从标题提取
+    text = title or ""
+    for domain, terms in KB_KEYWORDS.items():
+        for term in terms:
+            if term.lower() in text.lower():
+                keywords.add(domain)
+                break
+
+    # 从章节标题提取
+    for section in sections[:20]:  # 只取前20个章节
+        heading = section.get("title", "")
+        for domain, terms in KB_KEYWORDS.items():
+            for term in terms:
+                if term.lower() in heading.lower():
+                    keywords.add(domain)
+                    break
+
+    return list(keywords)
+
+
+def retrieve_knowledge(keywords, top_k=5):
+    """根据关键词检索核心知识库文件，返回 (path, content) 列表"""
+    results = []
+    query_text = " ".join(keywords)
+    query_terms = query_text.split()
+
+    scored = []
+    for dir_name in KB_CORE_DIRS:
+        dir_path = KB_ROOT / dir_name
+        if not dir_path.exists():
+            continue
+        for md_file in dir_path.rglob("*.md"):
+            if md_file.name.startswith(".") or md_file.name == "知识库导航.md":
+                continue
+
+            score = 0
+            file_stem = md_file.stem.lower()
+            try:
+                content = md_file.read_text(encoding="utf-8", errors="ignore").lower()
+            except Exception:
+                continue
+
+            for term in query_terms:
+                term_lower = term.lower()
+                if term_lower in file_stem:
+                    score += 10
+                score += min(content.count(term_lower), 5)
+
+            if score > 0:
+                scored.append((score, md_file))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+
+    for score, md_file in scored[:top_k]:
+        try:
+            content = md_file.read_text(encoding="utf-8", errors="ignore")
+            rel_path = md_file.relative_to(KB_ROOT)
+            results.append({
+                "path": str(rel_path),
+                "score": score,
+                "content": content,
+            })
+        except Exception:
+            continue
+
+    return results
+
+
+def build_knowledge_context(keywords, retrieved):
+    """构建知识库上下文 Markdown"""
+    lines = [
+        "# 知识库上下文（自动检索）",
+        "",
+        f"> 检索关键词: {', '.join(keywords)}",
+        f"> 匹配文件数: {len(retrieved)}",
+        f"> 生成时间: {datetime.now().isoformat()}",
+        "",
+        "---",
+        "",
+    ]
+
+    for item in retrieved:
+        lines.append(f"## [{item['score']}分] {item['path']}")
+        lines.append("")
+        lines.append(item["content"])
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+
+    return "\n".join(lines)
+
 
 # ---------------------------------------------------------------------------
 # 错误定义
@@ -710,6 +837,13 @@ def extract_feishu_document(url, output_dir=None, config_path=None):
         prd_json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         result["files"] = {"prd_md": str(prd_md_path), "prd_json": str(prd_json_path)}
 
+        # Step 12: 加载知识库精华版
+        kb_source = KB_ROOT / "_distilled" / "knowledge-core.md"
+        if kb_source.exists():
+            kb_path = extracted_dir / "knowledge-context.md"
+            kb_path.write_text(kb_source.read_text(encoding="utf-8"), encoding="utf-8")
+            result["files"]["knowledge_context"] = str(kb_path)
+
     return make_success(result)
 
 
@@ -736,6 +870,8 @@ def main():
         }
         if "files" in result:
             output["files"] = result["files"]
+        if "knowledge" in result:
+            output["knowledge"] = result["knowledge"]
         print(json.dumps(output, ensure_ascii=False, indent=2))
         sys.exit(0)
     else:

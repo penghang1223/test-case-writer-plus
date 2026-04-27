@@ -1,0 +1,52 @@
+version: "2026-04-24-1"
+generated_at: "2026-04-24T15:30:00"
+mode: standard
+total_cases: 67
+priority_distribution:
+  P0: 25
+  P1: 24
+  P2: 14
+  P3: 4
+source:
+  prd: "https://upseller.feishu.cn/wiki/E0EjwvbIOinKcjk6K9DcZYpqnRe"
+  title: "三方仓对接测试SOP"
+  additional_info: "截单状态流转逻辑"
+business_objects:
+  - Warehouse
+  - Supplier
+  - Order
+  - PurchaseOrder
+  - Product
+  - Inventory
+  - Logistics
+  - Webhook
+risk_patterns_covered:
+  - INV-001
+  - INV-002
+  - INV-003
+  - INV-004
+  - ORD-001
+  - ORD-002
+  - ORD-004
+  - PO-001
+  - PO-002
+  - PO-003
+  - SYNC-001
+  - SYNC-002
+  - SYNC-003
+  - DATA-002
+  - WH-002
+modules:
+  - 服务商管理
+  - 三方仓授权
+  - 仓库添加
+  - 物流同步
+  - 物流配置
+  - 商品推送
+  - 商品更新
+  - 采购单
+  - 库存同步
+  - 三方仓订单
+  - Webhook
+  - 回归测试
+  - 上线检查

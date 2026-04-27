@@ -3,23 +3,11 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Obsidian workspace files
-knowledgebase/.obsidian/workspace.json
-knowledgebase/.obsidian/workspace-mobile.json
-knowledgebase/.obsidian/graph.json
-knowledgebase/.obsidian/plugins/**/data.json
-knowledgebase/.obsidian/cache
+# Knowledgebase (large, auto-generated)
+knowledgebase/
 
-# Obsidian plugins (large files, auto-downloaded)
-knowledgebase/.obsidian/plugins/**/*.js
-knowledgebase/.obsidian/plugins/**/*.css
-knowledgebase/.obsidian/themes/**/*.css
-knowledgebase/.obsidian/themes/**/*.js
+# Sensitive tokens
+feishu_user_token.json
+test-case-writer-skill/feishu_user_token.json
+test-case-writer-skill/auth_url.txt
 
-# Obsidian auto-generated
-knowledgebase/.obsidian/types.json
-knowledgebase/.obsidian/app.json
-knowledgebase/.obsidian/appearance.json
-knowledgebase/.obsidian/core-plugins.json
-knowledgebase/Untitled*
-knowledgebase/*.canvas

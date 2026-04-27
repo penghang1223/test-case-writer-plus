@@ -14,7 +14,7 @@ from pathlib import Path
 # 添加项目根目录到路径
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from scripts.extract_feishu_doc_v2 import (
+from scripts.extract_feishu_doc import (
     extract_feishu_document,
     FEISHU_API_BASE,
     get_tenant_access_token,
