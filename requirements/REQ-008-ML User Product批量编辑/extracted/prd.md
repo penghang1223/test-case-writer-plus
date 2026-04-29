@@ -214,7 +214,6 @@ SKU
 
 - 已配对分类 定义：认领当 puid / 来源平台 / 来源站点 / 来源分类 / 来源变种主题 / 目标平台 / 目标站点一致时 归为 已配对分类。
 - 未配对分类&变种主题 定义：除了已配对分类里的其他情况，归为 未配对分类&变种主题。
-- 若 点击【跳过&编辑产品】，新开链接，进入 【批量编辑】 页面。
 - 若 点击【分类配对】，新开链接，进入 【批量编辑- 分类匹配】 页面。
 ### 批量编辑 — 分类匹配页面（可参考Mercado Libre批量编辑页面）
 
@@ -240,7 +239,7 @@ SKU
 ![feishu_F4pDdI3DxoFb.png](images/feishu/feishu_F4pDdI3DxoFb.png)
 
 1. 全选中页面字段展示（字段排序按以下表格为准）
-| Family维度（对应Basic Information） | UP维度（对应Product Infotmaition） | Item维度（对应Sales Information） | * Family Name | *变种主题（Variants） | 描述（Description） | * 官方店铺 （Official Store） | *变种属性值（Variantions） | *价格（Price） | *分类（category） | SKU | *刊登类型（经典、优质）（Listing Type） | *产品属性（Specification） | *条码 EAN、UPC、GTIN（Barcode） | *运输方式（Shipping Methods） | *状况（Condition） | *库存(Inventory) | *保修类型（Warranty Type） |  | *尺码表（Size Chart）❌️与变种主题关联，暂不支持编辑 | 预购期（Pre-Order） |  | 包裹重量（Parcel Weight） | 分期付款（AR站点）根据店铺+分类 |  | 包裹尺寸（Package Dimensions） |  |  | *变种图片（Image） |  |
+| Family维度（对应Basic Information） | UP维度（对应Product Infotmaition） | Item维度（对应Sales Information） | * Family Name | *变种主题（Variants） | 描述（Description） | * 官方店铺 （Official Store） | *变种属性值（Variantions）*变种主题（Variants） | *价格（Price） | *分类（category） | SKU | *刊登类型（经典、优质）（Listing Type） | *产品属性（Specification） | *条码 EAN、UPC、GTIN（Barcode） | *运输方式（Shipping Methods） | *状况（Condition） | *库存(Inventory) | *保修类型（Warranty Type） |  | *尺码表（Size Chart）❌️与变种主题关联，暂不支持编辑 | 预购期（Pre-Order） |  | 包裹重量（Parcel Weight） | 分期付款（AR站点）根据店铺+分类 |  | 包裹尺寸（Package Dimensions） |  |  | *变种图片（Image） |  |
 Family维度（对应Basic Information）
 
 UP维度（对应Product Infotmaition）
@@ -255,7 +254,7 @@ Item维度（对应Sales Information）
 
 * 官方店铺 （Official Store）
 
-*变种属性值（Variantions）
+*变种属性值（Variantions）*变种主题（Variants）
 
 *价格（Price）
 
