@@ -4,7 +4,7 @@
 
 ## 概览
 
-本文档是测试用例生成引擎的**唯一执行入口**，定义 10 步执行流程（Step 0-9）。
+本文档是测试用例生成引擎的**唯一执行入口**，定义 11 步执行流程（Step -1 ~ Step 9）。
 
 **核心定位**：
 - 不是"知识库"，是"运行时系统"
@@ -13,17 +13,18 @@
 
 ---
 
-## 9步执行流程
+## 执行流程
 
 ```
-输入 → Step0:数据提取 → Step0.5:需求验证 → Step0.6:图片分析闸门 → Step1:输入分类
-     → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
-     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化 → Step9:知识沉淀
-     → 输出测试用例集 + 更新知识库
+输入 → Step -1:知识上下文 → Step0:数据提取 → Step0.5:需求验证 → Step0.6:图片分析闸门
+     → Step1:输入分类 → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成
+     → Step5:去重规范 → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化
+     → Step9:知识沉淀 → 输出测试用例集 + 更新知识库
 ```
 
 | 步骤 | 名称 | 职责 | 关键输出 |
 |------|------|------|----------|
+| **Step -1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
 | Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片下载 | extracted/prd.json, extracted/images/ |
 | **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
 | **Step 0.6** | **图片分析闸门** | **强制AI视觉分析，不分析不继续** | **extracted/images-content.md** |
@@ -36,6 +37,51 @@
 | Step 7 | 覆盖验证 | 5项强制校验 | coverage_report |
 | Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
 | **Step 9** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report, 更新的实体文件** |
+
+---
+
+## Step -1: 知识上下文注入
+
+### 目的
+在需求分析前，从结构化 Wiki 中加载相关实体定义、API 模式、缺陷模式，
+为后续所有步骤提供结构化业务上下文。避免"临时拼凑答案"。
+
+### 执行流程
+
+```yaml
+knowledge_context_injection:
+  step_1_extract_keywords:
+    source: "prd.json metadata.title + business_objects"
+    action: "提取需求关键词（业务实体名、平台、操作类型）"
+
+  step_2_query_retriever:
+    action: "调用 knowledge_retriever.py 获取相关文件"
+    command: "python scripts/knowledge_retriever.py --query '{keywords}' --core-only --json"
+    output: "matched_files list with scores"
+
+  step_3_load_top_entities:
+    action: "读取得分最高的 5 个实体文件"
+    extract:
+      - risk_level, related_entities (from frontmatter)
+      - fields, state_machine, rules, test_scenarios (from content)
+
+  step_4_chain_related:
+    action: "加载关联实体（related_entities），最多 2 层"
+    max_depth: 2
+
+  step_5_load_api_patterns:
+    action: "如果识别到 API，加载对应模块的 API 模式"
+
+  step_6_load_defect_patterns:
+    action: "加载与当前实体匹配的缺陷根因（从 pattern-registry.md）"
+
+  step_7_load_platform_rules:
+    action: "加载平台规则（如 UpSeller 不变性约束）"
+```
+
+### 输出
+- execution_context.knowledge 填充完成
+- knowledge_report.md: 列出加载的知识文件及得分
 
 ---
 
@@ -1424,12 +1470,26 @@ execution_log:
 - [ ] Step 8: 输出文件命名符合规范？
 - [ ] Step 8: current/README.md 已创建？
 
-### Step 9 知识沉淀（强制）
+### Step 9 知识沉淀（强制 + 自动化）
 - [ ] Step 9: 识别新的业务实体？
 - [ ] Step 9: 识别新的 API 模式？
 - [ ] Step 9: 提取测试数据样本？
 - [ ] Step 9: 更新知识库文件？
 - [ ] Step 9: 生成知识提取报告？
+- [ ] **Step 9 自动化**: 调用 `python scripts/distill_knowledge.py --all --report`
+- [ ] **Step 9 自动化**: 调用 `python scripts/build_knowledge_index.py --inject`
+- [ ] **Step 9 自动化**: 调用 `python scripts/knowledge_distiller.py`
+- [ ] **Step 9 自动化**: 调用 `python scripts/sync_skill_knowledge.py`
+
+### Step 9 输出校验
+```yaml
+step_9_validation:
+  checks:
+    - "knowledge-core.md 已更新"
+    - "_indexes/ 下的索引文件已重建"
+    - "涉及的实体文件已更新（updated_at 字段变化）"
+    - "skill 知识副本已同步"
+```
 
 ---
 

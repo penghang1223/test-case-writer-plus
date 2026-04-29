@@ -26,13 +26,15 @@ This is a **test case generation skill** for Claude Code, specializing in cross-
 完整的测试用例生成流程遵循以下步骤：
 
 ```
-输入 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类 → Step2:Pattern路由
-     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范 → Step6:优先级判定
-     → Step7:覆盖验证 → Step8:输出格式化 → 输出测试用例集
+输入 → Step -1:知识上下文 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类
+     → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
+     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化 → Step9:知识沉淀
+     → 输出测试用例集 + 更新知识库
 ```
 
 | 步骤 | 名称 | 职责 | 关键输出 |
 |------|------|------|----------|
+| **Step -1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
 | Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片AI分析 | extracted/prd.json, images-content.md |
 | **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
 | Step 1 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
@@ -445,6 +447,28 @@ python scripts/extract_feishu_doc.py <feishu_url> <requirements_dir>
 **tech_design_extractor.py** - 技术方案增强提取（API/SQL/表结构识别）
 ```bash
 python scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+```
+
+### 知识蒸馏脚本
+
+**distill_knowledge.py** - 知识蒸馏（原始文档→结构化Wiki）
+```bash
+python scripts/distill_knowledge.py --all --report
+```
+
+**build_knowledge_index.py** - 索引生成（实体/API/关键词/双向链接）
+```bash
+python scripts/build_knowledge_index.py --inject
+```
+
+**clean_raw_dump.py** - 原始文档清理归档
+```bash
+python scripts/clean_raw_dump.py --source all --report
+```
+
+**sync_skill_knowledge.py** - Skill 知识同步
+```bash
+python scripts/sync_skill_knowledge.py --force
 ```
 
 ### 输出生成脚本
