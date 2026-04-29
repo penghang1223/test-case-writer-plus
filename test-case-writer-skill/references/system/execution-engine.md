@@ -1339,6 +1339,7 @@ output_formats:
   xmind_markdown:
     description: "XMind 可导入的 Markdown 格式"
     use_case: "思维导图展示、评审"
+    default: true
     import_method: "XMind -> 文件 -> 导入 -> Markdown"
     format_spec: "references/schemas/output-schema.md#XMind 思维导图格式"
     critical_rules:
