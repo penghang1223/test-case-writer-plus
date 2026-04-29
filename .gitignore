@@ -11,6 +11,11 @@ feishu_user_token.json
 test-case-writer-skill/feishu_user_token.json
 test-case-writer-skill/auth_url.txt
 
+# Input directories - keep dirs, ignore files
+input/**
+!input/**/
+!input/**/.gitkeep
+
 # Generated test cases (per-request work directories) - keep dirs, ignore files
 requirements/*
 !requirements/.gitkeep
