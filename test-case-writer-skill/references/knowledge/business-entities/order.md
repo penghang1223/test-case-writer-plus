@@ -180,6 +180,33 @@ checks:
    - 三方仓推送数据一致性
    - 平台同步数据一致性
 
+## 取消订单状态处理逻辑 (REQ-006)
+
+```yaml
+rule_id: ORDER-CANCEL-001
+name: 取消订单状态处理逻辑
+description: 不同订单状态下取消后的平台和UpSeller处理逻辑
+states:
+  待分配:
+    platform: 自动释放库存
+    upseller: 自动释放库存
+  待开票:
+    platform: 自动释放库存
+    upseller: 自动释放库存
+  待发货:
+    platform: 自动释放库存
+    upseller: 自动释放库存
+  待打单:
+    platform: 自动释放库存（部分平台支持取消订单）
+    upseller: 不自动释放库存；人工搁置订单后释放库存
+  待揽收:
+    platform: 自动释放库存（部分平台可取消订单）
+    upseller: 不释放库存；订单进入揽收异常
+  已发货:
+    platform: 不可直接取消订单
+    upseller: ——
+```
+
 ## API 接口清单
 
 | 接口 | 方法 | 路径 | 主要用途 |
