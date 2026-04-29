@@ -3,8 +3,8 @@
 > **文档类型**: 操作手册  
 > **适用对象**: 测试工程师、测试团队负责人  
 > **适用系统**: UpSeller跨境ERP平台测试  
-> **文档版本**: v1.3  
-> **最后更新**: 2026-04-14
+> **文档版本**: v1.4  
+> **最后更新**: 2026-04-28
 
 ---
 
@@ -170,14 +170,31 @@ test-case-writer-skill/
 │           ├── images/              # 图片符号链接
 │           ├── version-report.md    # 版本差异报告
 │           └── versions/            # 历史版本
-│               ├── v1.0_20240410/
-│               └── v1.1_20240415/
+│               ├── 2026-04-24-1/
+│               └── v1.0_20260424/
+│
+├── knowledgebase/                    # 【动态知识库】Obsidian格式，运行时注入上下文
+│   ├── 01-业务知识/                  # 业务规则、操作流程
+│   ├── 02-API模式/                   # 接口模式与规范
+│   ├── 03-数据样本/                  # 测试数据样例
+│   ├── 04-平台规则/                  # UpSeller等平台规则
+│   ├── 05-缺陷根因/                  # 历史缺陷分析
+│   ├── 06-测试方法/                  # 测试方法论
+│   ├── 07-工程实践/                  # 工程实践经验
+│   ├── 08-需求文档/                  # 历史需求归档
+│   ├── 09-技术方案/                  # 技术方案归档
+│   ├── 10-测试资产/                  # 测试用例模板与资产
+│   ├── 11-业务知识/                  # 补充业务知识
+│   ├── 12-问题复盘/                  # 问题复盘记录
+│   └── 13-参考资料/                  # 外部参考资料
 │
 ├── scripts/                          # 【辅助脚本】
-│   ├── extract_docx.py              # Word文档提取工具（Markdown/JSON/YAML/OCR）
-│   ├── extract_images.py            # 图片提取工具
-│   ├── tech_design_extractor.py     # 技术方案增强提取器
-│   └── xmind_generator.py           # XMind文件生成器
+│   ├── extract_docx.py              # Word文档提取工具（Markdown/JSON/YAML/OCR，内置图片提取）
+│   ├── extract_feishu_wiki.py       # 飞书Wiki文档提取工具
+│   ├── extract_feishu_doc_v2.py     # 飞书docx文档提取工具v2（增强版，支持完整渲染和图片下载）
+│   ├── extract_images.py            # 图片提取与AI分析模板生成
+│   ├── tech_design_extractor.py     # 技术方案增强提取器（API/SQL/表结构识别）
+│   └── xmind_generator.py           # XMind思维导图文件生成器
 │
 ├── assets/                           # 【模板资源】
 │   ├── template.xmind               # XMind空白模板
@@ -321,8 +338,10 @@ test-case-writer-skill/
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `extract_docx.py` | `scripts/` | Word→Markdown/JSON/YAML/OCR提取 |
-| `extract_images.py` | `scripts/` | 图片提取工具 |
+| `extract_docx.py` | `scripts/` | Word→Markdown/JSON/YAML/OCR提取（内置图片提取） |
+| `extract_feishu_wiki.py` | `scripts/` | 飞书Wiki文档提取（支持飞书开放平台API） |
+| `extract_feishu_doc_v2.py` | `scripts/` | 飞书docx文档提取v2（增强版，支持完整渲染和图片下载） |
+| `extract_images.py` | `scripts/` | 图片提取与AI分析模板生成 |
 | `tech_design_extractor.py` | `scripts/` | 技术方案增强提取器（API/SQL识别） |
 | `xmind_generator.py` | `scripts/` | XMind思维导图文件生成器 |
 
@@ -384,25 +403,26 @@ test-case-writer-skill/
 
 ### 4.1 9步执行流程
 
+完整的测试用例生成流程遵循以下步骤：
+
 ```
-输入 → Step0:数据提取 → Step1:输入分类 → Step2:Pattern路由
-     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
-     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化
-     → Step9:知识提取 → 输出
+输入 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类 → Step2:Pattern路由
+     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范 → Step6:优先级判定
+     → Step7:覆盖验证 → Step8:输出格式化 → 输出测试用例集
 ```
 
 | 步骤 | 名称 | 关键动作 | 输出 |
 |------|------|----------|------|
-| Step 0 | 数据提取 | Word→Markdown/JSON，图片OCR | extracted/prd.json |
+| Step 0 | 数据提取 | Word→Markdown/JSON，图片OCR | extracted/prd.json, images-content.md |
+| **Step 0.5** | **需求验证** | **读取 extracted/prd.json 确认需求名称，向用户展示并确认** | **验证报告** |
 | Step 1 | 输入分类 | 识别业务对象、API、状态机 | classification=Hybrid |
-| Step 2 | Pattern路由 | 匹配Risk/API/Business Pattern | matched_patterns |
+| Step 2 | Pattern路由 | 通过 registry 匹配 Pattern | matched_patterns |
 | Step 3 | 风险叠加 | 应用风险模式生成异常用例 | risk_test_cases |
 | Step 4 | 扩展生成 | 应用API/Business模式 | expanded_cases |
 | Step 5 | 去重规范 | 去重、格式化 | unique_cases |
 | Step 6 | 优先级判定 | 分配P0/P1/P2/P3 | prioritized_cases |
 | Step 7 | 覆盖验证 | 4项强制校验 | coverage_report |
-| Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output |
-| **Step 9** | **知识提取** | **提取业务实体、API模式、更新知识库** | **knowledge_update** |
+| Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
 
 ### 4.2 Pattern优先级
 
@@ -472,12 +492,12 @@ AI自动执行：
 
 ```bash
 # PRD文档提取
-python scripts/extract_docx.py \
+python test-case-writer-skill/scripts/extract_docx.py \
   "requirements/REQ-001-订单功能/input/prd/订单功能PRD.docx" \
   "requirements/REQ-001-订单功能/extracted/"
 
 # 技术方案提取
-python scripts/extract_docx.py \
+python test-case-writer-skill/scripts/extract_docx.py \
   "requirements/REQ-001-订单功能/input/tech-design/接口设计.docx" \
   "requirements/REQ-001-订单功能/extracted/tech-design/"
 ```
@@ -591,7 +611,7 @@ paths:
 
 ```bash
 # 提取并分析图片
-python scripts/extract_images.py \
+python test-case-writer-skill/scripts/extract_images.py \
   "requirements/REQ-XXX/input/prd/文档.docx" \
   "requirements/REQ-XXX/extracted/images/"
 ```
@@ -601,7 +621,7 @@ python scripts/extract_images.py \
 - 流程图步骤提取
 - 测试场景建议
 
-### 5.3 Step 1-8: 生成测试用例
+### 5.3 Step 1 ~ Step 8: 生成测试用例
 
 数据提取完成后，执行测试用例生成：
 
@@ -643,12 +663,12 @@ AI自动执行：
 
 ```bash
 # 从Markdown或JSON生成.xmind文件
-python scripts/xmind_generator.py \
+python test-case-writer-skill/scripts/xmind_generator.py \
   "requirements/REQ-XXX/output/test-cases/用例.md" \
   "requirements/REQ-XXX/output/test-cases/用例.xmind"
 
 # 或从JSON生成
-python scripts/xmind_generator.py \
+python test-case-writer-skill/scripts/xmind_generator.py \
   "requirements/REQ-XXX/output/test-cases/用例.json" \
   "requirements/REQ-XXX/output/test-cases/用例.xmind" \
   --title "采购单测试用例集"
@@ -660,9 +680,9 @@ python scripts/xmind_generator.py \
 - 层次结构：模块 → 子分组 → 用例 → 详细信息
 - 统计汇总节点
 
-### 5.5 Step 9: 知识提取（可选）
+### 5.5 知识提取（可选后处理步骤）
 
-Step 9 是测试用例生成完成后的**可选但建议执行**的步骤，用于从本次需求中提取业务知识，持续改进知识库。
+知识提取是测试用例生成完成后的**可选但建议执行**的步骤，用于从本次需求中提取业务知识，持续改进知识库。
 
 **目的**：
 - 从PRD中提取新的业务实体和字段
@@ -784,20 +804,55 @@ output/
     └── 2025-04-10-2/              # 4月10日第2次生成
 ```
 
-**版本号格式**：`YYYY-MM-DD-N`（基于日期）
+**版本命名**：`v{major}.{minor}_{YYYYMMDD}`
 
-| 版本 | 含义 | 示例 |
-|------|------|------|
-| 2025-04-10-1 | 4月10日第1次生成 | 首次生成 |
-| 2025-04-10-2 | 4月10日第2次生成 | 同日修改后重新生成 |
-| 2025-04-13-1 | 4月13日生成 | 跨天生成 |
+| 变更类型 | 版本升级 | 示例 |
+|----------|----------|------|
+| 重大变更 | Major +1 | v1.0 → v2.0 |
+| 功能增强 | Minor +1 | v1.0 → v1.1 |
 
-**与语义化版本的区别**：
-- 基于日期而非功能变更（Major/Minor）
-- 自然排序，最新版本始终在最后
-- 避免主观判断（什么是"重大变更"）
+**版本目录示例**：
+```
+output/
+├── test-cases/                    # 【当前版本】始终指向最新
+│   ├── README.md                  # 当前版本说明
+│   └── 需求名称-测试用例.md        # 文件名不含版本号
+├── images/                        # 当前版本图片
+├── version-report.md              # 版本差异报告
+│
+└── versions/                      # 【历史版本】
+    ├── v1.0_20260424/             # 语义化版本 + 日期
+    │   ├── test-cases/
+    │   ├── version-meta.yaml      # 版本元数据
+    │   └── coverage-report.md     # 覆盖率报告
+    └── v1.1_20260428/
+```
 
-### 场景4：批量处理
+### 场景4：飞书文档提取生成
+
+**步骤**：
+
+1. **直接提供飞书链接**
+```
+用户：https://upseller.feishu.cn/wiki/xxx 这是需求文档，请生成测试用例
+```
+
+2. **AI自动执行**
+   - 调用 `extract_feishu_wiki.py` 或 `extract_feishu_doc_v2.py` 提取文档内容
+   - 下载文档中的图片到 `extracted/images/`
+   - 生成 `extracted/prd.md` 和 `extracted/prd.json`
+   - 执行完整的 9 步用例生成流程
+
+3. **查看输出**
+```bash
+cat requirements/REQ-XXX-需求名称/output/test-cases/需求名称-xmind.md
+```
+
+**支持的飞书链接类型**：
+- **Wiki 文档**: `https://xxx.feishu.cn/wiki/xxxxx` → 使用 `extract_feishu_wiki.py`
+- **Docx 文档**: `https://xxx.feishu.cn/docx/xxxxx` → 使用 `extract_feishu_doc_v2.py`
+
+### 场景5：批量处理
 
 ```
 用户：把 input/prd/ 目录下所有PRD文档生成测试用例
@@ -808,7 +863,7 @@ AI自动：
 2. 为每个文档创建需求目录
 3. 依次执行提取和生成
 
-### 场景5：指定工作模式
+### 场景6：指定工作模式
 
 ```
 用户：为 "input/prd/简单功能PRD.docx" 生成测试用例，使用快速模式
@@ -829,7 +884,7 @@ AI自动：
 当PRD包含界面截图时，启用图片分析：
 
 ```bash
-python scripts/extract_images.py \
+python test-case-writer-skill/scripts/extract_images.py \
   "input/prd/需求文档.docx" \
   "requirements/REQ-XXX/extracted/images/"
 ```
@@ -846,7 +901,7 @@ python scripts/extract_images.py \
 **方式1：使用 extract_docx.py（基础提取）**
 
 ```bash
-python scripts/extract_docx.py \
+python test-case-writer-skill/scripts/extract_docx.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/" \
   --mode=tech-design
@@ -856,18 +911,18 @@ python scripts/extract_docx.py \
 
 ```bash
 # 基础用法
-python scripts/tech_design_extractor.py \
+python test-case-writer-skill/scripts/tech_design_extractor.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/"
 
 # 启用AI增强识别（自动推断缺失的方法类型）
-python scripts/tech_design_extractor.py \
+python test-case-writer-skill/scripts/tech_design_extractor.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/" \
   --ai-enhance
 
 # 指定平台规则（upseller/shopee/tiktok等）
-python scripts/tech_design_extractor.py \
+python test-case-writer-skill/scripts/tech_design_extractor.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/" \
   --platform upseller
@@ -956,7 +1011,7 @@ patterns:
 
 ```bash
 # 从Markdown生成（推荐）
-python scripts/xmind_generator.py \
+python test-case-writer-skill/scripts/xmind_generator.py \
   "requirements/REQ-XXX/output/test-cases/用例.md" \
   "requirements/REQ-XXX/output/test-cases/用例.xmind" \
   --title "采购单测试用例集"
@@ -1020,7 +1075,7 @@ references/knowledge/
 1. **Step 1**: 识别PRD中的业务对象
 2. **Step 3**: 基于实体匹配知识库中的风险模式
 3. **Step 4**: 使用知识库中的字段定义生成测试数据
-4. **Step 9**: 提取新知识（新字段、新API模式）更新知识库
+4. **知识提取**: 提取新知识（新字段、新API模式）更新知识库
 
 ---
 
@@ -1157,25 +1212,23 @@ REQ-003-采购单支持箱唛信息
 2025-04-13-1    # 2025年4月13日第1次生成
 ```
 
-**test-cases/ 目录中的文件（当前版本，不含版本号）**：
+**文件命名规范（强制）**：
 ```
-{需求名}-{格式标识}.{扩展名}
+{需求名}-v{版本号}-{格式标识}.{扩展名}
 
 示例：
-订单支持更改商品配对信息-测试用例.md      # 简洁，方便使用
-库存同步功能-xmind.md
-支付接口测试-excel.xlsx
+订单支持更改商品配对信息-v2.0-xmind.md
+库存同步功能-v1.1-excel.xlsx
 ```
 
 **versions/ 目录中的文件（历史版本，目录名含版本号）**：
 ```
-versions/2025-04-10-1/test-cases/订单支持更改商品配对信息-测试用例.md
-versions/2025-04-10-2/test-cases/订单支持更改商品配对信息-测试用例.md
+versions/v1.0_20260424/test-cases/订单支持更改商品配对信息-v1.0-xmind.md
+versions/v1.1_20260428/test-cases/订单支持更改商品配对信息-v1.1-xmind.md
 ```
 
 **禁止的命名**（会导致混乱）：
 ```
-❌ 订单支持更改商品配对信息-v3.1-测试用例.md     (test-cases/ 中不需要版本号)
 ❌ 订单支持更改商品配对信息-完整版-xmind.md     (主观描述)
 ❌ 补充测试用例-API数据库库存.md               (无法关联需求)
 ❌ test-cases-final.md                         (无需求名)
@@ -1247,22 +1300,28 @@ echo "requirements/*/output/versions/" >> .gitignore
 ### A. 命令速查表
 
 ```bash
-# 数据提取（增强版脚本）
-python scripts/extract_docx.py <input.docx> <output_dir>
+# 数据提取（Word 文档）
+python test-case-writer-skill/scripts/extract_docx.py <input.docx> <output_dir>
+
+# 飞书Wiki文档提取
+python test-case-writer-skill/scripts/extract_feishu_wiki.py <wiki_url> <output_dir>
+
+# 飞书docx文档提取（v2增强版）
+python test-case-writer-skill/scripts/extract_feishu_doc_v2.py <docx_url> <output_dir>
 
 # 技术方案增强提取（API/SQL识别）
-python scripts/tech_design_extractor.py <input.docx> <output_dir>
+python test-case-writer-skill/scripts/tech_design_extractor.py <input.docx> <output_dir>
 
 # 图片提取（带AI分析模板）
-python scripts/extract_images.py <input.docx> <output_dir>
+python test-case-writer-skill/scripts/extract_images.py <input_dir> <output_dir>
 
 # XMind文件生成（支持XMind Zen 2020+）
-python scripts/xmind_generator.py <input.md> <output.xmind> --title "标题"
+python test-case-writer-skill/scripts/xmind_generator.py <input.md> <output.xmind> --title "标题"
 
 # 查看帮助
-python scripts/extract_docx.py --help
-python scripts/tech_design_extractor.py --help
-python scripts/xmind_generator.py --help
+python test-case-writer-skill/scripts/extract_docx.py --help
+python test-case-writer-skill/scripts/tech_design_extractor.py --help
+python test-case-writer-skill/scripts/xmind_generator.py --help
 ```
 
 ### B. 文件模板
@@ -1369,13 +1428,15 @@ CREATE TABLE t_order (...)
 #### 辅助脚本
 | 脚本 | 路径 | 功能 |
 |------|------|------|
-| 文档提取 | scripts/extract_docx.py | Word→Markdown/JSON/YAML/OCR |
-| 技术方案提取 | scripts/tech_design_extractor.py | API/SQL/表结构识别 |
-| 图片提取 | scripts/extract_images.py | 提取+AI分析模板 |
-| XMind生成 | scripts/xmind_generator.py | 生成.xmind思维导图文件 |
+| Word文档提取 | test-case-writer-skill/scripts/extract_docx.py | Word→Markdown/JSON/YAML/OCR（内置图片提取） |
+| 飞书Wiki提取 | test-case-writer-skill/scripts/extract_feishu_wiki.py | 飞书Wiki文档提取 |
+| 飞书docx提取v2 | test-case-writer-skill/scripts/extract_feishu_doc_v2.py | 飞书docx增强提取（完整渲染+图片下载） |
+| 图片提取 | test-case-writer-skill/scripts/extract_images.py | 图片提取与AI分析模板生成 |
+| 技术方案提取 | test-case-writer-skill/scripts/tech_design_extractor.py | API/SQL/表结构识别 |
+| XMind生成 | test-case-writer-skill/scripts/xmind_generator.py | 生成.xmind思维导图文件 |
 
 ---
 
-**文档版本**: v1.3  
-**最后更新**: 2026-04-14  
-**适用系统版本**: test-case-writer-plus v2.2+
+**文档版本**: v1.4  
+**最后更新**: 2026-04-28  
+**适用系统版本**: test-case-writer-plus v2.4+

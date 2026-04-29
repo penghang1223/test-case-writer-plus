@@ -66,7 +66,9 @@ test-case-writer-skill/
 │
 ├── scripts/                              # 【辅助脚本】
 │   ├── extract_docx.py                   # Word文档提取工具（Markdown/JSON/YAML/OCR，内置图片提取）
-│   ├── extract_feishu_doc.py             # 飞书文档链接提取工具（docx/wiki）
+│   ├── extract_feishu_wiki.py            # 飞书Wiki文档提取工具
+│   ├── extract_feishu_doc_v2.py          # 飞书docx文档提取工具v2（增强版，支持完整渲染和图片下载）
+│   ├── extract_images.py                 # 图片提取与AI分析模板生成
 │   ├── tech_design_extractor.py          # 技术方案增强提取器（API/SQL/表结构识别）
 │   └── xmind_generator.py                # XMind思维导图文件生成器
 │
@@ -137,14 +139,6 @@ test-case-writer-skill/
     │   │   └── upseller-apis.md          # UpSeller接口规范
     │   └── data-samples/                 # 测试数据样本
     │       └── sku-formats.md            # SKU编码格式
-    │
-    ├── platforms/upseller/               # UpSeller平台特定规则
-    │   ├── platform-rules.md             # 平台规则与不变性
-    │   ├── business-scenarios.md         # 业务场景库
-    │   ├── vip-subscription.md           # VIP套餐测试
-    │   ├── procurement.md                # 采购单测试
-    │   ├── tax-compliance.md             # NF-e/CFDI税务测试
-    │   └── faq.md                        # 常见问题
     │
     └── [专业领域测试]/                    # 专项测试领域（按需加载）
         ├── automation/
@@ -264,7 +258,22 @@ test-case-writer-skill/
 │           ├── version-report.md    # 版本差异报告
 │           └── versions/            # 版本历史
 │
-└── references/                      # 技能参考文档
+├── knowledgebase/                   # 动态知识库（Obsidian格式，运行时注入上下文）
+│   ├── 01-业务知识/                 # 业务规则、操作流程
+│   ├── 02-API模式/                  # 接口模式与规范
+│   ├── 03-数据样本/                 # 测试数据样例
+│   ├── 04-平台规则/                 # UpSeller等平台规则
+│   ├── 05-缺陷根因/                 # 历史缺陷分析
+│   ├── 06-测试方法/                 # 测试方法论
+│   ├── 07-工程实践/                 # 工程实践经验
+│   ├── 08-需求文档/                 # 历史需求归档
+│   ├── 09-技术方案/                 # 技术方案归档
+│   ├── 10-测试资产/                 # 测试用例模板与资产
+│   ├── 11-业务知识/                 # 补充业务知识
+│   ├── 12-问题复盘/                 # 问题复盘记录
+│   └── 13-参考资料/                 # 外部参考资料
+│
+└── references/                      # 技能参考文档（静态规则）
 ```
 
 ### 输入来源优先级
@@ -387,9 +396,40 @@ output/
 
 ---
 
-## 常用操作
+## 常用开发与操作命令
 
-### 创建新需求
+### 环境准备
+
+```bash
+# Python 依赖（运行辅助脚本所需）
+pip install python-docx pyyaml pytesseract pillow requests pandas openpyxl pdfplumber
+
+# 可选：pandoc（文档转换）
+```
+
+### 运行辅助脚本
+
+```bash
+# Word 文档提取（Markdown/JSON/图片）
+python test-case-writer-skill/scripts/extract_docx.py <input.docx> <output_dir>
+
+# 飞书 Wiki 文档提取
+python test-case-writer-skill/scripts/extract_feishu_wiki.py <wiki_url> <output_dir>
+
+# 飞书 docx 文档提取（v2 增强版，支持完整渲染和图片下载）
+python test-case-writer-skill/scripts/extract_feishu_doc_v2.py <docx_url> <output_dir>
+
+# 技术方案增强提取（API/SQL/表结构识别）
+python test-case-writer-skill/scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+
+# 生成 XMind 思维导图文件
+python test-case-writer-skill/scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
+
+# 图片提取与 AI 分析模板生成
+python test-case-writer-skill/scripts/extract_images.py <input_dir> <output_dir>
+```
+
+### 创建新需求工作区
 
 ```bash
 # 用户放置文件到 input/
@@ -437,9 +477,14 @@ pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract
 python scripts/extract_docx.py <input.docx> <output_dir>
 ```
 
-**extract_feishu_doc.py** - 飞书文档链接提取（docx/wiki）
+**extract_feishu_wiki.py** - 飞书Wiki文档提取
 ```bash
-python scripts/extract_feishu_doc.py <feishu_url> <requirements_dir>
+python scripts/extract_feishu_wiki.py <feishu_wiki_url> <output_dir>
+```
+
+**extract_feishu_doc_v2.py** - 飞书docx文档提取（v2增强版，支持完整渲染和图片下载）
+```bash
+python scripts/extract_feishu_doc_v2.py <feishu_docx_url> <output_dir>
 ```
 
 **tech_design_extractor.py** - 技术方案增强提取（API/SQL/表结构识别）
@@ -548,12 +593,12 @@ python scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
 6. **code-review-buddy** - AI 代码审查
 
 ### 自动重启机制
-- **启动**: `scripts\cc-connect-auto-restart.bat`
-- **监控**: `scripts\monitor-cc-connect.bat`
-- **停止**: `scripts\stop-cc-connect.bat`
+- **启动**: `scripts/cc-connect-auto-restart.bat`
+- **监控**: `scripts/monitor-cc-connect.bat`
+- **停止**: `scripts/stop-cc-connect.bat`
 
 ### 使用方式
-1. **启动 cc-connect**: 运行 `scripts\cc-connect-auto-restart.bat`
+1. **启动 cc-connect**: 运行 `scripts/cc-connect-auto-restart.bat`
 2. **在飞书中使用**: `/help`, `/new`, `/list`, `/dir`
 3. **生成测试用例**: 直接输入自然语言命令
 
@@ -564,13 +609,54 @@ python scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
 
 ---
 
+## Memory 同步机制（解决上下文丢失）
+
+### 问题
+
+AI在长会话或跨会话时，可能使用过旧的文件内容，因为：
+1. 上下文窗口压缩导致早期读取的文件内容丢失
+2. 用户从终端修改文件后，AI不会自动感知
+3. AI自己修改的文件，下次启动时可能忘记
+
+### 解决方案：共享改动日志
+
+使用 `memory/file_changes_log.md` 作为AI和终端的共享改动追踪器。
+
+**协议**：
+- AI修改文件后 → 自动向日志追加记录
+- 用户从终端修改后 → 运行脚本记录改动
+- AI每次启动时 → 先读取日志了解最新变更
+
+**记录格式**：
+```
+## 2026-04-28 15:30 | USER | EDIT
+**文件**: `references/system/execution-engine.md`
+**摘要**: 在Step 7中新增第5项校验
+```
+
+**用户记录改动的快捷方式**：
+```bash
+# 在 test-case-writer-skill/ 目录下
+python scripts/log_change.py <文件路径> "改动摘要"
+
+# 示例
+python scripts/log_change.py CLAUDE.md "修正版本号格式"
+```
+
+**AI读取日志的时机**：
+1. 每次启动新会话时
+2. 引用某个文件前，先检查日志确认是否被修改过
+3. 如果日志显示文件有变更 → 重新读取文件
+
+---
+
 ## 当前能力边界
 
 以下列出本系统**当前实际可用**与**暂不可用**的能力，供使用者参考：
 
 | 能力 | 状态 | 说明 |
 |------|------|------|
-| 飞书文档链接解析（docx / wiki） | ✅ 可用 | `scripts/extract_feishu_doc.py` 已部署，支持通过飞书开放平台 API 拉取文档内容 |
+| 飞书文档链接解析（docx / wiki） | ✅ 可用 | `scripts/extract_feishu_wiki.py` + `scripts/extract_feishu_doc_v2.py` 已部署，支持通过飞书开放平台 API 拉取文档内容 |
 | cc-connect 飞书机器人触发用例生成 | ✅ 可用 | cc-connect 进程已运行，配置完成，可在飞书聊天窗口直接发送链接或命令触发 |
 | OpenClaw 飞书官方插件 | ❌ 不可用 | 未安装 OpenClaw MCP 服务器，项目中无相关集成代码 |
 | `extract_images.py` 独立脚本 | ⚠️ 暂不存在 | 图片提取由 `extract_docx.py` 在文档提取时自动完成，无需单独调用 |
