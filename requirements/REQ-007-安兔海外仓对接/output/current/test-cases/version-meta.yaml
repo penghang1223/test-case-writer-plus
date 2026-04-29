@@ -1,0 +1,45 @@
+version: "2026-04-28-1"
+demand_id: "REQ-007"
+demand_name: "安兔海外仓对接"
+generated_at: "2026-04-28T12:30:00"
+mode: "standard"
+source_documents:
+  - title: "三方仓对接测试SOP"
+    wiki_token: "E0EjwvbIOinKcjk6K9DcZYpqnRe"
+    role: "主PRD/测试SOP"
+  - title: "antu接口文档"
+    wiki_token: "MIczw5sMqi3XGYkCL4ncjeQenUh"
+    role: "技术方案/接口文档"
+  - title: "安兔对接问题沟通清单"
+    wiki_token: "CWWnwyweqi8X0skmGSOcytrCnCd"
+    role: "需求澄清/业务规则"
+test_case_stats:
+  total: 100
+  p0: 37
+  p1: 38
+  p2: 19
+  p3: 6
+risk_patterns_covered:
+  - INV-001
+  - INV-002
+  - INV-003
+  - ORD-001
+  - ORD-002
+  - ORD-003
+  - PO-001
+  - PO-002
+  - WH-002
+  - SYNC-001
+  - SYNC-002
+  - DATA-001
+  - DATA-002
+quality_check:
+  priority_distribution: "PASS"
+  risk_coverage: "PASS"
+  parameter_coverage: "PASS"
+  assertion_structure: "PASS"
+  image_coverage: "PASS"
+output_files:
+  - "安兔海外仓对接-xmind.md"
+  - "README.md"
+  - "coverage-report.md"
