@@ -11,3 +11,11 @@ feishu_user_token.json
 test-case-writer-skill/feishu_user_token.json
 test-case-writer-skill/auth_url.txt
 
+# Generated test cases (per-request work directories) - keep dirs, ignore files
+requirements/*
+!requirements/.gitkeep
+
+# UpSeller proprietary knowledge base - keep dirs, ignore files
+test-case-writer-skill/references/platforms/upseller/*
+!test-case-writer-skill/references/platforms/upseller/.gitkeep
+
