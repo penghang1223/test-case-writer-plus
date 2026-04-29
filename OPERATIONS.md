@@ -147,7 +147,7 @@ test-case-writer-skill/
 │               ├── v1.0_20240410/
 │               └── v2.0_20240410/
 │
-└── test-case-writer-pro/            # 【系统配置】
+└── test-case-writer-skill/          # 【系统配置】
     ├── references/system/           # 执行引擎
     ├── references/patterns/         # 测试模式
     └── references/quality/          # 质量校验

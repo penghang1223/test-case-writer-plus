@@ -43,12 +43,12 @@ MCP 工具会自动调用 `extract_feishu_doc_v2.py` 提取文档内容。
 ### 方法 2: 直接调用修复版脚本
 
 ```bash
-python scripts/extract_feishu_doc_v2.py <飞书文档链接> <需求目录>
+python scripts/extractors/feishu.py <飞书文档链接> <需求目录>
 ```
 
 示例：
 ```bash
-python scripts/extract_feishu_doc_v2.py "https://xxx.feishu.cn/docx/AbCdEfG" requirements/REQ-001-xxx
+python scripts/extractors/feishu.py "https://xxx.feishu.cn/docx/AbCdEfG" requirements/REQ-001-xxx
 ```
 
 ---
@@ -180,7 +180,7 @@ Claude:
 
 ```bash
 # 重命名旧版本（如果已覆盖）
-python scripts/extract_feishu_doc.py <链接> <目录>
+python scripts/extractors/feishu.py <链接> <目录>
 ```
 
 ---

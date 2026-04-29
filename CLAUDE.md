@@ -197,6 +197,7 @@ test-case-writer-skill/
 | 约束3 | Step 0.5 需求验证必须执行（防误操作） | 执行失败 |
 | 约束4 | Risk Pattern 必须智能匹配 | 执行失败 |
 | 约束5 | Step 5 去重与规范化是强制步骤 | 执行失败 |
+| **约束6** | **飞书Bot触发时必须执行 Step 0.6 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
 | 约束6 | Step 7 4项覆盖率验证必须执行 | 执行失败 |
 | 约束7 | 输出文件必须遵循命名规范 | 执行失败 |
 
@@ -220,7 +221,13 @@ test-case-writer-skill/
 - [ ] 流程图识别出所有步骤、分支、异常路径
 - [ ] `output/images/` 可正常访问
 
-**参考文档**：`references/guides/image-extraction-guide.md`
+**参考文档**：`test-case-writer-skill/references/guides/image-extraction-guide.md`
+
+**飞书Bot特别纪律**：
+- 飞书触发时，提取脚本（`feishu.py` / `docx.py`）已内置硬拦截：如果 `extracted/images/` 存在图片但 `images-content.md` 缺失，脚本会返回错误并终止
+- 错误码：`IMAGE_ANALYSIS_REQUIRED`
+- 修复命令：`python scripts/fix_missing_image_analysis.py <requirements_dir>`
+- **禁止**设置 `SKIP_IMAGE_GATE=1` 绕过（仅用于调试）
 
 #### 2. Step 0.5 需求验证（强制）
 - 读取 extracted/prd.json 确认需求名称
@@ -423,59 +430,66 @@ pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract
 ## 平台特定规则
 
 当关键词指示UpSeller上下文时，参考以下文件：
-- `references/platforms/upseller/platform-rules.md` - 业务规则和不变性
-- `references/platforms/upseller/business-scenarios.md` - 平台业务场景
-- `references/platforms/upseller/vip-subscription.md` - VIP套餐测试
-- `references/platforms/upseller/procurement.md` - 采购单测试
-- `references/platforms/upseller/tax-compliance.md` - NF-e/CFDI税务测试
-- `references/platforms/upseller/faq.md` - 常见问题解答
+- `test-case-writer-skill/references/platforms/upseller/platform-rules.md` - 业务规则和不变性
+- `test-case-writer-skill/references/platforms/upseller/business-scenarios.md` - 平台业务场景
+- `test-case-writer-skill/references/platforms/upseller/vip-subscription.md` - VIP套餐测试
+- `test-case-writer-skill/references/platforms/upseller/procurement.md` - 采购单测试
+- `test-case-writer-skill/references/platforms/upseller/tax-compliance.md` - NF-e/CFDI税务测试
+- `test-case-writer-skill/references/platforms/upseller/faq.md` - 常见问题解答
 
 ## 辅助脚本
 
 ### 数据提取脚本
 
-**extract_docx.py** - Word文档提取（Markdown/JSON/YAML/OCR，内置图片提取）
+**docx.py** - Word文档提取（Markdown/JSON/YAML/OCR，内置图片提取）
 ```bash
-python scripts/extract_docx.py <input.docx> <output_dir>
+python scripts/extractors/docx.py <input.docx> <output_dir>
 ```
 
-**extract_feishu_doc.py** - 飞书文档链接提取（docx/wiki）
+**feishu.py** - 飞书文档链接提取（docx/wiki）
 ```bash
-python scripts/extract_feishu_doc.py <feishu_url> <requirements_dir>
+python scripts/extractors/feishu.py <feishu_url> <requirements_dir>
 ```
 
-**tech_design_extractor.py** - 技术方案增强提取（API/SQL/表结构识别）
+**tech_design.py** - 技术方案增强提取（API/SQL/表结构识别）
 ```bash
-python scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+```
+
+### 图片分析闸门与修复
+
+**_image_gate.py** - 图片分析完整性检查（被提取脚本自动调用）
+```bash
+python scripts/extractors/_image_gate.py <requirements_dir>
+```
+
+**fix_missing_image_analysis.py** - 修复缺失的图片AI视觉分析
+```bash
+python scripts/fix_missing_image_analysis.py <requirements_dir>
 ```
 
 ### 知识蒸馏脚本
 
-**distill_knowledge.py** - 知识蒸馏（原始文档→结构化Wiki）
+**distill.py** - 知识蒸馏（原始文档→结构化Wiki）
 ```bash
-python scripts/distill_knowledge.py --all --report
+python scripts/knowledge/distill.py --all --report
 ```
 
-**build_knowledge_index.py** - 索引生成（实体/API/关键词/双向链接）
+**index.py** - 索引生成（实体/API/关键词/双向链接）
 ```bash
-python scripts/build_knowledge_index.py --inject
+python scripts/knowledge/index.py --inject
 ```
 
-**clean_raw_dump.py** - 原始文档清理归档
+**clean_raw.py** - 原始文档清理归档
 ```bash
-python scripts/clean_raw_dump.py --source all --report
-```
-
-**sync_skill_knowledge.py** - Skill 知识同步
-```bash
-python scripts/sync_skill_knowledge.py --force
+python scripts/knowledge/clean_raw.py --source all --report
 ```
 
 ### 输出生成脚本
 
-**xmind_generator.py** - 生成.xmind思维导图文件（支持XMind Zen 2020+）
+**xmind.py** - 生成.xmind思维导图文件（支持XMind Zen 2020+）
 ```bash
-python scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
+python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 ```
 
 ## 模板资源
@@ -531,7 +545,7 @@ python scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
 
 **解决方案**（已更新到流程）：
 1. **新增检查点**：Step 0 增加3个图片处理强制检查点
-2. **新增文档**：`references/guides/image-extraction-guide.md`
+2. **新增文档**：`test-case-writer-skill/references/guides/image-extraction-guide.md`
 3. **图片提取**：由 `extract_docx.py` 在文档提取时自动完成内嵌图片提取
 4. **更新检查清单**：执行检查清单增加8项图片相关检查
 
@@ -594,7 +608,7 @@ python scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
 
 | 能力 | 状态 | 说明 |
 |------|------|------|
-| 飞书文档链接解析（docx / wiki） | ✅ 可用 | `scripts/extract_feishu_doc.py` 已部署，支持通过飞书开放平台 API 拉取文档内容 |
+| 飞书文档链接解析（docx / wiki） | ✅ 可用 | `scripts/extractors/feishu.py` 已部署，支持通过飞书开放平台 API 拉取文档内容 |
 | cc-connect 飞书机器人触发用例生成 | ✅ 可用 | cc-connect 进程已运行，配置完成，可在飞书聊天窗口直接发送链接或命令触发 |
 | OpenClaw 飞书官方插件 | ❌ 不可用 | 未安装 OpenClaw MCP 服务器，项目中无相关集成代码 |
 | `extract_images.py` 独立脚本 | ⚠️ 暂不存在 | 图片提取由 `extract_docx.py` 在文档提取时自动完成，无需单独调用 |

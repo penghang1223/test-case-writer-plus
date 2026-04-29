@@ -56,7 +56,7 @@ knowledge_context_injection:
 
   step_2_query_retriever:
     action: "调用 knowledge_retriever.py 获取相关文件"
-    command: "python scripts/knowledge_retriever.py --query '{keywords}' --core-only --json"
+    command: "python scripts/knowledge/retriever.py --query '{keywords}' --core-only --json"
     output: "matched_files list with scores"
 
   step_3_load_top_entities:
@@ -93,7 +93,67 @@ knowledge_context_injection:
 - **.xlsx** - Excel表格（pandas + openpyxl）
 - **.pptx** - PowerPoint（markitdown + python-pptx）
 - **.png/.jpg/.jpeg** - 图片（pytesseract OCR）
-- **飞书文档链接** - docx/wiki（`scripts/extract_feishu_doc.py`，通过飞书开放平台 API 拉取）
+- **飞书文档链接** - docx/wiki（`scripts/extractors/feishu.py`，通过飞书开放平台 API 拉取）
+
+### 飞书文档链接处理流程（目录创建强制规范）
+
+当用户提供**飞书文档链接**（`.feishu.cn/docx/` 或 `.feishu.cn/wiki/`）时，必须按以下流程执行，**禁止直接在项目根目录或 skill 目录创建 `extracted/`**：
+
+```yaml
+feishu_link_processing:
+  step_1_preview_extraction:
+    action: "预提取文档获取标题"
+    command: "python scripts/extractors/feishu.py <feishu_url>"
+    note: "不传递 requirements_dir，仅获取 JSON 结果"
+    output: "文档标题、图片数量、block 数量"
+
+  step_2_generate_directory_name:
+    action: "生成需求目录名"
+    rules:
+      - "目录格式: requirements/REQ-{编号}-{需求名称}/"
+      - "编号规则: 查找 requirements/ 下已有 REQ 编号，取最大值 +1"
+      - "需求名称: 从飞书文档标题提取，去除特殊字符"
+    examples:
+      - "飞书标题: 'ML User Product批量编辑' → REQ-008-ML User Product批量编辑"
+      - "飞书标题: '采购单支持箱唛信息' → REQ-005-采购单支持箱唛信息"
+
+  step_3_create_directory_structure:
+    action: "创建完整目录结构"
+    command: |
+      mkdir -p requirements/REQ-{编号}-{需求名称}/{input,extracted,output/{test-cases,images,versions}}
+    validate: "目录存在且权限正确"
+
+  step_4_formal_extraction:
+    action: "正式提取到正确目录"
+    command: "python scripts/extractors/feishu.py <feishu_url> requirements/REQ-{编号}-{需求名称}/"
+    output:
+      - "requirements/REQ-{编号}-{需求名称}/extracted/prd.md"
+      - "requirements/REQ-{编号}-{需求名称}/extracted/prd.json"
+      - "requirements/REQ-{编号}-{需求名称}/extracted/images/feishu/"
+
+  step_5_validate_location:
+    action: "验证提取位置正确性"
+    checks:
+      - "项目根目录下不存在 extracted/ 目录"
+      - "skill 目录下不存在 extracted/ 目录"
+      - "prd.md 必须位于 requirements/REQ-XXX/extracted/ 下"
+    on_fail: "删除错误位置的文件，重新执行 step_4"
+```
+
+**认证方式（强制）**：
+- **唯一认证方式**：`tenant_access_token`（机器人内部凭证）
+- **凭证来源**：`~/.cc-connect/config.toml` 中的 `app_id` / `app_secret`
+- **自动获取**：`extract_feishu_doc.py` 每次调用会自动向飞书 API 申请 token（有效期 2 小时），无需手动维护
+- **禁止使用的旧方案**：
+  - 禁止读取 `feishu_user_token.json`（已删除，user_access_token 已过期）
+  - 禁止调用 `fetch_doc.py`（已删除，依赖过期的 user_access_token）
+  - 禁止调用 `feishu_oauth_auth.py`（旧版 user_access_token 获取脚本，新流程不需要）
+
+**关键纪律**：
+- **禁止**在项目根目录（`test-case-writer-plus/`）创建 `extracted/`
+- **禁止**在 skill 目录（`test-case-writer-skill/`）创建 `extracted/`
+- 必须通过 `requirements_dir` 参数指定目标目录，不允许省略
+- 如果目录已存在（如重复提取同一需求），复用已有目录，升级版本号
 
 ### 输出文件
 
@@ -126,11 +186,11 @@ image_extraction:
   step_1_detect: "检测源文档是否包含图片（Word/PDF/PPT）"
   step_2_auto_extract: "自动调用脚本提取图片"
     scripts:
-      - "scripts/extract_images.py - 提取Word/PDF中的内嵌图片"
+      - "scripts/extractors/docx.py（内置图片提取）- 提取Word/PDF中的内嵌图片"
     output: "extracted/images/"
   step_3_auto_docx: "自动调用脚本提取文档内容"
     scripts:
-      - "scripts/extract_docx.py - Word转Markdown/JSON"
+      - "scripts/extractors/docx.py - Word转Markdown/JSON"
     output: "extracted/prd.md, extracted/prd.json"
   step_4_metadata: "生成图片基础信息（尺寸、格式、文件名）"
   step_5_analysis: "AI视觉分析识别图片内容（主方案），OCR备选"
@@ -258,7 +318,7 @@ step_0_validation:
       - "代码块识别完整（JSON/SQL）"
     action_if_failed: |
       1. 使用增强提取模式重新提取：
-         python scripts/extract_docx.py input/tech-design/xxx.docx extracted/ --mode=tech-design
+         python scripts/extractors/docx.py input/tech-design/xxx.docx extracted/ --mode=tech-design
       2. 检查提取结果中的 api_definitions
       3. 如仍失败，手动分析tech-design.md内容
     blocking: true
@@ -345,7 +405,7 @@ common_mistakes_prevention:
 
 ### Step 0 提取失败处理（飞书文档专用）
 
-当输入为飞书文档链接时，`scripts/extract_feishu_doc.py` 返回结构化结果。若提取失败，必须按以下流程处理：
+当输入为飞书文档链接时，`scripts/extractors/feishu.py` 返回结构化结果。若提取失败，必须按以下流程处理：
 
 ```yaml
 step_0_error_handling:
@@ -742,7 +802,7 @@ analysis_steps:
   step_2_extract:
     action: "如未提取，调用增强提取脚本"
     command: |
-      python scripts/extract_docx.py \
+      python scripts/extractors/docx.py \
         "input/tech-design/技术方案.docx" \
         "extracted/" \
         --mode=tech-design
@@ -1291,7 +1351,7 @@ output_formats:
     description: "XMind 原生二进制文件"
     use_case: "直接用 XMind 软件打开"
     extension: ".xmind"
-    generator: "scripts/xmind_generator.py"
+    generator: "scripts/output/xmind.py"
 ```
 
 ### 文件命名规范（强制）
@@ -1476,10 +1536,9 @@ execution_log:
 - [ ] Step 9: 提取测试数据样本？
 - [ ] Step 9: 更新知识库文件？
 - [ ] Step 9: 生成知识提取报告？
-- [ ] **Step 9 自动化**: 调用 `python scripts/distill_knowledge.py --all --report`
-- [ ] **Step 9 自动化**: 调用 `python scripts/build_knowledge_index.py --inject`
-- [ ] **Step 9 自动化**: 调用 `python scripts/knowledge_distiller.py`
-- [ ] **Step 9 自动化**: 调用 `python scripts/sync_skill_knowledge.py`
+- [ ] **Step 9 自动化**: 调用 `python scripts/knowledge/distill.py --all --report`
+- [ ] **Step 9 自动化**: 调用 `python scripts/knowledge/index.py --inject`
+- [ ] **Step 9 自动化**: 调用 `python scripts/knowledge/core.py`
 
 ### Step 9 输出校验
 ```yaml

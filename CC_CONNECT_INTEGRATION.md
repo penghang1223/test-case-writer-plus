@@ -201,7 +201,7 @@ cc-connect --debug
 ```
 用户: 请根据这个 PRD 生成测试用例：https://xxx.feishu.cn/docx/AbCdEfG
 机器人: [Claude Code 执行以下步骤:]
-1. 调用 scripts/extract_feishu_doc.py 拉取飞书文档内容
+1. 调用 scripts/extractors/feishu.py 拉取飞书文档内容
 2. 保存到 requirements/REQ-xxx/extracted/prd.md 和 prd.json
 3. 进入标准 9 步执行流程（Step 0.5 ~ Step 8）
 4. 输出测试用例到 requirements/REQ-xxx/output/

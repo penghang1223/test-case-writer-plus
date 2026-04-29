@@ -192,7 +192,7 @@ test-case-writer-skill/
 │       ├── upseller-procurement-test-cases.md        # 采购单用例模板
 │       └── upseller-tax-compliance-test-cases.md     # 税务合规用例模板
 │
-└── references/                       # 【技能参考文档】
+└── test-case-writer-skill/references/                       # 【技能参考文档】
     ├── system/                       # 系统核心（P0必须加载）
     │   ├── execution-engine.md      # 9步执行流程
     │   └── pattern-registry.md      # Pattern路由中心
@@ -287,35 +287,35 @@ test-case-writer-skill/
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `execution-engine.md` | `references/system/` | 9步执行流程详细定义 |
-| `pattern-registry.md` | `references/system/` | Pattern优先级和冲突解决 |
+| `execution-engine.md` | `test-case-writer-skill/references/system/` | 9步执行流程详细定义 |
+| `pattern-registry.md` | `test-case-writer-skill/references/system/` | Pattern优先级和冲突解决 |
 
 #### Pattern定义（按优先级加载）
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `risk-patterns.md` | `references/patterns/` | 19种风险模式（LEVEL 1，强制执行） |
-| `api-test-patterns.md` | `references/patterns/` | 8种API测试模式（LEVEL 2） |
-| `business-test-patterns.md` | `references/patterns/` | 7种业务测试模式（LEVEL 2） |
-| `error-patterns.md` | `references/patterns/` | 10种错误模式（LEVEL 3） |
-| `test-patterns.md` | `references/patterns/` | 基础测试模式 |
+| `risk-patterns.md` | `test-case-writer-skill/references/patterns/` | 19种风险模式（LEVEL 1，强制执行） |
+| `api-test-patterns.md` | `test-case-writer-skill/references/patterns/` | 8种API测试模式（LEVEL 2） |
+| `business-test-patterns.md` | `test-case-writer-skill/references/patterns/` | 7种业务测试模式（LEVEL 2） |
+| `error-patterns.md` | `test-case-writer-skill/references/patterns/` | 10种错误模式（LEVEL 3） |
+| `test-patterns.md` | `test-case-writer-skill/references/patterns/` | 基础测试模式 |
 
 #### 规则引擎
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `generation-engine.md` | `references/rules/` | 用例生成规则 |
-| `coverage-engine.md` | `references/rules/` | 覆盖率验证引擎 |
-| `priority-engine.md` | `references/rules/` | 优先级判定引擎 |
-| `version-control-engine.md` | `references/rules/` | 版本控制与差异报告 |
+| `generation-engine.md` | `test-case-writer-skill/references/rules/` | 用例生成规则 |
+| `coverage-engine.md` | `test-case-writer-skill/references/rules/` | 覆盖率验证引擎 |
+| `priority-engine.md` | `test-case-writer-skill/references/rules/` | 优先级判定引擎 |
+| `version-control-engine.md` | `test-case-writer-skill/references/rules/` | 版本控制与差异报告 |
 
 #### 质量保障
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `quality-checks.md` | `references/quality/` | 4项强制质量校验 |
-| `deduplicate-guide.md` | `references/quality/` | 用例去重策略 |
-| `normalize-guide.md` | `references/quality/` | 格式规范化 |
+| `quality-checks.md` | `test-case-writer-skill/references/quality/` | 4项强制质量校验 |
+| `deduplicate-guide.md` | `test-case-writer-skill/references/quality/` | 用例去重策略 |
+| `normalize-guide.md` | `test-case-writer-skill/references/quality/` | 格式规范化 |
 
 #### 辅助脚本
 
@@ -330,39 +330,39 @@ test-case-writer-skill/
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `platform-rules.md` | `references/platforms/upseller/` | 平台规则与不变性 |
-| `business-scenarios.md` | `references/platforms/upseller/` | 业务场景库 |
-| `vip-subscription.md` | `references/platforms/upseller/` | VIP套餐测试指南 |
-| `procurement.md` | `references/platforms/upseller/` | 采购单测试指南 |
-| `tax-compliance.md` | `references/platforms/upseller/` | 税务合规测试（NF-e/CFDI） |
-| `faq.md` | `references/platforms/upseller/` | 常见问题 |
-| `platform-specific-testing.md` | `references/platforms/` | 多平台测试通用指南 |
+| `platform-rules.md` | `test-case-writer-skill/references/platforms/upseller/` | 平台规则与不变性 |
+| `business-scenarios.md` | `test-case-writer-skill/references/platforms/upseller/` | 业务场景库 |
+| `vip-subscription.md` | `test-case-writer-skill/references/platforms/upseller/` | VIP套餐测试指南 |
+| `procurement.md` | `test-case-writer-skill/references/platforms/upseller/` | 采购单测试指南 |
+| `tax-compliance.md` | `test-case-writer-skill/references/platforms/upseller/` | 税务合规测试（NF-e/CFDI） |
+| `faq.md` | `test-case-writer-skill/references/platforms/upseller/` | 常见问题 |
+| `platform-specific-testing.md` | `test-case-writer-skill/references/platforms/` | 多平台测试通用指南 |
 
 #### 知识库
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `README.md` | `references/knowledge/` | 知识库说明 |
-| `defect-root-causes.md` | `references/knowledge/` | 缺陷根因分析 |
-| `order.md` | `references/knowledge/business-entities/` | 订单实体定义 |
-| `inventory.md` | `references/knowledge/business-entities/` | 库存实体定义 |
-| `promotion.md` | `references/knowledge/business-entities/` | 促销实体定义 |
-| `upseller-apis.md` | `references/knowledge/api-patterns/` | UpSeller接口模式库 |
-| `sku-formats.md` | `references/knowledge/data-samples/` | SKU编码格式样本 |
+| `README.md` | `test-case-writer-skill/references/knowledge/` | 知识库说明 |
+| `defect-root-causes.md` | `test-case-writer-skill/references/knowledge/` | 缺陷根因分析 |
+| `order.md` | `test-case-writer-skill/references/knowledge/business-entities/` | 订单实体定义 |
+| `inventory.md` | `test-case-writer-skill/references/knowledge/business-entities/` | 库存实体定义 |
+| `promotion.md` | `test-case-writer-skill/references/knowledge/business-entities/` | 促销实体定义 |
+| `upseller-apis.md` | `test-case-writer-skill/references/knowledge/api-patterns/` | UpSeller接口模式库 |
+| `sku-formats.md` | `test-case-writer-skill/references/knowledge/data-samples/` | SKU编码格式样本 |
 
 #### 专业领域测试（按需加载）
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `automation-testing-guide.md` | `references/automation/` | 自动化测试指南 |
-| `performance-testing.md` | `references/performance/` | 性能测试指南 |
-| `security-testing.md` | `references/security/` | 安全测试指南 |
-| `compatibility-testing.md` | `references/compatibility/` | 兼容性测试指南 |
-| `reconciliation-testing.md` | `references/finance/` | 财务对账测试 |
-| `product-sync-testing.md` | `references/products/` | 商品同步测试 |
-| `regression-testing-guide.md` | `references/regression/` | 回归测试指南 |
-| `defect-management-guide.md` | `references/defect-management/` | 缺陷管理指南 |
-| `data-generation-guide.md` | `references/data-generation/` | 测试数据生成指南 |
+| `automation-testing-guide.md` | `test-case-writer-skill/references/automation/` | 自动化测试指南 |
+| `performance-testing.md` | `test-case-writer-skill/references/performance/` | 性能测试指南 |
+| `security-testing.md` | `test-case-writer-skill/references/security/` | 安全测试指南 |
+| `compatibility-testing.md` | `test-case-writer-skill/references/compatibility/` | 兼容性测试指南 |
+| `reconciliation-testing.md` | `test-case-writer-skill/references/finance/` | 财务对账测试 |
+| `product-sync-testing.md` | `test-case-writer-skill/references/products/` | 商品同步测试 |
+| `regression-testing-guide.md` | `test-case-writer-skill/references/regression/` | 回归测试指南 |
+| `defect-management-guide.md` | `test-case-writer-skill/references/defect-management/` | 缺陷管理指南 |
+| `data-generation-guide.md` | `test-case-writer-skill/references/data-generation/` | 测试数据生成指南 |
 
 #### 模板资源
 
@@ -472,12 +472,12 @@ AI自动执行：
 
 ```bash
 # PRD文档提取
-python scripts/extract_docx.py \
+python scripts/extractors/docx.py \
   "requirements/REQ-001-订单功能/input/prd/订单功能PRD.docx" \
   "requirements/REQ-001-订单功能/extracted/"
 
 # 技术方案提取
-python scripts/extract_docx.py \
+python scripts/extractors/docx.py \
   "requirements/REQ-001-订单功能/input/tech-design/接口设计.docx" \
   "requirements/REQ-001-订单功能/extracted/tech-design/"
 ```
@@ -494,7 +494,7 @@ python scripts/extract_docx.py \
 **提取输出示例**：
 
 ```bash
-$ python scripts/extract_docx.py "input/prd/订单功能PRD.docx" "extracted/"
+$ python scripts/extractors/docx.py "input/prd/订单功能PRD.docx" "extracted/"
 
 ============================================================
 DOCX文档提取工具 - 增强版
@@ -591,9 +591,9 @@ paths:
 
 ```bash
 # 提取并分析图片
-python scripts/extract_images.py \
+python scripts/extractors/docx.py \
   "requirements/REQ-XXX/input/prd/文档.docx" \
-  "requirements/REQ-XXX/extracted/images/"
+  "requirements/REQ-XXX/extracted/"
 ```
 
 图片分析结果会写入 `extracted/images-content.md`，包含：
@@ -643,12 +643,12 @@ AI自动执行：
 
 ```bash
 # 从Markdown或JSON生成.xmind文件
-python scripts/xmind_generator.py \
+python scripts/output/xmind.py \
   "requirements/REQ-XXX/output/test-cases/用例.md" \
   "requirements/REQ-XXX/output/test-cases/用例.xmind"
 
 # 或从JSON生成
-python scripts/xmind_generator.py \
+python scripts/output/xmind.py \
   "requirements/REQ-XXX/output/test-cases/用例.json" \
   "requirements/REQ-XXX/output/test-cases/用例.xmind" \
   --title "采购单测试用例集"
@@ -679,9 +679,9 @@ Step 9 是测试用例生成完成后的**可选但建议执行**的步骤，用
 
 | 类型 | 提取内容 | 存储位置 |
 |------|----------|----------|
-| 业务实体 | 新识别的实体、字段、状态机 | `references/knowledge/business-entities/` |
-| API模式 | 新接口路径、参数模式、响应格式 | `references/knowledge/api-patterns/` |
-| 数据样本 | SKU格式、订单号格式、枚举值 | `references/knowledge/data-samples/` |
+| 业务实体 | 新识别的实体、字段、状态机 | `test-case-writer-skill/references/knowledge/business-entities/` |
+| API模式 | 新接口路径、参数模式、响应格式 | `test-case-writer-skill/references/knowledge/api-patterns/` |
+| 数据样本 | SKU格式、订单号格式、枚举值 | `test-case-writer-skill/references/knowledge/data-samples/` |
 
 **知识提取报告示例**：
 
@@ -829,9 +829,9 @@ AI自动：
 当PRD包含界面截图时，启用图片分析：
 
 ```bash
-python scripts/extract_images.py \
+python scripts/extractors/docx.py \
   "input/prd/需求文档.docx" \
-  "requirements/REQ-XXX/extracted/images/"
+  "requirements/REQ-XXX/extracted/"
 ```
 
 **分析内容**：
@@ -846,7 +846,7 @@ python scripts/extract_images.py \
 **方式1：使用 extract_docx.py（基础提取）**
 
 ```bash
-python scripts/extract_docx.py \
+python scripts/extractors/docx.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/" \
   --mode=tech-design
@@ -856,18 +856,18 @@ python scripts/extract_docx.py \
 
 ```bash
 # 基础用法
-python scripts/tech_design_extractor.py \
+python scripts/extractors/tech_design.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/"
 
 # 启用AI增强识别（自动推断缺失的方法类型）
-python scripts/tech_design_extractor.py \
+python scripts/extractors/tech_design.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/" \
   --ai-enhance
 
 # 指定平台规则（upseller/shopee/tiktok等）
-python scripts/tech_design_extractor.py \
+python scripts/extractors/tech_design.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/" \
   --platform upseller
@@ -928,13 +928,13 @@ python scripts/tech_design_extractor.py \
 
 ```bash
 # 添加风险模式
-references/patterns/risk-patterns.md
+test-case-writer-skill/references/patterns/risk-patterns.md
 
 # 添加API测试模式
-references/patterns/api-test-patterns.md
+test-case-writer-skill/references/patterns/api-test-patterns.md
 
 # 添加业务模式
-references/patterns/business-test-patterns.md
+test-case-writer-skill/references/patterns/business-test-patterns.md
 ```
 
 Pattern格式：
@@ -956,7 +956,7 @@ patterns:
 
 ```bash
 # 从Markdown生成（推荐）
-python scripts/xmind_generator.py \
+python scripts/output/xmind.py \
   "requirements/REQ-XXX/output/test-cases/用例.md" \
   "requirements/REQ-XXX/output/test-cases/用例.xmind" \
   --title "采购单测试用例集"
@@ -982,7 +982,7 @@ python scripts/xmind_generator.py \
 
 ### 7.5 质量校验配置
 
-4项强制校验在 `references/quality/quality-checks.md` 中定义：
+4项强制校验在 `test-case-writer-skill/references/quality/quality-checks.md` 中定义：
 
 1. **优先级分布检查** - P0/P1/P2/P3占比合规
 2. **风险覆盖检查** - 业务对象对应Risk Pattern触发
@@ -995,7 +995,7 @@ python scripts/xmind_generator.py \
 
 **知识库结构**：
 ```
-references/knowledge/
+test-case-writer-skill/references/knowledge/
 ├── business-entities/          # 业务实体定义
 │   ├── order.md               # 订单实体（字段、状态机）
 │   ├── inventory.md           # 库存实体（类型、流水）
@@ -1248,21 +1248,18 @@ echo "requirements/*/output/versions/" >> .gitignore
 
 ```bash
 # 数据提取（增强版脚本）
-python scripts/extract_docx.py <input.docx> <output_dir>
+python scripts/extractors/docx.py <input.docx> <output_dir>
 
 # 技术方案增强提取（API/SQL识别）
-python scripts/tech_design_extractor.py <input.docx> <output_dir>
-
-# 图片提取（带AI分析模板）
-python scripts/extract_images.py <input.docx> <output_dir>
+python scripts/extractors/tech_design.py <input.docx> <output_dir>
 
 # XMind文件生成（支持XMind Zen 2020+）
-python scripts/xmind_generator.py <input.md> <output.xmind> --title "标题"
+python scripts/output/xmind.py <input.md> <output.xmind> --title "标题"
 
 # 查看帮助
-python scripts/extract_docx.py --help
-python scripts/tech_design_extractor.py --help
-python scripts/xmind_generator.py --help
+python scripts/extractors/docx.py --help
+python scripts/extractors/tech_design.py --help
+python scripts/output/xmind.py --help
 ```
 
 ### B. 文件模板
@@ -1312,46 +1309,46 @@ CREATE TABLE t_order (...)
 | 文档 | 路径 | 说明 |
 |------|------|------|
 | SKILL.md | ./SKILL.md | AI执行入口 |
-| 执行引擎 | references/system/execution-engine.md | 9步流程 |
-| Pattern注册中心 | references/system/pattern-registry.md | Pattern路由 |
-| 风险模式 | references/patterns/risk-patterns.md | 19种风险模式 |
-| API模式 | references/patterns/api-test-patterns.md | 8种API模式 |
-| 业务模式 | references/patterns/business-test-patterns.md | 7种业务模式 |
-| 质量校验 | references/quality/quality-checks.md | 4项校验 |
+| 执行引擎 | test-case-writer-skill/references/system/execution-engine.md | 9步流程 |
+| Pattern注册中心 | test-case-writer-skill/references/system/pattern-registry.md | Pattern路由 |
+| 风险模式 | test-case-writer-skill/references/patterns/risk-patterns.md | 19种风险模式 |
+| API模式 | test-case-writer-skill/references/patterns/api-test-patterns.md | 8种API模式 |
+| 业务模式 | test-case-writer-skill/references/patterns/business-test-patterns.md | 7种业务模式 |
+| 质量校验 | test-case-writer-skill/references/quality/quality-checks.md | 4项校验 |
 
 #### 业务知识库（新增）
 | 文档 | 路径 | 说明 |
 |------|------|------|
-| 知识库README | references/knowledge/README.md | 知识库说明 |
-| 订单实体 | references/knowledge/business-entities/order.md | Order字段、状态机 |
-| 库存实体 | references/knowledge/business-entities/inventory.md | 库存类型、流水 |
-| 促销实体 | references/knowledge/business-entities/promotion.md | 活动状态、自动续期 |
-| API模式库 | references/knowledge/api-patterns/upseller-apis.md | URL规范、接口模式 |
-| SKU样本 | references/knowledge/data-samples/sku-formats.md | SKU编码格式 |
+| 知识库README | test-case-writer-skill/references/knowledge/README.md | 知识库说明 |
+| 订单实体 | test-case-writer-skill/references/knowledge/business-entities/order.md | Order字段、状态机 |
+| 库存实体 | test-case-writer-skill/references/knowledge/business-entities/inventory.md | 库存类型、流水 |
+| 促销实体 | test-case-writer-skill/references/knowledge/business-entities/promotion.md | 活动状态、自动续期 |
+| API模式库 | test-case-writer-skill/references/knowledge/api-patterns/upseller-apis.md | URL规范、接口模式 |
+| SKU样本 | test-case-writer-skill/references/knowledge/data-samples/sku-formats.md | SKU编码格式 |
 
 #### 专业领域测试
 | 文档 | 路径 | 说明 |
 |------|------|------|
-| 自动化测试 | references/automation/automation-testing-guide.md | 自动化测试策略与实现 |
-| 性能测试 | references/performance/performance-testing.md | 性能测试方法与指标 |
-| 安全测试 | references/security/security-testing.md | 安全测试检查清单 |
-| 兼容性测试 | references/compatibility/compatibility-testing.md | 多浏览器/设备兼容性 |
-| 财务对账 | references/finance/reconciliation-testing.md | 财务对账测试方法 |
-| 商品同步 | references/products/product-sync-testing.md | 商品同步测试场景 |
-| 回归测试 | references/regression/regression-testing-guide.md | 回归测试策略 |
-| 缺陷管理 | references/defect-management/defect-management-guide.md | 缺陷管理流程 |
-| 数据生成 | references/data-generation/data-generation-guide.md | 测试数据生成方法 |
+| 自动化测试 | test-case-writer-skill/references/automation/automation-testing-guide.md | 自动化测试策略与实现 |
+| 性能测试 | test-case-writer-skill/references/performance/performance-testing.md | 性能测试方法与指标 |
+| 安全测试 | test-case-writer-skill/references/security/security-testing.md | 安全测试检查清单 |
+| 兼容性测试 | test-case-writer-skill/references/compatibility/compatibility-testing.md | 多浏览器/设备兼容性 |
+| 财务对账 | test-case-writer-skill/references/finance/reconciliation-testing.md | 财务对账测试方法 |
+| 商品同步 | test-case-writer-skill/references/products/product-sync-testing.md | 商品同步测试场景 |
+| 回归测试 | test-case-writer-skill/references/regression/regression-testing-guide.md | 回归测试策略 |
+| 缺陷管理 | test-case-writer-skill/references/defect-management/defect-management-guide.md | 缺陷管理流程 |
+| 数据生成 | test-case-writer-skill/references/data-generation/data-generation-guide.md | 测试数据生成方法 |
 
 #### 平台特定规则
 | 文档 | 路径 | 说明 |
 |------|------|------|
-| 多平台测试 | references/platforms/platform-specific-testing.md | TikTok/Shopee/Mercado等平台测试 |
-| UpSeller平台规则 | references/platforms/upseller/platform-rules.md | 业务规则与不变性 |
-| UpSeller业务场景 | references/platforms/upseller/business-scenarios.md | 业务场景库 |
-| VIP套餐测试 | references/platforms/upseller/vip-subscription.md | VIP订阅测试指南 |
-| 采购单测试 | references/platforms/upseller/procurement.md | 采购单测试指南 |
-| 税务合规 | references/platforms/upseller/tax-compliance.md | NF-e/CFDI税务测试 |
-| FAQ | references/platforms/upseller/faq.md | 常见问题解答 |
+| 多平台测试 | test-case-writer-skill/references/platforms/platform-specific-testing.md | TikTok/Shopee/Mercado等平台测试 |
+| UpSeller平台规则 | test-case-writer-skill/references/platforms/upseller/platform-rules.md | 业务规则与不变性 |
+| UpSeller业务场景 | test-case-writer-skill/references/platforms/upseller/business-scenarios.md | 业务场景库 |
+| VIP套餐测试 | test-case-writer-skill/references/platforms/upseller/vip-subscription.md | VIP订阅测试指南 |
+| 采购单测试 | test-case-writer-skill/references/platforms/upseller/procurement.md | 采购单测试指南 |
+| 税务合规 | test-case-writer-skill/references/platforms/upseller/tax-compliance.md | NF-e/CFDI税务测试 |
+| FAQ | test-case-writer-skill/references/platforms/upseller/faq.md | 常见问题解答 |
 
 #### 模板资源
 | 文档 | 路径 | 说明 |
@@ -1369,10 +1366,9 @@ CREATE TABLE t_order (...)
 #### 辅助脚本
 | 脚本 | 路径 | 功能 |
 |------|------|------|
-| 文档提取 | scripts/extract_docx.py | Word→Markdown/JSON/YAML/OCR |
-| 技术方案提取 | scripts/tech_design_extractor.py | API/SQL/表结构识别 |
-| 图片提取 | scripts/extract_images.py | 提取+AI分析模板 |
-| XMind生成 | scripts/xmind_generator.py | 生成.xmind思维导图文件 |
+| 文档提取 | scripts/extractors/docx.py | Word→Markdown/JSON/YAML/OCR |
+| 技术方案提取 | scripts/extractors/tech_design.py | API/SQL/表结构识别 |
+| XMind生成 | scripts/output/xmind.py | 生成.xmind思维导图文件 |
 
 ---
 

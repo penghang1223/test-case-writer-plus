@@ -68,7 +68,7 @@ step_0_data_extraction:
   auto_execution_scripts:
     script_1_docx_extraction:
       name: "extract_docx.py"
-      path: "scripts/extract_docx.py"
+      path: "scripts/extractors/docx.py"
       trigger: "input/prd/ 目录存在 .docx 文件"
       output:
         - "extracted/prd.md"
@@ -77,7 +77,7 @@ step_0_data_extraction:
 
     script_2_tech_design_extraction:
       name: "tech_design_extractor.py"
-      path: "scripts/tech_design_extractor.py"
+      path: "scripts/extractors/tech_design.py"
       trigger: "input/tech-design/ 目录存在 .docx 文件"
       output:
         - "extracted/tech-design.md"
@@ -86,32 +86,35 @@ step_0_data_extraction:
       action: "自动执行技术方案增强提取（API/SQL/表结构识别）"
 
     script_3_image_extraction:
-      name: "extract_images.py"
-      path: "scripts/extract_images.py"
+      name: "docx.py（内置图片提取）"
+      path: "scripts/extractors/docx.py"
       trigger: "源文档包含图片"
       output:
         - "extracted/images/"
         - "extracted/images-content.md"
         - "output/images/"
-      action: "自动执行图片提取和AI分析模板生成"
+      action: "Word文档提取时自动提取内嵌图片"
 
     script_4_feishu_doc_extraction:
       name: "extract_feishu_doc.py"
-      path: "scripts/extract_feishu_doc.py"
+      path: "scripts/extractors/feishu.py"
       trigger: "用户提供飞书文档链接（.feishu.cn/docx/ 或 .feishu.cn/wiki/）"
+      auth_method: "tenant_access_token（机器人凭证自动获取，无需手动维护token）"
+      auth_source: "~/.cc-connect/config.toml 中的 app_id / app_secret"
       output:
         - "extracted/prd.md"
         - "extracted/prd.json"
         - "extracted/images/feishu/"
       action: "通过飞书开放平台API拉取文档内容并转换为Markdown/JSON"
+      note: "脚本每次调用会自动申请 tenant_access_token（有效期2小时），不依赖任何手动token文件。禁止使用过期的 feishu_user_token.json 或 fetch_doc.py。"
 
   # 手动执行脚本命令（备用）
   manual_commands:
-    extract_docx: "python scripts/extract_docx.py <input.docx> <output_dir>"
-    extract_tech_design: "python scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]"
-    extract_images: "python scripts/extract_images.py <requirements_dir>"
-    extract_feishu_doc: "python scripts/extract_feishu_doc.py <feishu_url> <requirements_dir>"
-    generate_xmind: "python scripts/xmind_generator.py <input.md> <output.xmind> [--title '标题']"
+    extract_docx: "python scripts/extractors/docx.py <input.docx> <output_dir>"
+    extract_tech_design: "python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]"
+    extract_images: "python scripts/extractors/images.py <requirements_dir>"
+    extract_feishu_doc: "python scripts/extractors/feishu.py <feishu_url> <requirements_dir>"
+    generate_xmind: "python scripts/output/xmind.py <input.md> <output.xmind> [--title '标题']"
 
   input_sources:
     prd_docs:

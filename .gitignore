@@ -3,28 +3,8 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Knowledgebase raw dumps (large, auto-generated, not tracked)
-knowledgebase/_raw/
-knowledgebase/01-UpSeller业务知识库/
-knowledgebase/01-UpSeller业务知识库-备用运营/
-knowledgebase/02-UpSeller技术运营知识库/
-
-# Tracked knowledge directories
-!knowledgebase/_templates/
-!knowledgebase/_distillation/
-!knowledgebase/_distilled/
-!knowledgebase/_indexes/
-!knowledgebase/01-业务实体/
-!knowledgebase/02-API模式/
-!knowledgebase/03-数据样本/
-!knowledgebase/04-平台规则/
-!knowledgebase/05-缺陷根因/
-!knowledgebase/06-测试方法/
-!knowledgebase/07-工程实践/
-!knowledgebase/10-测试资产/
-!knowledgebase/11-业务知识/
-!knowledgebase/12-问题复盘/
-!knowledgebase/13-参考资料/
+# Knowledgebase (entire directory ignored - contains raw dumps and auto-generated files)
+knowledgebase/
 
 # Sensitive tokens
 feishu_user_token.json
@@ -43,4 +23,7 @@ requirements/*
 # UpSeller proprietary knowledge base - keep dirs, ignore files
 test-case-writer-skill/references/platforms/upseller/*
 !test-case-writer-skill/references/platforms/upseller/.gitkeep
+
+# Prevent accidental root-level references/ creation by Claude resolving short paths
+references/
 
