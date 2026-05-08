@@ -3,26 +3,12 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Knowledgebase (entire directory ignored - contains raw dumps and auto-generated files)
-knowledgebase/
-
 # Sensitive tokens
 feishu_user_token.json
 test-case-writer-skill/feishu_user_token.json
 test-case-writer-skill/auth_url.txt
 
-# Input directories - keep dirs, ignore files
-input/**
-!input/**/
-!input/**/.gitkeep
-
-# Generated test cases (per-request work directories) - do not track
+# 不上传的目录
+input/
+knowledgebase/
 requirements/
-
-# UpSeller proprietary knowledge base - keep dirs, ignore files
-test-case-writer-skill/references/platforms/upseller/*
-!test-case-writer-skill/references/platforms/upseller/.gitkeep
-
-# Prevent accidental root-level references/ creation by Claude resolving short paths
-references/
-
