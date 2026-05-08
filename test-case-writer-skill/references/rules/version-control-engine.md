@@ -305,8 +305,8 @@ engine_version: "9步流程 v2.1"
 
 ```bash
 # 直接查看 current/ 目录
-cat requirements/REQ-001/output/current/test-cases/README.md
-cat requirements/REQ-001/output/current/test-cases/订单功能-xmind.md
+cat requirements/REQ-001/output/test-cases/README.md
+cat requirements/REQ-001/output/test-cases/订单功能-xmind.md
 ```
 
 ### 场景 2：查看历史版本
@@ -360,7 +360,7 @@ requirements/*/output/versions/
 
 ```bash
 # 提交当前版本
-git add requirements/REQ-001/output/current/
+git add requirements/REQ-001/output/test-cases/
 git add requirements/REQ-001/output/version-history.md
 git commit -m "测试用例: 订单功能 v2025-04-13-1，新增3个性能测试用例"
 ```
@@ -387,11 +387,11 @@ output/
 
 ```bash
 # 1. 创建新结构
-mkdir -p output/current/test-cases
+mkdir -p output/test-cases
 mkdir -p output/versions
 
-# 2. 将最新版本移入 current/
-mv output/test-cases/需求-v3.1-xmind.md output/current/test-cases/需求-xmind.md
+# 2. 将最新版本保留在 test-cases/
+# mv output/test-cases/需求-v3.1-xmind.md output/test-cases/需求-xmind.md
 
 # 3. 将旧版本移入 versions/（重命名）
 mv output/versions/v1.0_20250410 output/versions/2025-04-10-1
@@ -415,14 +415,14 @@ mv output/versions/v2.0_20250410 output/versions/2025-04-10-2
 第3次生成 → 2025-04-10-3
 ```
 
-### Q2: current/ 和 versions/ 的关系？
+### Q2: test-cases/ 和 versions/ 的关系？
 
-**A**: current/ 始终是最新版本，versions/ 包含所有历史版本（包括当前版本的副本）
+**A**: test-cases/ 始终是最新版本，versions/ 包含所有历史版本（包括当前版本的副本）
 
 ### Q3: 如何知道哪个版本是最新的？
 
 **A**: 
-1. 直接看 current/ 目录
+1. 直接看 test-cases/ 目录
 2. 查看 version-history.md 的最后一行
 3. 查看 versions/ 目录，按名称排序最后一个
 
