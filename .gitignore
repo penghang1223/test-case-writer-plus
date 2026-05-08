@@ -16,9 +16,8 @@ input/**
 !input/**/
 !input/**/.gitkeep
 
-# Generated test cases (per-request work directories) - now tracked for sharing
-# requirements/*
-# !requirements/.gitkeep
+# Generated test cases (per-request work directories) - do not track
+requirements/
 
 # UpSeller proprietary knowledge base - keep dirs, ignore files
 test-case-writer-skill/references/platforms/upseller/*
