@@ -21,9 +21,17 @@ description: 专为跨境电商ERP业务设计，支持多平台通用测试用�
 
 ## 数据流架构
 
-### 两层架构
+### 三层架构
 
 ```
+raw-knowledge/                           # 原始知识数据层（手动放入）
+└── {module}/                            # 按模块分目录
+
+knowledge/                               # 知识层（LLM 自动维护）
+├── _index.yaml                          # 模块索引
+├── {module}.md                          # 模块知识文件
+└── state-machines/                      # 状态机文件
+
 input/                                   # 原始数据层（用户手动存放）
 ├── prd/                                 # PRD文档
 ├── tech-design/                         # 技术设计文档
@@ -33,20 +41,10 @@ requirements/                            # 需求目录（AI自动生成）
 └── REQ-XXX-需求名称/
     ├── input/                           # 复制的原始文档
     ├── extracted/                       # 提取的结构化数据
-    │   ├── prd.md
-    │   ├── prd.json
-    │   └── api-schema.yaml
     └── output/                          # 最终输出
-        ├── test-cases/              # 始终指向最新版本
-        ├── images/                  # 当前版本图片
-        ├── versions/                # 历史版本目录
-        │   ├── v1.0_20240410/
-        │   └── v1.1_20240415/
-        ├── version-metadata.json    # 版本元数据
-        └── version-report.md        # 版本差异报告
 ```
 
-**完整数据流**：input/（原始）→ requirements/REQ-XXX/（处理+输出）
+**完整数据流**：knowledge/（知识参考）+ input/（原始）→ requirements/REQ-XXX/（处理+输出）
 
 ### 数据提取流程（Step 0）
 
@@ -155,7 +153,7 @@ step_0_data_extraction:
 ## 执行流程（9步+验证：Step 0-8）
 
 ```
-输入 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类 → Step2:Pattern路由
+知识层加载(Step -1) → 输入 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类 → Step2:Pattern路由
      → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范 → Step6:优先级判定
      → Step7:覆盖验证 → Step8:输出格式化 → 输出测试用例集
 ```
@@ -280,12 +278,17 @@ ai_vision_analysis:
 执行时按以下顺序加载文档：
 
 1. **execution-engine.md** — 执行入口，读取执行流程
-2. **pattern-registry.md** — 获取 Pattern 路由和冲突解决规则
-3. **quality-checks.md** — 加载4项强制校验规则
-4. **risk-patterns.md** — 加载风险模式（Level 1）
-5. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
-6. **error-patterns.md** — 加载错误模式（Level 3）
-7. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+2. **knowledge/_index.yaml** — 加载模块索引（Step -1 知识上下文）
+3. **knowledge/{module}.md** — 加载匹配模块的知识文件（按 PRD 关键词匹配）
+4. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
+5. **pattern-registry.md** — 获取 Pattern 路由和冲突解决规则
+6. **quality-checks.md** — 加载4项强制校验规则
+7. **risk-patterns.md** — 加载风险模式（Level 1）
+8. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
+9. **error-patterns.md** — 加载错误模式（Level 3）
+10. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+
+> **注意**：`knowledgebase/` 作为历史归档保留，不再自动加载。如需查阅历史知识，可手动访问。
 
 ---
 
@@ -333,16 +336,25 @@ ai_vision_analysis:
 | [test-methods.md](references/base/test-methods.md) | 测试方法论 |
 | [defect-root-causes.md](references/knowledge/defect-root-causes.md) | 缺陷根因分析 |
 
-### 知识库（Knowledge Base）
-| 文档 | 职责 |
+### 双层知识架构
+
+| 层级 | 路径 | 职责 |
+|------|------|------|
+| **原始数据层** | `raw-knowledge/` | 手动放入业务知识文档（按模块分目录） |
+| **知识层** | `knowledge/` | LLM 自动维护的精简知识（AI 生成用例时参考） |
+
+**知识层文件**：
+| 文件 | 职责 |
 |------|------|
-| [knowledge/README.md](references/knowledge/README.md) | 知识库说明与索引 |
-| [business-entities/index.md](references/knowledge/business-entities/index.md) | 业务实体索引 |
-| [business-entities/order.md](references/knowledge/business-entities/order.md) | 订单实体定义（字段、状态机） |
-| [business-entities/inventory.md](references/knowledge/business-entities/inventory.md) | 库存实体定义（类型、流水） |
-| [business-entities/promotion.md](references/knowledge/business-entities/promotion.md) | 促销实体定义（活动、自动续期） |
-| [api-patterns/upseller-apis.md](references/knowledge/api-patterns/upseller-apis.md) | UpSeller接口模式库 |
-| [data-samples/sku-formats.md](references/knowledge/data-samples/sku-formats.md) | SKU编码格式样本 |
+| [_index.yaml](../../knowledge/_index.yaml) | 模块索引（关键词匹配） |
+| [product.md](../../knowledge/product.md) | 产品/商品知识（含 Product vs SKU 分离） |
+| [order.md](../../knowledge/order.md) | 订单模块知识 |
+| [procurement.md](../../knowledge/procurement.md) | 采购模块知识 |
+| [inventory.md](../../knowledge/inventory.md) | 库存模块知识 |
+| [state-machines/](../../knowledge/state-machines/) | 状态机文件 |
+| [common.md](../../knowledge/common.md) | 通用知识（API 模式、缺陷根因） |
+
+**历史知识库**：`knowledgebase/` 保留为历史归档，不再自动加载。
 
 ### 平台特定规则（UpSeller）
 | 文档 | 职责 |
