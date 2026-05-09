@@ -43,8 +43,17 @@
 ## Step -1: 知识上下文注入
 
 ### 目的
-在需求分析前，从结构化 Wiki 中加载相关实体定义、API 模式、缺陷模式，
+在需求分析前，从知识层（knowledge/）中加载相关模块知识、状态机、缺陷模式，
 为后续所有步骤提供结构化业务上下文。避免"临时拼凑答案"。
+
+### 知识来源
+
+| 优先级 | 来源 | 说明 |
+|--------|------|------|
+| 1 | `knowledge/_index.yaml` | 模块索引，用于关键词匹配 |
+| 2 | `knowledge/{module}.md` | 模块知识文件 |
+| 3 | `knowledge/state-machines/{entity}-states.md` | 状态机文件 |
+| 4 | `knowledgebase/` | 历史归档（手动查阅用，不自动加载） |
 
 ### 执行流程
 
@@ -54,34 +63,58 @@ knowledge_context_injection:
     source: "prd.json metadata.title + business_objects"
     action: "提取需求关键词（业务实体名、平台、操作类型）"
 
-  step_2_query_retriever:
-    action: "调用 knowledge_retriever.py 获取相关文件"
-    command: "python scripts/knowledge/retriever.py --query '{keywords}' --core-only --json"
-    output: "matched_files list with scores"
+  step_2_match_index:
+    action: "用关键词匹配 knowledge/_index.yaml"
+    method: |
+      1. 从 prd.json metadata.title 提取关键词
+      2. 遍历 _index.yaml 各模块的 keywords 列表
+      3. 匹配度最高的 1-3 个模块
+    output: "matched_modules list with scores"
 
-  step_3_load_top_entities:
-    action: "读取得分最高的 5 个实体文件"
+  step_3_load_knowledge:
+    action: "加载匹配的知识层文件"
     extract:
-      - risk_level, related_entities (from frontmatter)
-      - fields, state_machine, rules, test_scenarios (from content)
+      - 实体定义、状态机引用、业务规则、缺陷根因
+      - API 列表、模块间交互、平台差异
+    example: |
+      PRD 涉及"产品"、"美客多" → 加载 product.md + state-machines/product-states.md
+      PRD 涉及"订单"、"配对" → 加载 order.md + state-machines/order-states.md
 
   step_4_chain_related:
-    action: "加载关联实体（related_entities），最多 2 层"
-    max_depth: 2
+    action: "加载关联模块知识（从模块间交互部分获取）"
+    max_additional: 1  # 最多额外加载 1 个关联模块
 
-  step_5_load_api_patterns:
-    action: "如果识别到 API，加载对应模块的 API 模式"
+  step_5_load_defect_patterns:
+    action: "从 knowledge/common.md 加载缺陷根因模式（RC-001~RC-009）"
 
-  step_6_load_defect_patterns:
-    action: "加载与当前实体匹配的缺陷根因（从 pattern-registry.md）"
+  step_6_inject:
+    action: "将知识注入 execution_context.knowledge"
+    output:
+      - execution_context.knowledge 填充完成
+      - knowledge_report.md: 列出加载的知识文件及匹配得分
+```
 
-  step_7_load_platform_rules:
-    action: "加载平台规则（如 UpSeller 不变性约束）"
+### 冲突处理规则
+
+在生成用例过程中，如果发现知识层内容与 PRD/技术方案 冲突：
+
+```yaml
+conflict_resolution:
+  rule: "以 PRD/技术方案 为准"
+  action: |
+    1. 记录冲突项到 output/knowledge-conflicts.md
+    2. 以 PRD 描述为准生成测试用例
+    3. 在用例生成完成后，提示用户是否需要更新知识层
+  conflict_report_format: |
+    | 知识文件 | 冲突内容 | PRD 描述 | 处理结果 |
+    |----------|----------|----------|----------|
+    | product.md | 产品可直接删除 | PRD 规定需先下架 | 以 PRD 为准，记录待更新 |
 ```
 
 ### 输出
 - execution_context.knowledge 填充完成
-- knowledge_report.md: 列出加载的知识文件及得分
+- knowledge_report.md: 列出加载的知识文件及匹配得分
+- output/knowledge-conflicts.md（如有冲突）: PRD 与知识层的差异项
 
 ---
 
