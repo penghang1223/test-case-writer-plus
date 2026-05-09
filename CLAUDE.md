@@ -168,15 +168,20 @@ test-case-writer-skill/
 执行时按以下顺序加载文档：
 
 1. **execution-engine.md** — 执行入口，读取9步执行流程
-2. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
-3. **quality-checks.md** — 加载4项强制校验规则
-4. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
-5. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
-6. **error-patterns.md** — 加载错误模式（Level 3）
-7. **generation-engine.md** — 加载用例生成规则
-8. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
-9. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
-10. **modes-config.md** — 加载工作模式配置
+2. **knowledge/_index.yaml** — 加载模块索引（Step -1）
+3. **knowledge/{module}.md** — 加载匹配模块的知识文件
+4. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
+5. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
+6. **quality-checks.md** — 加载4项强制校验规则
+7. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
+8. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
+9. **error-patterns.md** — 加载错误模式（Level 3）
+10. **generation-engine.md** — 加载用例生成规则
+11. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
+12. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+13. **modes-config.md** — 加载工作模式配置
+
+> **注意**：`knowledgebase/` 保留为历史归档，不再在 Step -1 中自动加载。
 
 ---
 
@@ -253,6 +258,25 @@ test-case-writer-skill/
 ### 目录结构
 
 ```
+raw-knowledge/                           # 原始知识数据层（手动放入）
+├── 01-product/                          # 产品模块原始数据
+├── 02-order/                            # 订单模块原始数据
+├── 03-procurement/                      # 采购模块原始数据
+├── 04-inventory/                        # 库存模块原始数据
+├── 05-customer-service/                 # 客服模块原始数据
+├── 06-data/                             # 数据模块原始数据
+├── 07-finance/                          # 财务模块原始数据
+└── 99-common/                           # 通用知识
+
+knowledge/                               # 知识层（LLM 自动维护）
+├── _index.yaml                          # 模块索引
+├── product.md                           # 产品模块知识
+├── order.md                             # 订单模块知识
+├── procurement.md                       # 采购模块知识
+├── inventory.md                         # 库存模块知识
+├── state-machines/                      # 状态机文件
+└── common.md                            # 通用知识
+
 test-case-writer-skill/
 ├── input/                           # 原始数据层（用户手动存放）
 │   ├── prd/                         # PRD文档
@@ -292,6 +316,13 @@ test-case-writer-skill/
 └── references/                      # 技能参考文档（静态规则）
 ```
 
+### 知识输入优先级
+
+1. **`knowledge/{module}.md`** — Step -1 加载（关键词匹配模块知识）
+2. **`knowledge/state-machines/{entity}-states.md`** — 状态机文件
+3. **`knowledge/common.md`** — 通用知识（API 模式、缺陷根因）
+4. **`knowledgebase/`** — 历史归档（手动查阅）
+
 ### 输入来源优先级
 
 1. **`extracted/prd.json`** — 首选（结构化数据）
@@ -303,6 +334,8 @@ test-case-writer-skill/
 1. **`extracted/tech-design-api.yaml`** — 首选（详细接口定义）
 2. **`extracted/tech-design.md`** — 次选（技术方案文本）
 3. **`input/tech-design/*.docx`** — 备选（原始技术方案）
+
+**冲突处理**：知识层与 PRD/技术方案 冲突时，以 PRD/技术方案 为准。
 
 ---
 
