@@ -307,5 +307,73 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 
 ---
 
-**文档版本**: v1.0  
-**最后更新**: 2025-04-10
+**文档版本**: v1.1  
+**最后更新**: 2026-05-09
+
+---
+
+## 知识层管理（/update-knowledge）
+
+### 背景
+
+系统采用双层知识架构：
+- `raw-knowledge/` — 原始数据层，手动放入业务知识文档
+- `knowledge/` — 知识层，由 LLM 从原始数据层自动提炼
+
+### 使用流程
+
+**步骤 1**：把业务知识文档放入原始数据层
+
+```bash
+# 将文档放入对应模块目录
+cp "美客多产品需求.docx" raw-knowledge/01-product/
+cp "订单技术方案.docx" raw-knowledge/02-order/
+```
+
+**步骤 2**：触发知识层更新
+
+```
+/update-knowledge product          # 更新产品模块知识
+/update-knowledge order            # 更新订单模块知识
+/update-knowledge all              # 更新所有模块知识
+```
+
+**步骤 3**：AI 执行以下操作
+1. 读取 raw-knowledge/ 下指定模块的所有文档
+2. 提取业务逻辑、状态机、API定义、平台差异
+3. 更新对应的 knowledge/{module}.md 文件
+4. 输出变更摘要报告
+
+### 变更报告格式
+
+```
+## 知识层更新报告 - product 模块
+
+### 新增
+- [PROD-ML-002] 美客多产品支持箱唛信息（来源：美客多产品需求.docx）
+
+### 变更
+- 产品状态机：新增"审核中→已驳回"状态转换（来源：订单技术方案.docx）
+
+### 废弃
+- ~~[PROD-OLD-001] 旧版批量编辑规则~~（DEPRECATED: 2026-05-09 由 美客多产品需求.docx 废弃）
+
+### 统计
+- 新增规则: 2 条
+- 变更规则: 1 条
+- 废弃规则: 1 条
+- 更新时间: 2026-05-09
+```
+
+### 支持的模块
+
+| 模块命令 | 对应目录 | 知识文件 |
+|----------|----------|----------|
+| `/update-knowledge product` | raw-knowledge/01-product/ | knowledge/product.md |
+| `/update-knowledge order` | raw-knowledge/02-order/ | knowledge/order.md |
+| `/update-knowledge procurement` | raw-knowledge/03-procurement/ | knowledge/procurement.md |
+| `/update-knowledge inventory` | raw-knowledge/04-inventory/ | knowledge/inventory.md |
+| `/update-knowledge customer-service` | raw-knowledge/05-customer-service/ | knowledge/customer-service.md |
+| `/update-knowledge data` | raw-knowledge/06-data/ | knowledge/data.md |
+| `/update-knowledge finance` | raw-knowledge/07-finance/ | knowledge/finance.md |
+| `/update-knowledge all` | 所有目录 | 所有知识文件 |
