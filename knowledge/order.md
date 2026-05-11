@@ -10,7 +10,8 @@ source_files:
   - knowledgebase/_raw/business_knowledge/01-订单/2026_03-【订单-S】订单支持更改商品的配对信息.md
   - knowledgebase/_raw/business_knowledge/01-订单/2026_4 -【订单-B】缺货生成采购.md
   - knowledgebase/_raw/business_knowledge/01-订单/对接平台订单调研流程.md
-version: 1.0
+  - raw-knowledge/02-order/Order.md
+version: 1.1
 ---
 
 # Order 模块知识

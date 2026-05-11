@@ -6,7 +6,13 @@ source_files:
   - knowledgebase/_distilled/knowledge-core.md
   - knowledgebase/02-API模式/upseller-apis.md
   - knowledgebase/05-缺陷根因/defect-root-causes.md
-version: 1.0
+  - raw-knowledge/99-common/StoreAuth.md
+  - raw-knowledge/99-common/Task.md
+  - raw-knowledge/99-common/User.md
+  - raw-knowledge/99-common/Subscription.md
+  - raw-knowledge/99-common/发布流程.md
+  - raw-knowledge/99-common/antu-apis.md
+version: 1.1
 ---
 
 # Common 通用知识
@@ -123,7 +129,198 @@ version: 1.0
 - [促销] end_time 必须 > start_time
 - [促销] 延续截止时间最长3年
 
-## 6. 通用测试方法论
+## 7. StoreAuth 店铺授权
+
+### 7.1 实体定义
+
+UpSeller 用户店铺授权信息。
+
+| 字段名 | 类型 | 说明 |
+|--------|------|------|
+| 店铺数 | integer | 排除手工店铺，数值范围筛选 |
+| 授权平台 | enum | 多选，现有所有平台 |
+| 授权情况 | enum | 全部/是/否 |
+| 未授权店铺原因 | enum | UP未对接/用户无店铺 |
+
+**未授权原因细分**：
+- **UP未对接**: WooCommerce, Tray, Loja Integrada, Netshoes, Yampi
+- **用户无店铺**: 计划开店/还没想好/市场调研/买家/其他
+
+### 7.2 支持平台授权列表
+
+| 平台 | 授权状态 |
+|------|----------|
+| Mercado Libre | 已支持 |
+| Shopee | 已支持 |
+| Amazon | 已支持 |
+| Temu | 已支持 |
+| TikTok | 已支持 |
+| Walmart | 已支持（2026-03） |
+| Shopify | 已支持 |
+| Nuvemshop | 已支持 |
+
+## 8. User 用户
+
+### 8.1 实体定义
+
+UpSeller 平台用户/账号信息，CRM 系统核心实体。
+
+| 字段名 | 类型 | 说明 |
+|--------|------|------|
+| PUID | string | 用户唯一标识 |
+| 国家 | string | 多选，所有国家站点 |
+| 是否中国用户 | enum | 全部/是/否 |
+| 注册时间 | datetime | 时间区间筛选 |
+| 账号类型 | enum | 主账号/子账号 |
+| 用户状态 | enum | 现有所有用户状态 |
+| 最近登录时间 | datetime | 时间区间筛选 |
+| 注册阶段 | enum | 已完成注册/停留在第一步/停留在第二步 |
+
+### 8.2 数据脱敏规则
+
+```yaml
+rule_id: USER-PRIVACY-001
+name: 用户数据脱敏
+fields:
+  邮箱:
+    format: "后缀正常显示，前缀只显示前两位和后两位，小于等于4位全部屏蔽"
+    example: "14****95@qq.com"
+  手机号:
+    format: "区号正常显示，号码展示前3位和后4位，中间打星号"
+    example: "+86 123****4567"
+```
+
+### 8.3 关联实体
+
+- Task - 用户跟进任务
+- Subscription - 用户套餐信息
+- StoreAuth - 店铺授权信息
+
+## 9. Task 任务
+
+### 9.1 实体定义
+
+CRM 系统中的用户跟进任务，支持套餐未续费、注册未授权等场景。
+
+| 字段名 | 类型 | 说明 |
+|--------|------|------|
+| 任务名称 | string | 运营自定义命名 |
+| 任务类型 | enum | 套餐未续费跟进/注册未授权跟进 |
+| 任务目标 | string | 跟进希望达到的目的 |
+| 子任务总数 | integer | 任务内子任务总数 |
+| 未开始 | integer | 未完成的子任务数 |
+| 跟进中 | integer | 正在跟进中的子任务数 |
+| 取消 | integer | 被取消的子任务数 |
+| 成功 | integer | 成功完成的子任务数 |
+| 失败 | integer | 跟进失败的子任务数 |
+| 创建人 | string | 创建任务的人员 |
+| 任务创建时间 | datetime | 精确到秒 |
+
+### 9.2 任务状态流转
+
+```
+未开始 → 跟进中 → 成功/失败/取消
+```
+
+### 9.3 业务规则
+
+```yaml
+rule_id: TASK-001
+name: 套餐未续费任务成功判定
+description: 跟进后的用户在指定天数内完成续费视为成功
+duration: 7天
+
+rule_id: TASK-002
+name: 触达次数限制
+description: 15天内触达次数判断
+threshold: "大于等于2次 / 小于2次"
+```
+
+## 10. Subscription 套餐
+
+### 10.1 实体定义
+
+| 字段名 | 类型 | 说明 |
+|--------|------|------|
+| 套餐状态 | enum | 已过期/未过期 |
+| 当前套餐等级 | enum | Free/vip1/vip2/vip3/vip4 |
+| 套餐到期时间 | datetime | UTC时间 |
+| 套餐购买方式 | enum | 赠送/自行购买 |
+| 最近一次交易币种 | enum | 现有所有币种 |
+
+### 10.2 业务规则
+
+- [SUB-001] UpSeller 套餐等级分为 Free 和 vip1-vip4 共5个等级
+- [SUB-002] 免费版套餐视为赠送
+- [SUB-003] 过期套餐购买方式判定：取用户最近一次套餐的购买状态
+
+## 11. 安兔海外仓 API（Antu API）
+
+### 11.1 认证方式
+
+- **域名**: https://antuapi.siyuxq.com
+- **认证**: OAuth2.0 + HMAC-SHA256
+- **Token接口**: POST /openapi/oauth/token
+- **签名算法**: HMAC-SHA256(appSecret, signParams)
+- **签名参数**: `appKey={appKey}&nonce={nonce}&timestamp={timestamp}`
+- **请求头**: X-App-Key, X-Timestamp, X-Nonce, X-Sign, X-Sign-Type
+
+### 11.2 核心接口
+
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| POST /openapi/oauth/token | POST | 获取OAuth Token |
+| POST /openapi/product/create | POST | 创建产品 |
+| GET /openapi/product/list | GET | 查询产品列表 |
+| POST /openapi/product/update | POST | 更新产品 |
+| POST /openapi/inbound/create | POST | 创建入库单 |
+| GET /openapi/inbound/list | GET | 查询入库单列表 |
+| GET /openapi/inventory/list | GET | 查询库存列表 |
+| POST /openapi/order/create | POST | 创建订单 |
+| GET /openapi/warehouse/list | GET | 查询仓库列表 |
+| GET /openapi/logistics-product/list | GET | 查询物流产品列表 |
+
+## 12. 发布流程
+
+### 12.1 需求/Bug 发布流程
+
+1. 发布到测试环境（上线清单系统）
+2. 同步发布信息到群里
+3. 通知测试回归
+4. 发布 Alpha 环境
+5. Alpha 发布后同步信息
+6. 通知测试回归（Alpha）
+7. 线上环境发布（多分支：App/定时任务/前端/Kafka/发票服务）
+8. 修改需求状态为已上线
+9. 通知下一车需求合代码
+10. 发布进度监控
+
+### 12.2 管理后台发布流程
+
+管理后台与 App 分开，随时可以发车。
+流程：测试环境 → 直接发线上（无 Alpha）
+
+### 12.3 关键系统地址
+
+| 系统 | 地址 | 用途 |
+|------|------|------|
+| 上线清单 | https://up-pangu.meiyunji.net/#/release/list | 发布管理 |
+| 版本触发 | https://oprtools.meiyunji.net/#/api/up | 触发版本分支通知 |
+| 发布监控 | https://cd-pipeline.meiyunji.net/job/upseller-micro-new/ | Jenkins 构建监控 |
+
+### 12.4 分支清单
+
+| 服务 | 分支名 |
+|------|--------|
+| App | upseller-app-k8s-new |
+| 定时任务 | upseller-cron-k8s-new |
+| 前端 | upseller-micro-new |
+| Kafka | upseller-kafka-k8s |
+| 发票服务 | upseller-invoice-alpha-new |
+| 媒体空间-测试 | upseller-media-space-test |
+| 媒体空间-Alpha | upseller-media-space-alpha |
+
+## 13. 通用测试方法论
 
 ### TDD 原则
 - 先写测试用例，再实现功能

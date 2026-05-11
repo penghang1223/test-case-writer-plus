@@ -27,20 +27,25 @@ modules:
     state_machine: knowledge/state-machines/inventory-states.md
     description: "库存管理，包含可用/占用/在途库存和流水"
 
+  promotion:
+    keywords: [促销, promotion, 折扣, discount, 闪购, flash_sale, 自动延续, auto_renew, 活动, activity, 套餐, subscription, vip, VIP等级, CRM, 任务跟进, task, 店铺授权, store_auth, 用户, user]
+    file: knowledge/promotion.md
+    description: "促销活动管理，支持TikTok等平台自动延续，包含VIP套餐、CRM任务、店铺授权"
+
   customer_service:
-    keywords: [客服, customer_service, 工单, ticket, 消息, message, 评价, review, 纠纷, dispute, 售后]
+    keywords: [客服, customer_service, 工单, ticket, 消息, message, 评价, review, 纠纷, dispute, 售后, crm, 人群包, 跟进任务, 注册未授权, 套餐未续费, 脱敏]
     file: knowledge/customer-service.md
-    description: "客服管理，包含工单、消息、评价、纠纷等"
+    description: "客服与CRM管理，包含工单、消息、评价、纠纷、用户任务跟进"
 
   data:
-    keywords: [数据, data, 报表, report, 统计, statistics, 导出, export, 看板, dashboard, 分析, analytics]
+    keywords: [数据, data, 报表, report, 统计, statistics, 导出, export, 看板, dashboard, 分析, analytics, AI诊断, ai_diagnose, 库存诊断, 超卖分析, 销量表, 利润统计]
     file: knowledge/data.md
-    description: "数据管理，包含报表、统计、导出等"
+    description: "数据管理，包含报表、统计、导出、AI库存诊断"
 
   finance:
-    keywords: [财务, finance, 对账, reconciliation, 结算, settlement, 佣金, commission, 汇率, exchange_rate, 退款, refund, 账单, bill]
+    keywords: [财务, finance, 对账, reconciliation, 结算, settlement, 佣金, commission, 汇率, exchange_rate, 退款, refund, 账单, bill, 发票, invoice, DANFE, 税种, IBS, CBS, IS, 采购发票, 套餐交易, 利润]
     file: knowledge/finance.md
-    description: "财务管理，包含对账、结算、汇率等"
+    description: "财务管理，包含发票、对账、结算、汇率、税务、利润计算"
 
   common:
     keywords: [通用, common, 认证, authentication, 权限, permission, 用户, user, 角色, role, 店铺授权, store_auth, 任务, task, 异步, async]
