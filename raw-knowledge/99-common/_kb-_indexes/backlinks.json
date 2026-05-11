@@ -1,0 +1,270 @@
+{
+  "Inventory": {
+    "sources": [
+      "01-业务实体\\Order.md",
+      "01-业务实体\\实体关系图谱.md",
+      "02-API模式\\upseller-apis.md",
+      "05-缺陷根因\\defect-root-causes.md"
+    ],
+    "targets": [
+      "Order",
+      "Product",
+      "PurchaseOrder",
+      "Warehouse"
+    ],
+    "file": "01-业务实体\\Inventory.md"
+  },
+  "Order": {
+    "sources": [
+      "01-业务实体\\Inventory.md",
+      "01-业务实体\\实体关系图谱.md",
+      "02-API模式\\upseller-apis.md",
+      "05-缺陷根因\\defect-root-causes.md"
+    ],
+    "targets": [
+      "Inventory",
+      "Invoice",
+      "Package",
+      "Product",
+      "Warehouse"
+    ],
+    "file": ""
+  },
+  "Product": {
+    "sources": [
+      "01-业务实体\\Inventory.md",
+      "01-业务实体\\Order.md",
+      "01-业务实体\\Promotion.md",
+      "01-业务实体\\实体关系图谱.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "PurchaseOrder": {
+    "sources": [
+      "01-业务实体\\Inventory.md",
+      "01-业务实体\\实体关系图谱.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "Warehouse": {
+    "sources": [
+      "01-业务实体\\Inventory.md",
+      "01-业务实体\\Order.md",
+      "01-业务实体\\实体关系图谱.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "Invoice": {
+    "sources": [
+      "01-业务实体\\Order.md",
+      "01-业务实体\\实体关系图谱.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "Package": {
+    "sources": [
+      "01-业务实体\\Order.md",
+      "01-业务实体\\实体关系图谱.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "Procurement": {
+    "sources": [],
+    "targets": [],
+    "file": "01-业务实体\\Procurement.md"
+  },
+  "Promotion": {
+    "sources": [
+      "01-业务实体\\实体关系图谱.md",
+      "02-API模式\\upseller-apis.md",
+      "05-缺陷根因\\defect-root-causes.md"
+    ],
+    "targets": [
+      "Product"
+    ],
+    "file": "01-业务实体\\Promotion.md"
+  },
+  "StoreAuth": {
+    "sources": [
+      "01-业务实体\\User.md"
+    ],
+    "targets": [
+      "User"
+    ],
+    "file": "01-业务实体\\StoreAuth.md"
+  },
+  "User": {
+    "sources": [
+      "01-业务实体\\StoreAuth.md",
+      "01-业务实体\\Subscription.md",
+      "01-业务实体\\Task.md"
+    ],
+    "targets": [
+      "StoreAuth",
+      "Subscription",
+      "Task"
+    ],
+    "file": ""
+  },
+  "Subscription": {
+    "sources": [
+      "01-业务实体\\Task.md",
+      "01-业务实体\\User.md"
+    ],
+    "targets": [
+      "Task",
+      "User"
+    ],
+    "file": "01-业务实体\\Subscription.md"
+  },
+  "Task": {
+    "sources": [
+      "01-业务实体\\Subscription.md",
+      "01-业务实体\\User.md"
+    ],
+    "targets": [
+      "Subscription",
+      "User"
+    ],
+    "file": ""
+  },
+  "tiktok_promotion_activity": {
+    "sources": [],
+    "targets": [],
+    "file": "01-业务实体\\tiktok_promotion_activity.md"
+  },
+  "tiktok_promotion_fail_product": {
+    "sources": [],
+    "targets": [],
+    "file": "01-业务实体\\tiktok_promotion_fail_product.md"
+  },
+  "tiktok_promotion_product": {
+    "sources": [],
+    "targets": [],
+    "file": "01-业务实体\\tiktok_promotion_product.md"
+  },
+  "tiktok_promotion_renew_record": {
+    "sources": [],
+    "targets": [],
+    "file": "01-业务实体\\tiktok_promotion_renew_record.md"
+  },
+  "tiktok_promotion_renew_task": {
+    "sources": [],
+    "targets": [],
+    "file": "01-业务实体\\tiktok_promotion_renew_task.md"
+  },
+  "warehouse-thirdparty": {
+    "sources": [],
+    "targets": [],
+    "file": "01-业务实体\\warehouse-thirdparty.md"
+  },
+  "实体关系图谱": {
+    "sources": [],
+    "targets": [
+      "Inventory",
+      "Invoice",
+      "Order",
+      "Package",
+      "Product",
+      "Promotion",
+      "PurchaseOrder",
+      "Warehouse"
+    ],
+    "file": "01-业务实体\\实体关系图谱.md"
+  },
+  "antu-apis": {
+    "sources": [],
+    "targets": [],
+    "file": "02-API模式\\antu-apis.md"
+  },
+  "README": {
+    "sources": [],
+    "targets": [
+      "../../01-业务实体/实体关系图谱",
+      "../通用规则",
+      "Inventory#常见测试场景",
+      "Order#历史缺陷模式",
+      "_indexes/API模式索引",
+      "_templates/API模式模板",
+      "发布流程"
+    ],
+    "file": "02-API模式\\README.md"
+  },
+  "_templates/API模式模板": {
+    "sources": [
+      "02-API模式\\README.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "_indexes/API模式索引": {
+    "sources": [
+      "02-API模式\\README.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "upseller-apis": {
+    "sources": [],
+    "targets": [
+      "Inventory",
+      "Order",
+      "Promotion"
+    ],
+    "file": "02-API模式\\upseller-apis.md"
+  },
+  "sku-formats": {
+    "sources": [],
+    "targets": [],
+    "file": "03-数据样本\\sku-formats.md"
+  },
+  "../通用规则": {
+    "sources": [
+      "04-平台规则\\UpSeller\\README.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "../../01-业务实体/实体关系图谱": {
+    "sources": [
+      "04-平台规则\\UpSeller\\README.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "defect-root-causes": {
+    "sources": [],
+    "targets": [
+      "Inventory",
+      "Order",
+      "Promotion"
+    ],
+    "file": "05-缺陷根因\\defect-root-causes.md"
+  },
+  "Order#历史缺陷模式": {
+    "sources": [
+      "05-缺陷根因\\README.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "Inventory#常见测试场景": {
+    "sources": [
+      "05-缺陷根因\\README.md"
+    ],
+    "targets": [],
+    "file": ""
+  },
+  "发布流程": {
+    "sources": [
+      "07-工程实践\\README.md"
+    ],
+    "targets": [],
+    "file": ""
+  }
+}
