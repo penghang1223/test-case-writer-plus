@@ -1,0 +1,717 @@
+# AGENTS.md
+
+This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+
+## Project Overview
+
+This is a **test case generation skill** for Codex, specializing in cross-border e-commerce ERP testing. It provides structured methodologies and templates for generating high-quality test cases from API definitions, PRDs, and business requirements.
+
+**Primary Language**: Chinese (测试用例生成)
+**Target Domain**: Cross-border e-commerce ERP (UpSeller platform focus)
+**Core Capabilities**: Multi-format output (Markdown, Excel, JSON, CSV, XMind)
+
+## Quick Start
+
+📖 **[查看操作指引 → OPERATIONS.md](OPERATIONS.md)**
+
+快速命令示例：
+```
+为 "input/prd/订单功能PRD.docx" 生成测试用例
+```
+
+---
+
+## 技能调用流程（9步 + 验证）
+
+完整的测试用例生成流程遵循以下步骤：
+
+```
+输入 → Step -1:知识上下文 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类
+     → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
+     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化 → Step9:知识沉淀
+     → 输出测试用例集 + 更新知识库
+```
+
+| 步骤 | 名称 | 职责 | 关键输出 |
+|------|------|------|----------|
+| **Step -1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
+| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片AI分析 | extracted/prd.json, images-content.md |
+| **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
+| Step 1 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
+| Step 2 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
+| Step 3 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases |
+| Step 4 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
+| Step 5 | 去重规范 | 去重、规范化 | unique_cases |
+| Step 6 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
+| Step 7 | 覆盖验证 | 4项强制校验 | coverage_report |
+| Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
+
+### 执行入口
+
+**主技能文件**: `test-case-writer-skill/SKILL.md`
+**执行引擎**: `test-case-writer-skill/references/system/execution-engine.md`
+
+AI 必须首先加载 `execution-engine.md`，然后按顺序执行各步骤。
+
+---
+
+## 文档架构与加载顺序
+
+### 完整文档结构
+
+```
+test-case-writer-skill/
+├── SKILL.md                              # 主技能入口（轻量级引导）
+├── QUICKSTART.md                         # 快速开始指南
+├── OPERATIONS.md                         # 操作指引
+├── AGENTS.md                             # 本文件
+│
+├── scripts/                              # 【辅助脚本】
+│   ├── extract_docx.py                   # Word文档提取工具（Markdown/JSON/YAML/OCR，内置图片提取）
+│   ├── extract_feishu_wiki.py            # 飞书Wiki文档提取工具
+│   ├── extract_feishu_doc_v2.py          # 飞书docx文档提取工具v2（增强版，支持完整渲染和图片下载）
+│   ├── extract_images.py                 # 图片提取与AI分析模板生成
+│   ├── tech_design_extractor.py          # 技术方案增强提取器（API/SQL/表结构识别）
+│   └── xmind_generator.py                # XMind思维导图文件生成器
+│
+├── assets/                               # 【模板资源】
+│   ├── template.xmind                    # XMind空白模板文件
+│   └── templates/                        # 文档模板库
+│       ├── test-plan-template.md         # 测试计划模板
+│       ├── test-report-template.md       # 测试报告模板
+│       ├── xmind-template.md             # XMind格式模板
+│       ├── multi-platform-scenarios.md   # 多平台测试场景
+│       ├── order-sync-test-cases.md      # 订单同步用例模板
+│       ├── inventory-sync-test-cases.md  # 库存同步用例模板
+│       ├── upseller-vip-subscription-test-cases.md   # VIP套餐用例模板
+│       ├── upseller-procurement-test-cases.md        # 采购单用例模板
+│       └── upseller-tax-compliance-test-cases.md     # 税务合规用例模板
+│
+└── references/
+    ├── system/                           # 系统核心（P0必须加载）
+    │   ├── execution-engine.md           # 9步执行流程（唯一入口）
+    │   └── pattern-registry.md           # Pattern路由注册中心
+    │
+    ├── patterns/                         # Pattern层（按优先级加载）
+    │   ├── risk-patterns.md              # 19种风险模式（LEVEL_1，强制应用）
+    │   ├── api-test-patterns.md          # 8种API模式（LEVEL_2）
+    │   ├── business-test-patterns.md     # 7种业务模式（LEVEL_2）
+    │   ├── error-patterns.md             # 10种错误模式（LEVEL_3）
+    │   └── test-patterns.md              # 基础测试模式
+    │
+    ├── rules/                            # 规则与引擎
+    │   ├── generation-engine.md          # 用例生成规则
+    │   ├── coverage-engine.md            # 覆盖率验证引擎
+    │   └── priority-engine.md            # 优先级判定引擎
+    │
+    ├── schemas/                          # 格式规范
+    │   ├── input-schema.md               # 输入格式规范
+    │   ├── output-schema.md              # 输出格式规范
+    │   └── modes-config.md               # 工作模式配置（快速/标准/深度）
+    │
+    ├── quality/                          # 质量保障
+    │   ├── quality-checks.md             # 4项强制质量校验
+    │   ├── deduplicate-guide.md          # 用例去重策略
+    │   └── normalize-guide.md            # 格式规范化
+    │
+    ├── guides/                           # 【新增】操作指南
+    │   └── image-extraction-guide.md     # 图片提取与分析指南
+    │
+    ├── base/                             # 测试基础
+    │   ├── test-methods.md               # 测试方法论
+    │   └── business-models.md            # 业务模型抽象
+    │
+    ├── platforms/                        # 平台特定规则
+    │   └── upseller/                     # UpSeller平台
+    │       ├── platform-rules.md
+    │       ├── business-scenarios.md
+    │       ├── vip-subscription.md
+    │       ├── procurement.md
+    │       └── tax-compliance.md
+    │
+    ├── knowledge/                        # 知识支撑
+    │   ├── README.md                     # 知识库说明
+    │   ├── defect-root-causes.md         # 缺陷根因分析
+    │   ├── business-entities/            # 业务实体定义
+    │   │   ├── index.md                  # 实体索引
+    │   │   ├── order.md                  # 订单实体（字段、状态机）
+    │   │   ├── inventory.md              # 库存实体（类型、流水）
+    │   │   └── promotion.md              # 促销实体（活动、自动续期）
+    │   ├── api-patterns/                 # API接口模式库
+    │   │   └── upseller-apis.md          # UpSeller接口规范
+    │   └── data-samples/                 # 测试数据样本
+    │       └── sku-formats.md            # SKU编码格式
+    │
+    └── [专业领域测试]/                    # 专项测试领域（按需加载）
+        ├── automation/
+        │   └── automation-testing-guide.md
+        ├── performance/
+        │   └── performance-testing.md
+        ├── security/
+        │   └── security-testing.md
+        ├── compatibility/
+        │   └── compatibility-testing.md
+        ├── finance/
+        │   └── reconciliation-testing.md
+        ├── products/
+        │   └── product-sync-testing.md
+        ├── regression/
+        │   └── regression-testing-guide.md
+        ├── defect-management/
+        │   └── defect-management-guide.md
+        └── data-generation/
+            └── data-generation-guide.md
+```
+
+### 文档加载顺序
+
+执行时按以下顺序加载文档：
+
+1. **execution-engine.md** — 执行入口，读取9步执行流程
+2. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
+3. **quality-checks.md** — 加载4项强制校验规则
+4. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
+5. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
+6. **error-patterns.md** — 加载错误模式（Level 3）
+7. **generation-engine.md** — 加载用例生成规则
+8. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
+9. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+10. **modes-config.md** — 加载工作模式配置
+
+---
+
+## 核心执行约束
+
+### 强制规则
+
+| 约束 | 规则 | 违规后果 |
+|------|------|----------|
+| 约束1 | 必须首先加载 execution-engine.md | 执行失败 |
+| 约束2 | 必须从 pattern-registry.md 获取路由规则 | 执行失败 |
+| 约束3 | Step 0.5 需求验证必须执行（防误操作） | 执行失败 |
+| 约束4 | Risk Pattern 必须智能匹配 | 执行失败 |
+| 约束5 | Step 5 去重与规范化是强制步骤 | 执行失败 |
+| **约束6** | **飞书Bot触发时必须执行 Step 0.6 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
+| 约束6 | Step 7 4项覆盖率验证必须执行 | 执行失败 |
+| 约束7 | 输出文件必须遵循命名规范 | 执行失败 |
+| **约束8** | **Step 10 自动归档推送必须执行** | **用例生成后自动推送到 meiyunji-new** |
+
+### 关键纪律（按重要性排序）
+
+#### 1. 【最高优先级】图片处理强制流程（最容易遗漏）
+
+**⚠️ 这是最容易被遗漏的步骤，必须严格执行**：
+
+- **检测**：检查源文档是否包含图片（Word/PDF/PPT）
+- **提取**：提取所有内嵌图片到 `extracted/images/`
+- **分析**：对每个图片进行AI视觉分析，识别界面元素、流程步骤
+- **输出**：分析结果保存到 `extracted/images-content.md`
+- **同步**：确保图片可在 `output/images/` 访问（复制或符号链接）
+- **整合**：生成测试用例时必须参考 `images-content.md`
+
+**检查点**：
+- [ ] `extracted/images/` 目录存在且非空
+- [ ] `extracted/images-content.md` 存在且包含详细分析
+- [ ] 界面截图识别出所有字段、按钮、表单
+- [ ] 流程图识别出所有步骤、分支、异常路径
+- [ ] `output/images/` 可正常访问
+
+**参考文档**：`test-case-writer-skill/references/guides/image-extraction-guide.md`
+
+**飞书Bot特别纪律**：
+- 飞书触发时，提取脚本（`feishu.py` / `docx.py`）已内置硬拦截：如果 `extracted/images/` 存在图片但 `images-content.md` 缺失，脚本会返回错误并终止
+- 错误码：`IMAGE_ANALYSIS_REQUIRED`
+- 修复命令：`python scripts/fix_missing_image_analysis.py <requirements_dir>`
+- **禁止**设置 `SKIP_IMAGE_GATE=1` 绕过（仅用于调试）
+
+#### 2. Step 0.5 需求验证（强制）
+- 读取 extracted/prd.json 确认需求名称
+- 向用户确认当前操作的需求
+- 检查当前目录是否与需求匹配
+- **不确认不继续**
+
+#### 3. AI视觉分析优先于OCR
+- PRD图片必须使用AI视觉分析（Codex Vision）
+- 识别界面元素、流程步骤、代码细节
+- 输出到 extracted/images-content.md
+
+#### 4. 严格按执行流程
+- 不允许跳过任何步骤
+- 不允许更改执行顺序
+- 必须从 pattern-registry.md 获取路由
+
+#### 5. Step 10 自动归档推送（强制）
+- 用例生成完成后**必须**执行 `python scripts/auto_push.py`
+- 确保团队成员可立即从 meiyunji-new 仓库获取最新用例
+- 推送失败时重试一次，仍失败则提示用户手动处理
+- 禁止跳过此步骤
+
+---
+
+## 数据流架构
+
+### 目录结构
+
+```
+test-case-writer-skill/
+├── input/                           # 原始数据层（用户手动存放）
+│   ├── prd/                         # PRD文档
+│   ├── tech-design/                 # 技术设计文档
+│   └── images/                      # 相关图片
+│
+├── requirements/                    # 需求工作区（AI自动生成）
+│   └── REQ-{编号}-{需求名称}/
+│       ├── input/                   # 复制的原始文档
+│       ├── extracted/               # 提取的结构化数据
+│       │   ├── prd.md               # Word → Markdown
+│       │   ├── prd.json             # 结构化数据
+│       │   ├── api-schema.yaml      # API定义
+│       │   ├── images/              # 提取的图片
+│       │   └── images-content.md    # 图片AI分析结果
+│       └── output/                  # 生成的测试用例
+│           ├── test-cases/          # 始终指向最新版本
+│           ├── images/              # 符号链接
+│           ├── version-report.md    # 版本差异报告
+│           └── versions/            # 版本历史
+│
+├── knowledgebase/                   # 动态知识库（Obsidian格式，运行时注入上下文）
+│   ├── 01-业务知识/                 # 业务规则、操作流程
+│   ├── 02-API模式/                  # 接口模式与规范
+│   ├── 03-数据样本/                 # 测试数据样例
+│   ├── 04-平台规则/                 # UpSeller等平台规则
+│   ├── 05-缺陷根因/                 # 历史缺陷分析
+│   ├── 06-测试方法/                 # 测试方法论
+│   ├── 07-工程实践/                 # 工程实践经验
+│   ├── 08-需求文档/                 # 历史需求归档
+│   ├── 09-技术方案/                 # 技术方案归档
+│   ├── 10-测试资产/                 # 测试用例模板与资产
+│   ├── 11-业务知识/                 # 补充业务知识
+│   ├── 12-问题复盘/                 # 问题复盘记录
+│   └── 13-参考资料/                 # 外部参考资料
+│
+└── references/                      # 技能参考文档（静态规则）
+```
+
+### 输入来源优先级
+
+1. **`extracted/prd.json`** — 首选（结构化数据）
+2. **`extracted/prd.md`** — 次选（完整文本，含图片引用）
+3. **`extracted/images-content.md`** — 图片分析结果（如PRD含图片）
+4. **`input/prd/*.docx`** — 备选（原始Word，需提取）
+
+**技术方案输入优先级**：
+1. **`extracted/tech-design-api.yaml`** — 首选（详细接口定义）
+2. **`extracted/tech-design.md`** — 次选（技术方案文本）
+3. **`input/tech-design/*.docx`** — 备选（原始技术方案）
+
+---
+
+## 4项强制校验（Step 7）
+
+输出测试用例前必须执行以下校验：
+
+### 校验 1：优先级分布检查
+
+| 模式 | P0目标 | P1目标 | P2目标 | P3目标 |
+|------|--------|--------|--------|--------|
+| 快速 | ≤45% | ≥30% | ≥15% | ≥0% |
+| 标准 | 25-40% | 30-45% | 15-30% | 5-15% |
+| 深度 | 20-30% | 25-35% | 20-30% | 15-25% |
+
+### 校验 2：风险覆盖检查
+
+- 业务对象 = Inventory → 至少触发 INV-001/INV-002/INV-003 中 2 个
+- 业务对象 = Order → 至少触发 ORD-001/ORD-002/ORD-003 中 2 个
+- 业务对象 = Payment → 至少触发 PAY-001/PAY-002 中 1 个
+- 涉及并发操作 → 必须有 ≥ 2 条并发用例
+- 涉及数据写入 → 必须有 ≥ 1 条数据一致性用例
+
+### 校验 3：参数覆盖检查
+
+- 边界值：min, max, min-1, max+1（数值型参数）
+- 枚举值：所有合法值 + 1 个非法值（枚举型参数）
+- 必填：参数缺失场景
+
+### 校验 4：结构化断言检查
+
+- P0/P1 用例必须包含结构化断言
+- 断言类型：SQL、Response、State、DB
+
+---
+
+## 不变性检查清单（Must-Generate）
+
+每个业务模块必须生成以下测试用例：
+
+| 类型 | 模板 | 优先级 |
+|------|------|--------|
+| 唯一性 | `{entity}-{condition} duplicate blocked` | P0 |
+| 状态合法性 | `{entity}-illegal {state} operation blocked` | P0 |
+| 关联完整性 | `{entity}-associated {object} missing handling` | P0 |
+| 并发安全性 | `concurrent {operation} on {entity} - data consistency` | P0 |
+| 幂等性 | `{operation} then repeat {operation} - idempotent` | P0 |
+| 跨租户隔离 | `cross-account access to {entity} blocked` | P1 |
+
+---
+
+## 优先级定义
+
+- **P0**: 核心功能、高风险场景（资金/库存/状态/并发）
+- **P1**: 重要功能、边界场景、异常处理
+- **P2**: 次要功能、UI展示、配置类
+- **P3**: 边缘场景、极端异常、低频操作
+
+---
+
+## 输出格式
+
+支持格式（用户指定，默认Markdown）：
+- **Markdown** - 标准文档格式
+- **XMind Markdown** - 思维导图导入格式
+- **Excel** - 测试管理工具格式
+- **JSON** - CI/CD集成格式
+- **CSV** - 数据分析格式
+
+**文件命名规范**（强制）：
+```
+{需求名}-v{版本号}-{格式标识}.{扩展名}
+
+示例：
+订单支持更改商品配对信息-v2.0-xmind.md
+库存同步功能-v1.1-excel.xlsx
+```
+
+---
+
+## 版本控制
+
+### 版本命名
+
+格式：`v{major}.{minor}_{YYYYMMDD}`
+
+| 变更类型 | 版本升级 | 示例 |
+|----------|----------|------|
+| 重大变更 | Major +1 | v1.0 → v2.0 |
+| 功能增强 | Minor +1 | v1.0 → v1.1 |
+
+### 版本目录结构
+
+```
+output/
+├── test-cases/              # 始终指向最新版本（简化文件名）
+├── images/                  # 符号链接到 extracted/images/
+├── version-report.md        # 版本差异报告
+└── versions/                # 版本历史
+    ├── v1.0_20240410/
+    │   ├── test-cases/
+    │   └── version-meta.yaml
+    └── v1.1_20240415/
+        ├── test-cases/
+        └── version-meta.yaml
+```
+
+---
+
+## 常用开发与操作命令
+
+### 环境准备
+
+```bash
+# Python 依赖（运行辅助脚本所需）
+pip install python-docx pyyaml pytesseract pillow requests pandas openpyxl pdfplumber
+
+# 可选：pandoc（文档转换）
+```
+
+### 运行辅助脚本
+
+```bash
+# Word 文档提取（Markdown/JSON/图片）
+python test-case-writer-skill/scripts/extract_docx.py <input.docx> <output_dir>
+
+# 飞书 Wiki 文档提取
+python test-case-writer-skill/scripts/extract_feishu_wiki.py <wiki_url> <output_dir>
+
+# 飞书 docx 文档提取（v2 增强版，支持完整渲染和图片下载）
+python test-case-writer-skill/scripts/extract_feishu_doc_v2.py <docx_url> <output_dir>
+
+# 技术方案增强提取（API/SQL/表结构识别）
+python test-case-writer-skill/scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+
+# 生成 XMind 思维导图文件
+python test-case-writer-skill/scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
+
+# 图片提取与 AI 分析模板生成
+python test-case-writer-skill/scripts/extract_images.py <input_dir> <output_dir>
+```
+
+### 创建新需求工作区
+
+```bash
+# 用户放置文件到 input/
+cp "PRD.docx" input/prd/
+
+# AI自动创建目录结构
+mkdir -p "requirements/REQ-XXX-需求名称"/{input/{prd,tech-design},extracted,output/{test-cases,images,versions}}
+```
+
+### 检查需求状态
+
+```bash
+ls requirements/                          # 列出所有需求
+ls requirements/REQ-001-*/extracted/      # 检查提取的数据
+ls requirements/REQ-001-*/output/         # 检查生成的测试用例
+cat requirements/REQ-XXX-*/output/version-report.md  # 查看版本历史
+```
+
+### 手动数据提取
+
+```bash
+# Word 转 Markdown + 提取图片
+cd "requirements/REQ-XXX-需求名称"
+pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract-media="extracted/images"
+```
+
+---
+
+## 平台特定规则
+
+当关键词指示UpSeller上下文时，参考以下文件：
+- `test-case-writer-skill/references/platforms/upseller/platform-rules.md` - 业务规则和不变性
+- `test-case-writer-skill/references/platforms/upseller/business-scenarios.md` - 平台业务场景
+- `test-case-writer-skill/references/platforms/upseller/vip-subscription.md` - VIP套餐测试
+- `test-case-writer-skill/references/platforms/upseller/procurement.md` - 采购单测试
+- `test-case-writer-skill/references/platforms/upseller/tax-compliance.md` - NF-e/CFDI税务测试
+- `test-case-writer-skill/references/platforms/upseller/faq.md` - 常见问题解答
+
+## 辅助脚本
+
+### 数据提取脚本
+
+**docx.py** - Word文档提取（Markdown/JSON/YAML/OCR，内置图片提取）
+```bash
+python scripts/extractors/docx.py <input.docx> <output_dir>
+```
+
+**feishu.py** - 飞书文档链接提取（docx/wiki）
+```bash
+python scripts/extractors/feishu.py <feishu_url> <requirements_dir>
+```
+
+**tech_design.py** - 技术方案增强提取（API/SQL/表结构识别）
+```bash
+python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+```
+
+### 图片分析闸门与修复
+
+**_image_gate.py** - 图片分析完整性检查（被提取脚本自动调用）
+```bash
+python scripts/extractors/_image_gate.py <requirements_dir>
+```
+
+**fix_missing_image_analysis.py** - 修复缺失的图片AI视觉分析
+```bash
+python scripts/fix_missing_image_analysis.py <requirements_dir>
+```
+
+### 知识蒸馏脚本
+
+**distill.py** - 知识蒸馏（原始文档→结构化Wiki）
+```bash
+python scripts/knowledge/distill.py --all --report
+```
+
+**index.py** - 索引生成（实体/API/关键词/双向链接）
+```bash
+python scripts/knowledge/index.py --inject
+```
+
+**clean_raw.py** - 原始文档清理归档
+```bash
+python scripts/knowledge/clean_raw.py --source all --report
+```
+
+### 输出生成脚本
+
+**xmind.py** - 生成.xmind思维导图文件（支持XMind Zen 2020+）
+```bash
+python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
+```
+
+## 模板资源
+
+### 测试用例模板
+- `assets/templates/order-sync-test-cases.md` - 订单同步用例模板
+- `assets/templates/inventory-sync-test-cases.md` - 库存同步用例模板
+- `assets/templates/upseller-vip-subscription-test-cases.md` - VIP套餐用例模板
+- `assets/templates/upseller-procurement-test-cases.md` - 采购单用例模板
+- `assets/templates/upseller-tax-compliance-test-cases.md` - 税务合规用例模板
+
+### 测试管理模板
+- `assets/templates/test-plan-template.md` - 测试计划模板
+- `assets/templates/test-report-template.md` - 测试报告模板
+- `assets/templates/xmind-template.md` - XMind格式模板
+- `assets/templates/multi-platform-scenarios.md` - 多平台测试场景
+
+### XMind模板文件
+- `assets/template.xmind` - XMind空白模板（可直接用XMind打开）
+
+---
+
+## 注意事项
+
+### 关键执行纪律
+
+1. **不要直接读取 Pattern 文件** — 必须通过 pattern-registry.md 路由
+2. **Step 0.5 需求验证是强制步骤** — 不确认不继续
+3. **AI视觉分析优先于OCR** — PRD图片必须使用AI视觉分析
+4. **技术方案文档必须同时参考** — 存在tech-design时必须参考
+5. **严格遵循文件命名规范** — 版本号+格式标识必须包含
+
+### 常见错误预防
+
+| 错误场景 | 后果 | 预防措施 |
+|----------|------|----------|
+| 操作了错误的需求 | 生成错误需求的用例 | Step 0.5 强制确认需求身份 |
+| **忘记提取图片** | 遗漏界面元素测试场景 | 强制检查extracted/images/目录 |
+| **图片未进行AI分析** | 无法识别界面字段和流程 | 强制输出images-content.md |
+| **图片位置错误** | 引用失效、无法查看 | 验证output/images/可访问 |
+| 图片分析不充分 | 测试用例覆盖不足 | AI视觉分析识别所有字段/按钮/流程 |
+| 遗漏技术方案细节 | 接口测试缺失 | 强制检查tech-design.md |
+| Pattern直接访问 | 路由错误 | 必须通过registry路由 |
+| 输出命名不规范 | 版本混乱 | 强制使用{需求}-v{版本}-{格式}格式 |
+
+### 图片处理错误案例分析（CRM需求）
+
+**问题**：
+1. 没有从Word文档提取内嵌图片
+2. 没有进行AI视觉分析
+3. 图片没有放到output/images/目录
+4. 生成的测试用例缺少界面元素验证
+
+**解决方案**（已更新到流程）：
+1. **新增检查点**：Step 0 增加3个图片处理强制检查点
+2. **新增文档**：`test-case-writer-skill/references/guides/image-extraction-guide.md`
+3. **图片提取**：由 `extract_docx.py` 在文档提取时自动完成内嵌图片提取
+4. **更新检查清单**：执行检查清单增加8项图片相关检查
+
+---
+
+## cc-connect 集成配置
+
+### 连接方式
+- **工具**: cc-connect v1.2.1
+- **平台**: 飞书机器人
+- **代理**: Codex
+- **项目**: test-case-writer-plus
+
+### 配置文件
+- **cc-connect 配置**: `C:\Users\admin\.cc-connect\config.toml`
+- **Codex MCP 配置**: `C:\Users\admin\.Codex\mcp-servers.json`
+- **项目配置**: `C:\Users\admin\Desktop\test-case-writer-plus\.Codex\settings.local.json`
+
+### 已安装的 MCP 服务器
+1. **github** - GitHub 集成
+2. **gitlab** - GitLab 集成
+3. **linear** - Linear 集成
+4. **asana** - Asana 集成
+5. **stripe** - Stripe 集成
+6. **firebase** - Firebase 集成
+7. **supabase** - Supabase 集成
+8. **playwright** - 浏览器自动化
+9. **greptile** - 代码搜索
+10. **memory** - 记忆服务器
+11. **sequential-thinking** - 顺序思考
+
+### 已安装的 Codex 工具
+1. **Codex-setup** - Codex 项目设置
+2. **@schuettc/Codex-setup** - 扩展插件系统
+3. **cc-safe-setup** - Codex 安全设置
+4. **Codex-autoconfig** - 智能配置
+5. **Codex-review** - 代码审查
+6. **code-review-buddy** - AI 代码审查
+
+### 自动重启机制
+- **启动**: `scripts/cc-connect-auto-restart.bat`
+- **监控**: `scripts/monitor-cc-connect.bat`
+- **停止**: `scripts/stop-cc-connect.bat`
+
+### 使用方式
+1. **启动 cc-connect**: 运行 `scripts/cc-connect-auto-restart.bat`
+2. **在飞书中使用**: `/help`, `/new`, `/list`, `/dir`
+3. **生成测试用例**: 直接输入自然语言命令
+
+### 配置更新
+- **日期**: 2026-04-16
+- **版本**: v2.3
+- **内容**: 新增 cc-connect 集成、MCP 服务器、Codex 工具
+
+---
+
+## Memory 同步机制（解决上下文丢失）
+
+### 问题
+
+AI在长会话或跨会话时，可能使用过旧的文件内容，因为：
+1. 上下文窗口压缩导致早期读取的文件内容丢失
+2. 用户从终端修改文件后，AI不会自动感知
+3. AI自己修改的文件，下次启动时可能忘记
+
+### 解决方案：共享改动日志
+
+使用 `memory/file_changes_log.md` 作为AI和终端的共享改动追踪器。
+
+**协议**：
+- AI修改文件后 → 自动向日志追加记录
+- 用户从终端修改后 → 运行脚本记录改动
+- AI每次启动时 → 先读取日志了解最新变更
+
+**记录格式**：
+```
+## 2026-04-28 15:30 | USER | EDIT
+**文件**: `references/system/execution-engine.md`
+**摘要**: 在Step 7中新增第5项校验
+```
+
+**用户记录改动的快捷方式**：
+```bash
+# 在 test-case-writer-skill/ 目录下
+python scripts/log_change.py <文件路径> "改动摘要"
+
+# 示例
+python scripts/log_change.py AGENTS.md "修正版本号格式"
+```
+
+**AI读取日志的时机**：
+1. 每次启动新会话时
+2. 引用某个文件前，先检查日志确认是否被修改过
+3. 如果日志显示文件有变更 → 重新读取文件
+
+---
+
+## 当前能力边界
+
+以下列出本系统**当前实际可用**与**暂不可用**的能力，供使用者参考：
+
+| 能力 | 状态 | 说明 |
+|------|------|------|
+| 飞书文档链接解析（docx / wiki） | ✅ 可用 | `scripts/extractors/feishu.py` 已部署，支持通过飞书开放平台 API 拉取文档内容 |
+| cc-connect 飞书机器人触发用例生成 | ✅ 可用 | cc-connect 进程已运行，配置完成，可在飞书聊天窗口直接发送链接或命令触发 |
+| OpenClaw 飞书官方插件 | ❌ 不可用 | 未安装 OpenClaw MCP 服务器，项目中无相关集成代码 |
+| `extract_images.py` 独立脚本 | ⚠️ 暂不存在 | 图片提取由 `extract_docx.py` 在文档提取时自动完成，无需单独调用 |
+
+> **提示**：如果你在飞书中使用，直接发送飞书文档链接即可触发完整的 9 步用例生成流程，生成结果会通过 cc-connect 返回到聊天窗口。
+
+---
+
+## 更新记录
+
+| 日期 | 版本 | 更新内容 |
+|------|------|----------|
+| 2026-04-16 | v2.4 | **修正当前能力边界**：明确 OpenClaw 不可用、cc-connect 已可用、`extract_images.py` 由 `extract_docx.py` 替代；同步修正 SKILL.md 主入口 |
+| 2025-04-14 | v2.2 | **补全所有文件引用**：新增tech_design_extractor.py、xmind_generator.py、assets/模板、完整知识库结构、9个专业领域测试目录 |
+| 2025-04-13 | v2.1 | **强化图片处理流程**：新增image-extraction-guide.md、extract_images.py脚本、Step 0增加3个图片处理强制检查点 |
+| 2025-04-13 | v2.0 | 补充完整文档架构，新增rules/、完整schemas/、quality/目录 |
+| 2025-04-10 | v1.1 | 新增Step 0.5需求验证，AI视觉分析作为主方案 |
+| 2025-04-10 | v1.0 | 初始版本，9步执行流程 |

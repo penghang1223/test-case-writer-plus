@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"C:\\Users\\admin\\Desktop\\test-case-writer-plus\\.claude\\session-hook.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

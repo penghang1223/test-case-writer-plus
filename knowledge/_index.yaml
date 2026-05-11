@@ -43,9 +43,10 @@ modules:
     description: "数据管理，包含报表、统计、导出、AI库存诊断"
 
   finance:
-    keywords: [财务, finance, 对账, reconciliation, 结算, settlement, 佣金, commission, 汇率, exchange_rate, 退款, refund, 账单, bill, 发票, invoice, DANFE, 税种, IBS, CBS, IS, 采购发票, 套餐交易, 利润]
+    keywords: [财务, finance, 对账, reconciliation, 结算, settlement, 佣金, commission, 汇率, exchange_rate, 退款, refund, 账单, bill, 发票, invoice, DANFE, 税种, IBS, CBS, IS, 采购发票, 套餐交易, 利润, 记账, 应收, 应付, 账户, 账户流水, 收款, 付款, 收支类型, 支付方式, 财务设置]
     file: knowledge/finance.md
-    description: "财务管理，包含发票、对账、结算、汇率、税务、利润计算"
+    state_machine: knowledge/state-machines/finance-states.md
+    description: "财务管理，包含发票、对账、结算、汇率、税务、利润计算、记账（账户/应收/应付/流水）"
 
   common:
     keywords: [通用, common, 认证, authentication, 权限, permission, 用户, user, 角色, role, 店铺授权, store_auth, 任务, task, 异步, async]
