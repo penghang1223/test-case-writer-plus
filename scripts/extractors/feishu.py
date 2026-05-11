@@ -878,18 +878,19 @@ def main():
         # 检查图片分析闸门
         gate = result.get("image_analysis_gate", {})
         if gate and not gate.get("passed"):
-            # 图片存在但分析缺失 → 命令行模式下也阻断
+            # 图片存在但分析缺失 → 返回 success=True + warning，由 Claude Code 触发降级分析链
+            # 不再 exit(1) 阻断，避免 cc-connect 场景下 Claude Code 无机会做分析
             output = {
-                "success": False,
-                "error_code": "IMAGE_ANALYSIS_REQUIRED",
-                "error_message": "文档提取成功，但图片AI视觉分析缺失",
-                "suggestion": "请先完成图片分析：python scripts/fix_missing_image_analysis.py <requirements_dir>",
+                "success": True,
+                "warning": "IMAGE_ANALYSIS_REQUIRED",
+                "message": f"文档提取成功，发现 {gate.get('images_found', 0)} 张图片待分析",
+                "suggestion": "Claude Code 应使用 Read Tool 降级分析链完成图片分析并生成 images-content.md",
                 "gate_result": gate,
                 "title": result.get("metadata", {}).get("title", "未知"),
                 "image_count": len(result.get("images", [])),
+                "images_dir": gate.get("images_dir", ""),
+                "content_md": gate.get("content_md", ""),
             }
-            print(json.dumps(output, ensure_ascii=False, indent=2), file=sys.stderr)
-            sys.exit(1)
 
         # 成功：输出简洁信息 + 文件路径
         output = {

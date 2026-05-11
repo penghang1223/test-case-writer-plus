@@ -171,6 +171,20 @@ feishu_link_processing:
       - "skill 目录下不存在 extracted/ 目录"
       - "prd.md 必须位于 requirements/REQ-XXX/extracted/ 下"
     on_fail: "删除错误位置的文件，重新执行 step_4"
+
+  step_5_5_handle_image_warning:
+    action: "处理 feishu.py 返回的 IMAGE_ANALYSIS_REQUIRED 警告"
+    condition: "feishu.py 返回 success=True 且 warning=IMAGE_ANALYSIS_REQUIRED"
+    critical: true
+    note: "feishu.py 不再 exit(1) 阻断，改为返回警告由 Claude Code 处理"
+    process:
+      - "1. 读取返回 JSON 中的 images_dir 和 content_md 字段"
+      - "2. 列出 images_dir 下所有图片文件"
+      - "3. 按降级链逐张分析（见 Step 0.6 level_2_read_tool）"
+      - "4. 生成 extracted/images-content.md"
+      - "5. 通过闸门校验后继续 Step 1"
+    fallback_chain: "参见 Step 0.6 step_6_fallback_strategy"
+    enforcement: "禁止跳过，禁止直接设置 SKIP_IMAGE_GATE=1"
 ```
 
 **认证方式（强制）**：
@@ -506,7 +520,18 @@ step_0_error_handling:
       ▼
     调用 extract_feishu_document()
       │
-      ├── success = true ──→ 继续 Step 0.5 需求验证
+      ├── success = true, 无 warning ──→ 继续 Step 0.5 需求验证
+      │
+      ├── success = true, warning = IMAGE_ANALYSIS_REQUIRED
+      │     │
+      │     ▼
+      │   列出 images_dir 下所有图片
+      │     │
+      │     ▼
+      │   按降级链逐张分析（Read Tool → OCR）
+      │     │
+      │     ▼
+      │   生成 images-content.md → 通过闸门 → 继续 Step 0.5
       │
       └── success = false
             │
@@ -525,6 +550,7 @@ step_0_error_handling:
 
 **关键纪律**：
 - 提取失败 = 整个流程终止，**不允许**基于假设或部分信息继续生成用例
+- 图片分析缺失 ≠ 提取失败；feishu.py 返回 success=True + warning，由 Claude Code 用 Read Tool 降级链完成分析
 - 错误信息必须友好、可操作，用户能根据建议自行解决
 - 不要在飞书中暴露 HTTP 状态码、API 内部错误码、Python 异常堆栈
 
@@ -670,33 +696,46 @@ step_0_6_analysis:
       - "文件不存在：立即执行AI视觉分析"
       - "阻塞直到校验通过"
 
-  step_6_fallback_strategy: "【回答用户问题4】AI视觉分析失败兜底策略"
+  step_6_fallback_strategy: "【防MCP余额不足】图片分析四层降级策略"
     critical: true
-    strategy: "三级兜底"
-    level_1_retry:
-      condition: "AI视觉分析返回错误/超时"
-      action: "等待5秒后重试，最多2次"
-      max_retries: 2
-      backoff: "5s, 10s"
-    level_2_ocr:
-      condition: "2次重试均失败"
+    strategy: "四层降级（MCP→Read Tool→OCR→人工标记）"
+    level_1_mcp:
+      condition: "MCP视觉分析服务可用"
+      tool: "mcp__zai-mcp-server__analyze_image"
+      action: "调用MCP分析图片"
+      on_fail: "记录错误（HTTP 429/余额不足），降级到 Level 2"
+      note: "MCP服务可能因余额不足随时不可用，不可依赖为唯一方案"
+    level_2_read_tool:
+      condition: "MCP不可用 或 直接作为首选"
+      tool: "Read tool（Claude Code 内置原生视觉）"
+      action: "用 Read tool 逐张读取图片，Claude自动进行视觉分析"
+      pros: "永远可用，无需外部API，Claude多模态能力内置"
+      batch_strategy: "图片>10张时可并行发送多个Read tool调用"
+      output: "基于Read tool识别结果生成images-content.md"
+      on_fail: "降级到 Level 3（几乎不会失败，除非图片文件损坏）"
+    level_3_ocr:
+      condition: "Read tool也失败（极罕见）"
       action: "使用Tesseract OCR提取文字，生成基础分析"
+      command: "python -c \"import pytesseract; from PIL import Image; print(pytesseract.image_to_string(Image.open('img.png'), lang='chi_sim+eng'))\""
       output: "包含文件名+OCR文本+文件尺寸的基础images-content.md"
-      quality: "降级但仍可继续"
-    level_3_degraded:
-      condition: "OCR也失败（罕见）"
+      quality: "降级但仍可继续（丢失布局/颜色/流程图结构信息）"
+      on_fail: "降级到 Level 4"
+    level_4_degraded:
+      condition: "OCR也失败（极罕见）"
       action: "生成图片清单文件，标记为'待人工分析'"
       output: "图片基础信息表（文件名、尺寸、来源文档、状态=待分析）"
       blocking: false  # 不阻塞，但标记降级
       flag: "⚠️ 图片分析降级模式 - 部分图片未分析，需人工复核"
     decision_tree: |
-      AI视觉分析成功？
-        ├─ 是 → 正常生成images-content.md → 通过闸门
-        └─ 否 → 重试(最多2次)
-            ├─ 重试成功 → 正常通过
-            └─ 重试失败 → OCR兜底
+      MCP可用？
+        ├─ 是 → MCP分析 → 成功？→ 通过
+        │         └─ 失败 → Read Tool
+        └─ 否 → Read Tool（Claude原生视觉）
+            ├─ 成功 → 生成images-content.md → 通过
+            └─ 失败 → OCR兜底
                 ├─ OCR成功 → 降级通过（标记OCR来源）
                 └─ OCR失败 → 降级模式（标记待人工）→ 继续但打标
+    enforcement: "禁止因MCP失败就跳过图片分析。Read Tool是可靠的必有兜底。"
 ```
 
 ### 图片分析输出模板

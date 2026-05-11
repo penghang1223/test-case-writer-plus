@@ -65,7 +65,47 @@ def extract_images_from_docx(docx_path, output_dir):
     return image_count
 ```
 
-### 步骤2：AI视觉分析
+### 步骤2：AI视觉分析（三层降级策略）
+
+**必须使用以下降级链，按顺序尝试，任一层成功即停止**：
+
+```yaml
+image_analysis_fallback_chain:
+  layer_1_mcp:
+    tool: "mcp__zai-mcp-server__analyze_image"
+    when: "MCP服务可用且余额充足"
+    pros: "专业视觉模型，分析质量高"
+    failure: "HTTP 429 / 余额不足 / 连接超时"
+    action_on_fail: "降级到 Layer 2"
+
+  layer_2_read_tool:
+    tool: "Read tool（Claude Code 内置）"
+    when: "MCP不可用 或 作为首选直接使用"
+    pros: "永远可用，无需外部服务，Claude原生多模态能力"
+    usage: "Read tool 直接读取图片文件，Claude自动进行视觉分析"
+    failure: "几乎不会失败（只要图片文件存在且格式正确）"
+    action_on_fail: "降级到 Layer 3"
+
+  layer_3_tesseract_ocr:
+    tool: "pytesseract OCR"
+    when: "以上两层均不可用"
+    pros: "纯本地运行，无需任何外部API"
+    cons: "仅提取文字，无法识别UI布局/颜色/流程图结构"
+    usage: "python -c \"import pytesseract; from PIL import Image; print(pytesseract.image_to_string(Image.open('img.png'), lang='chi_sim+eng'))\""
+    action_on_fail: "报错终止，通知用户"
+```
+
+**执行规则**：
+1. 先尝试 MCP，失败时记录错误但不中断
+2. 降级到 Read tool（Claude 原生视觉），这是最可靠的兜底
+3. Read tool 对界面截图、流程图、表格都能有效识别
+4. 仅当 Read tool 也无法处理时才用 Tesseract OCR（丢失布局信息）
+5. **禁止因 MCP 失败就跳过图片分析**
+
+**批量处理建议（图片>10张时）**：
+- Read tool 支持每次读取一张图片，按 `extracted/images/` 文件列表顺序处理
+- 为加速，可以并行发送多张图片（每张一个 Read tool 调用）
+- 每处理完一批，立即写入 images-content.md 的对应章节
 
 使用Claude Vision API或类似工具对每个图片进行分析：
 
