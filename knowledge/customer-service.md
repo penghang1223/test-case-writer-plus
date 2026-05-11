@@ -1,12 +1,12 @@
 ---
 module: customer_service
-updated_at: 2026-05-09
+updated_at: 2026-05-11
 source_files:
   - raw-knowledge/02-order/Order.md
   - raw-knowledge/01-product/Subscription.md
   - raw-knowledge/99-common/Task.md
   - raw-knowledge/99-common/prd-summaries.md
-version: 1.0
+version: 1.1
 ---
 
 # Customer Service 模块知识

@@ -1,6 +1,6 @@
 ---
 module: common
-updated_at: 2026-05-09
+updated_at: 2026-05-11
 source_files:
   - knowledgebase/01-业务实体/实体关系图谱.md
   - knowledgebase/_distilled/knowledge-core.md
@@ -12,7 +12,7 @@ source_files:
   - raw-knowledge/99-common/Subscription.md
   - raw-knowledge/99-common/发布流程.md
   - raw-knowledge/99-common/antu-apis.md
-version: 1.1
+version: 1.2
 ---
 
 # Common 通用知识
@@ -36,6 +36,16 @@ version: 1.1
 | 采购 | procure | /api/procure/create |
 | 促销 | promotion | /api/promotion/create |
 | 仓库 | warehouse | /api/warehouse/list |
+
+### 面单服务迁移接口
+
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| /api/print-label | POST | 打印面单 |
+| /api/pick/merge-print | POST | 拣货合并打印 |
+| /api/print-invoice | POST | 打印发票 |
+| /api/print-procure-invoice | POST | 打印采购发票 |
+| /api/pack-slip/print | POST | 打印装箱单 |
 
 ### 操作命名对照
 
@@ -93,6 +103,9 @@ version: 1.1
 | RC-007 | 数据兼容未覆盖 | P1 | 历史数据+新逻辑 |
 | RC-008 | 并发幂等未覆盖 | P0 | 重复提交、线程池 |
 | RC-009 | 回归资产缺失 | P2 | 同类问题反复出现 |
+| RC-010 | 批量编辑变种属性错乱 | P0 | 主题和属性拆开遍历与平台规则不一致 |
+| RC-011 | 新增变种价格为空 | P1 | price=null导致平台报错 |
+| RC-012 | 发票API隔离运费计算事故 | P0 | vFrete参数丢失，影响2809用户/35643订单 |
 
 ## 4. 实体关系图谱
 
@@ -128,6 +141,11 @@ version: 1.1
 - [库存] totalQty = availableQty + occupiedQty
 - [促销] end_time 必须 > start_time
 - [促销] 延续截止时间最长3年
+- [价格] 批发价含税/不含税互斥（二选一）
+- [价格] 自动调价产品禁止手动修改价格
+- [产品] 3PF店铺不支持发布产品
+- [物流] Flex与ME1/自定义物流互斥
+- [导入] 价格导入涨幅>100%/降幅>50%需拦截确认
 
 ## 7. StoreAuth 店铺授权
 
@@ -158,6 +176,16 @@ UpSeller 用户店铺授权信息。
 | Walmart | 已支持（2026-03） |
 | Shopify | 已支持 |
 | Nuvemshop | 已支持 |
+
+### 7.3 平台对接详情
+
+| 平台 | 对接能力 | 特殊规则 |
+|------|----------|----------|
+| Walmart | 在线产品对接、库存对接 | 新增平台（2026-03） |
+| Falabella | 拆包订单、高危操作安全校验 | 拆包需校验订单状态 |
+| AliExpress | 3PL/4PL判断 | 区分物流模式 |
+| KWAI | 含买家运费开票 | 开票金额含运费 |
+| Nuvemshop | 开票取值、货到付款 | 支持COD支付方式 |
 
 ## 8. User 用户
 

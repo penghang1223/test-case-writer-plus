@@ -1,6 +1,6 @@
 ---
 module: product
-updated_at: 2026-05-09
+updated_at: 2026-05-11
 source_files:
   - knowledgebase/01-业务实体/Product.md
   - knowledgebase/01-业务实体/实体关系图谱.md
@@ -16,7 +16,21 @@ source_files:
   - knowledgebase/_raw/business_knowledge/03-产品/2025_12-【产品】Mercado Catalog产品支持复制和搬家.md
   - raw-knowledge/01-product/Product.md
   - raw-knowledge/01-product/sku-formats.md
-version: 1.1
+  - raw-knowledge/01-product/新增-Mercado自动调价锁定.md
+  - raw-knowledge/01-product/新增-Mercado批发价含税不含税.md
+  - raw-knowledge/01-product/新增-Shopee包裹信息变种维度.md
+  - raw-knowledge/01-product/新增-Shopee3PF店铺限制.md
+  - raw-knowledge/01-product/新增-Mercado店铺声誉等级.md
+  - raw-knowledge/01-product/新增-ML更新产品新增变种价格传递.md
+  - raw-knowledge/01-product/新增-MercadoFlex物流.md
+  - raw-knowledge/01-product/新增-Falabella高危操作安全校验.md
+  - raw-knowledge/01-product/新增-Shopee导入更新价格.md
+  - raw-knowledge/01-product/新增-Catalog产品未获取分类.md
+  - raw-knowledge/01-product/新增-UP产品检测支持Family列表.md
+  - raw-knowledge/01-product/新增-Shopee折扣自动延续.md
+  - raw-knowledge/01-product/新增-Walmart新平台对接.md
+  - raw-knowledge/01-product/新增-搬家认领到Shopee保留折扣价.md
+version: 1.2
 ---
 
 # Product 模块知识
@@ -43,6 +57,7 @@ version: 1.1
 | 美客多 (Mercado Libre) | Family → UP | Family 为产品家族，UP 为具体产品信息（含 SKU 编码） |
 | 虾皮 (Shopee) | Product | 产品层，包含分类、属性、图片等 |
 | 亚马逊 (Amazon) | ASIN / Product | 以 ASIN 标识产品 |
+| 沃尔玛 (Walmart) | Item / Product | 2026-02 新增在线产品对接 |
 
 ### 1.2 SKU（商品）
 
@@ -60,6 +75,7 @@ version: 1.1
 | 美客多 | Item | SKU + 价格 + 库存 + 运输方式 + 保修 |
 | 虾皮 | SKU Model | SKU + 价格 + 库存 + 变体属性 |
 | 亚马逊 | SKU (Seller SKU) | Seller SKU + FBA 标识 + 价格 + 库存 |
+| 沃尔玛 | SKU | SKU + 价格 + 库存 + 运输方式 |
 
 ### 1.3 美客多完整字段结构（从 Product.md 迁移）
 
@@ -160,6 +176,11 @@ version: 1.1
 - 支持复制和搬家
 - 批量操作新增：SKU、预购天数、当天送货、保修、关闭等操作
 - 与 UP 产品、普通在线产品合并搜索优化（2026-04 需求）
+
+**Catalog 未获取分类处理**：
+- 用户可手动选择域内分类
+- 不展示属性模块，不校验必填属性
+- AR 站点展示分期付款字段
 
 ### 1.5 普通在线产品
 
@@ -306,6 +327,7 @@ version: 1.1
 - **[PROD-CATALOG-002]** Catalog 产品支持按条码搜索
 - **[PROD-CATALOG-003]** Catalog 产品支持复制和搬家
 - **[PROD-CATALOG-004]** 批量操作新增：SKU、预购天数、当天送货、保修、关闭等操作
+- **[PROD-CATALOG-005]** Catalog 未获取分类时：用户可手动选择域内分类，不展示属性模块，不校验必填属性；AR 站点展示分期付款字段
 
 ### 3.9 数量限制规则
 
@@ -314,9 +336,108 @@ version: 1.1
 - **[PROD-LIMIT-003]** 批量编辑草稿箱/发布失败：最多 100 个
 - **[PROD-LIMIT-004]** 批量编辑在线产品：最多 300 个
 
-## 4. 历史缺陷与坑
+## 4. 新增业务规则（v1.2）
 
-### 4.1 缺陷根因映射（来自 defect-root-causes.md）
+### 4.1 Mercado 自动调价锁定
+
+- **[PROD-AUTO-PRICE-001]** 开启自动调价后，列表页/编辑页/批量编辑页的价格字段均置灰不可编辑
+- **[PROD-AUTO-PRICE-002]** 需先关闭自动调价才能修改价格
+- **[PROD-AUTO-PRICE-003]** rule_id 区分：
+  - `INT_EXT` — 普通产品（UP）的自动调价规则
+  - `INT` — Catalog 产品的自动调价规则
+- **测试要点**：开启自动调价→确认价格字段置灰→关闭→确认可编辑→批量编辑场景验证
+
+### 4.2 Mercado 批发价含税/不含税
+
+- **[PROD-WHOLESALE-001]** 含税和不含税二选一，互斥关系
+- **[PROD-WHOLESALE-002]** 不含税批发价仅支持 BR 站点，需同时满足：
+  - 店铺 tags 含 `"business"`
+  - eligibility 接口返回 `true`
+- **[PROD-WHOLESALE-003]** 最多 5 个价格区间
+- **[PROD-WHOLESALE-004]** 默认价格节点（最小购买量 = 1）不可编辑、不可删除
+- **[PROD-WHOLESALE-005]** 首个区间默认回填产品价格
+- **测试要点**：含税/不含税互斥切换、BR以外站点不含税不可选、eligibility=false时不可选、5个区间上限、默认节点锁定、首区间回填
+
+### 4.3 Shopee 包裹信息变种维度
+
+- **[PROD-SHPEE-PKG-001]** 包裹信息支持两种维度设置："按产品设置"或"按变种设置"
+- **[PROD-SHPEE-PKG-002]** 当所有变种包裹信息相同时，自动合并为产品维度
+- **[PROD-SHPEE-PKG-003]** 编辑回显规则：任意一个变种有包裹信息则回显为"按变种设置"
+- **测试要点**：产品维度设置、变种维度设置、相同信息自动合并、编辑回显逻辑、创建/更新产品含包裹信息参数
+
+### 4.4 Shopee 3PF 店铺限制
+
+- **[PROD-3PF-001]** 3PF 店铺（全球商店子店铺）不支持发布产品
+- **[PROD-3PF-002]** 创建/认领/搬家时需过滤 3PF 店铺
+- **[PROD-3PF-003]** 在线产品编辑按钮置灰
+- **测试要点**：3PF 店铺在产品创建入口不可选、认领目标不含 3PF、搬家目标不含 3PF、在线列表编辑按钮置灰
+
+### 4.5 Mercado Flex 物流组合
+
+- **[PROD-FLEX-001]** Flex 可与 ME2 同时勾选
+- **[PROD-FLEX-002]** ME2 非 Flex 时默认提供 Flex 可取消；Flex 时不可取消
+- **[PROD-FLEX-003]** 发布成功后平台可能自动启用 Flex
+- **测试要点**：Flex+ME2 组合勾选、ME2非Flex时取消Flex、ME2为Flex时不可取消、发布后平台自动启用Flex处理
+
+### 4.6 Falabella 高危操作安全校验
+
+- **[PROD-SECURE-001]** 删除产品、价格检测、折扣价检测需安全校验（密码 + 邮件验证码）
+- **[PROD-SECURE-002]** 15 分钟内只发送一次邮件验证码
+- **[PROD-SECURE-003]** 5 分钟内输错 5 次强制退出登录
+- **测试要点**：删除操作触发安全校验、15分钟限流、5次错误强制退出、验证码正确通过
+
+### 4.7 Shopee 导入更新价格
+
+- **[PROD-IMPORT-PRICE-001]** 最多导入 1000 个产品
+- **[PROD-IMPORT-PRICE-002]** 价格涨幅 > 100% 或降幅 > 50% 不允许导入
+- **[PROD-IMPORT-PRICE-003]** 在折扣活动中的产品不支持导入修改原价
+- **[PROD-IMPORT-PRICE-004]** 本地校验一个变种失败则整个产品失败
+- **[PROD-IMPORT-PRICE-005]** 各站点价格格式差异：
+  - BR/AR/PE：逗号做小数点（如 `1.299,99`）
+  - CO/CL：通常不用小数（如 `12999`）
+  - MX：点做小数点（如 `1299.99`）
+- **测试要点**：1000个上限+1拦截、涨幅>100%拦截、降幅>50%拦截、折扣中原价修改拦截、单变种失败整产品失败、各站点格式差异
+
+### 4.8 Mercado 店铺声誉等级
+
+- **[PROD-REPUTATION-001]** 5 级声誉：`1_red` / `2_orange` / `3_yellow` / `4_light_green` / `5_green`
+- **[PROD-REPUTATION-002]** 橙色（2_orange）和黄色（3_yellow）声誉店铺也可创建产品折扣和活动
+- **测试要点**：各级声誉店铺创建折扣、低声誉店铺限制验证
+
+### 4.9 ML 更新产品新增变种价格传递
+
+- **[PROD-ML-VARIANT-PRICE-001]** 有价格修改→所有变种都传价格
+- **[PROD-ML-VARIANT-PRICE-002]** 无价格修改但有新增变种→新变种传价格，旧变种不传价格
+- **测试要点**：修改价格+新增变种→全传、仅新增变种→仅新变种传、多变种部分有修改
+
+### 4.10 UP 产品检测支持 Family 列表
+
+- **[PROD-FAMILY-CHECK-001]** 筛选"缺少条码/属性/SKU"时，Family 下任意一个缺少即认为 Family 缺少
+- **测试要点**：Family下全部变种有条码→不显示、任一变种缺少→Family显示缺少
+
+### 4.11 Shopee 折扣自动延续
+
+- **[PROD-DISCOUNT-AUTO-001]** 创建活动时开启自动延续，延续截止最长 3 年
+- **[PROD-DISCOUNT-AUTO-002]** 活动结束前 1.5 小时内不可开启/关闭自动延续
+- **[PROD-DISCOUNT-AUTO-003]** 延续失败邮件通知（巴西时间每晚 12 点）
+- **[PROD-DISCOUNT-AUTO-004]** VIP 使用量梯度：免费 0 / VIP1:3 / VIP2:10 / VIP3:30 / VIP4:100 / VIP5:200
+- **测试要点**：开启自动延续→延续成功→截止3年、结束前1.5h内操作拦截、延续失败通知、各VIP等级用量限制
+
+### 4.12 搬家/认领到 Shopee 保留折扣价
+
+- **[PROD-MOVE-DISCOUNT-001]** 同平台认领时折扣价一起搬
+- **[PROD-MOVE-DISCOUNT-002]** 草稿箱回显折扣价但无活动时，折扣价字段置灰 + 感叹号提示
+- **测试要点**：同平台认领折扣价保留、草稿箱回显置灰、感叹号提示文案
+
+### 4.13 Walmart 在线产品对接
+
+- **[PROD-WALMART-001]** 2026-02 新增 Walmart 平台在线产品对接
+- **[PROD-WALMART-002]** 支持产品同步、编辑、上下架基础操作
+- **测试要点**：Walmart 产品同步、编辑、上下架、与已有平台差异对比
+
+## 5. 历史缺陷与坑
+
+### 5.1 缺陷根因映射（来自 defect-root-causes.md）
 
 - **[RC-001 边界值未覆盖]** 字段长度超长：商品描述字段长度超长 1000 个字符校验；Falabella 搬家到 Mercado 采集图片设置到 sourceUrl 导致字段超长；Mercado 同步审核信息的违规原因字段超长
 - **[RC-002 UP侧异常未覆盖]** 商品编码生成空指针；库存清单根据缺货状态查询空指针；在线产品生成商品时库存流水空指针；用户无店铺商品列表报错
@@ -328,7 +449,7 @@ version: 1.1
 - **[RC-008 并发幂等未覆盖]** 库存同步重试优化问题；保存并入库按钮多次点击生成多个入库单
 - **[RC-009 回归资产缺失]** 同类问题反复出现
 
-### 4.2 历史事故复盘
+### 5.2 历史事故复盘
 
 - **[INCIDENT-001] 2025-07-07 Mercado User Product 改版上线延期**
   - 根因：开发周期评估不足，需求变更未及时调整排期
@@ -339,7 +460,7 @@ version: 1.1
   - 影响：通过 User Product ID 更新产品失败
   - 教训：修改 Item 信息时需严格区分哪些字段需要同步到同 UP 的其他 Item
 
-### 4.3 常见坑
+### 5.3 常见坑
 
 - 产品配对变更后库存未及时同步导致超卖（见 RC-006 状态流转未覆盖）
 - 多变种产品批量编辑时部分变种的 SKU 编码丢失（见 RC-005 数据多样性未覆盖）
@@ -350,9 +471,18 @@ version: 1.1
 - 图片上传大小限制 10MB，格式仅支持 JPG/JPEG/PNG
 - 时尚/体育类别中使用的商品只能创建价值数量=1的商品，成交后商品将变为状态：已关闭
 
-## 5. API 列表
+### 5.4 新增缺陷根因（v1.2）
 
-### 5.1 UpSeller 内部 API
+- **[RC-010]** 批量编辑变种属性错乱：主题和属性拆开遍历与平台规则不一致，导致变种属性错位
+  - 根因：批量编辑时变种主题和属性分开遍历，与平台遍历规则不一致
+  - 修复：统一遍历逻辑，按平台规则顺序处理
+- **[RC-011]** 更新产品添加变种价格为空：新增变种因 price=null 导致平台报错
+  - 根因：新增变种时未回填价格，默认为 null
+  - 修复：新增变种时必须回填价格，默认取产品价格
+
+## 6. API 列表
+
+### 6.1 UpSeller 内部 API
 
 | 接口 | 方法 | 说明 | 关键参数 |
 |------|------|------|----------|
@@ -370,7 +500,7 @@ version: 1.1
 | GET /api/product/count | GET | 产品数量统计 | status, platform |
 | GET /api/product/export | GET | 产品导出 | filters, fields |
 
-### 5.2 Mercado Libre 第三方 API
+### 6.2 Mercado Libre 第三方 API
 
 | 接口 | 方法 | 说明 |
 |------|------|------|
@@ -385,49 +515,77 @@ version: 1.1
 | GET /sites/$SITE_ID/categories | GET | 通过站点获取分类 |
 | GET /categories/$CATEGORY_ID | GET | 通过分类获取属性 |
 | GET /sites/$SITE_ID/domain_discovery/search?q=$Q | GET | 通过站点和关键词获取分类和属性 |
+| GET /users/$USER_ID/classifieds/promotion/packs | GET | ML不含税批发价 eligibility 判断 |
+| POST /users/$USER_ID/classifieds/promotion/packs | POST | ML不含税批发价设置 |
+| GET /items/$ITEM_ID/compatibility | GET | ML汽配位置限制查询 |
 
-### 5.3 Webhook
+### 6.3 Shopee API
+
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| POST /product/create_product | POST | 创建产品（含包裹信息参数） |
+| POST /product/update_product | POST | 更新产品（含包裹信息参数） |
+| POST /product/add_item | POST | 创建变种（含包裹信息参数） |
+| POST /advertisement/create_campaign | POST | Shopee 创建广告活动 |
+| POST /advertisement/update_campaign | POST | Shopee 更新广告活动 |
+| GET /advertisement/get_campaign_list | GET | Shopee 获取广告列表 |
+| POST /advertisement/create_ad | POST | Shopee 创建广告 |
+| POST /advertisement/update_ad | POST | Shopee 更新广告 |
+| GET /advertisement/get_ad_list | GET | Shopee 获取广告列表 |
+
+### 6.4 Webhook
 
 | 事件 | 说明 |
 |------|------|
 | family-changed | Family 变更时触发，同步所有相关 UP 和 Item 信息 |
 
-## 6. 模块间交互
+## 7. 模块间交互
 
 | 关联模块 | 交互说明 |
 |----------|----------|
 | Inventory | 产品配对变更 → 触发库存同步；产品编辑库存/价格 → 更新对应 SKU 库存；多仓库存同步 |
 | Order | 订单明细引用 Product SKU；订单创建时校验产品状态；订单金额/商品数量/配对关系 |
 | Procurement | 产品缺货 → 触发采购流程 |
-| Promotion | 产品参与促销活动 → 产品价格/库存受活动约束；折扣价仅回显不参与编辑 |
-| Catalog | UP 产品与 Catalog 产品互相转换；转换时需校验数据完整性 |
+| Promotion | 产品参与促销活动 → 产品价格/库存受活动约束；折扣价仅回显不参与编辑；Shopee折扣自动延续关联VIP用量 |
+| Catalog | UP 产品与 Catalog 产品互相转换；转换时需校验数据完整性；未获取分类时用户手动选择 |
 | Platform Sync | 从平台同步产品 → 校验必填属性完整性；同步失败保持本地数据不变 |
-| Move/Copy | 产品搬家/复制 → 需处理 SKU 编码变更、图片迁移、属性映射 |
+| Move/Copy | 产品搬家/复制 → 需处理 SKU 编码变更、图片迁移、属性映射；同平台认领保留折扣价 |
+| Security | Falabella 高危操作 → 触发安全校验（密码+验证码） |
+| Import | Shopee 导入更新价格 → 价格格式校验、涨幅降幅限制、站点格式差异 |
 
-## 7. 平台差异矩阵
+## 8. 平台差异矩阵
 
-| 规则 | 美客多 (Mercado Libre) | 虾皮 (Shopee) | 亚马逊 (Amazon) |
-|------|------------------------|---------------|-----------------|
-| 产品结构 | Family/UP/Item 三维 | Product/SKU 两层 | ASIN/SKU |
-| 批量编辑 | 部分字段可编辑（草稿箱 100 个/在线 300 个） | 支持批量 | 有限支持 |
-| 变种 | 支持多变种，最多取决于分类限制 | 支持多变种 | 支持变体 |
-| SKU 编码 | 自定义 + 条码 | 自定义 | Seller SKU |
-| 描述格式 | 纯文字 + \n 换行 | 支持富文本 | 支持 HTML |
-| 图片格式 | JPG/JPEG/PNG，≤10MB | 多种格式 | 多种格式 |
-| 图片数量 | 取决于分类，标题图建议 1200×1200 | 取决于分类 | 取决于分类 |
-| 状况 | 全新/二手/未指定 | 全新/二手 | 全新/二手/翻新 |
-| 刊登类型 | free/gold_special/gold_pro | 正常/优选 | 标准/高级 |
-| 运输方式 | ME1/ME2/Flex/Turbo/Full 等 | 多种标准物流 | FBA/FBM |
-| 编辑限制 | 有销量时不可改标题/分类/Family Name | 相对灵活 | 有销售时部分不可改 |
-| 产品状态 | 草稿/发布中/发布失败/在线/已下架/审核中/已关闭/疑似删除 | 草稿/在线/已下架 | 草稿/在售/停售 |
-| 草稿箱限制 | 5000 个 Item | 无明确限制 | 无明确限制 |
-| 发布中限制 | 300 个产品 | 无明确限制 | 无明确限制 |
-| Family 变更 | 修改 familyName 会移动 UP 到新 Family | 不适用 | 变体主题变更会拆分变体 |
-| Catalog 支持 | 支持 UP ↔ Catalog 互转 | 不支持 | 支持变体合并 |
+| 规则 | 美客多 (Mercado Libre) | 虾皮 (Shopee) | 亚马逊 (Amazon) | 沃尔玛 (Walmart) |
+|------|------------------------|---------------|-----------------|-----------------|
+| 产品结构 | Family/UP/Item 三维 | Product/SKU 两层 | ASIN/SKU | Item/Product |
+| 批量编辑 | 部分字段可编辑（草稿箱 100 个/在线 300 个） | 支持批量 | 有限支持 | 基础支持 |
+| 变种 | 支持多变种，最多取决于分类限制 | 支持多变种 | 支持变体 | 支持变体 |
+| SKU 编码 | 自定义 + 条码 | 自定义 | Seller SKU | SKU |
+| 描述格式 | 纯文字 + \n 换行 | 支持富文本 | 支持 HTML | 支持 HTML |
+| 图片格式 | JPG/JPEG/PNG，≤10MB | 多种格式 | 多种格式 | 多种格式 |
+| 图片数量 | 取决于分类，标题图建议 1200×1200 | 取决于分类 | 取决于分类 | 取决于分类 |
+| 状况 | 全新/二手/未指定 | 全新/二手 | 全新/二手/翻新 | 全新/二手/翻新 |
+| 刊登类型 | free/gold_special/gold_pro | 正常/优选 | 标准/高级 | 标准/高级 |
+| 运输方式 | ME1/ME2/Flex/Turbo/Full 等 | 多种标准物流 | FBA/FBM | WFS/Seller |
+| 编辑限制 | 有销量时不可改标题/分类/Family Name | 相对灵活 | 有销售时部分不可改 | 部分字段限制 |
+| 产品状态 | 草稿/发布中/发布失败/在线/已下架/审核中/已关闭/疑似删除 | 草稿/在线/已下架 | 草稿/在售/停售 | 草稿/在售/停售 |
+| 草稿箱限制 | 5000 个 Item | 无明确限制 | 无明确限制 | 无明确限制 |
+| 发布中限制 | 300 个产品 | 无明确限制 | 无明确限制 | 无明确限制 |
+| Family 变更 | 修改 familyName 会移动 UP 到新 Family | 不适用 | 变体主题变更会拆分变体 | 不适用 |
+| Catalog 支持 | 支持 UP ↔ Catalog 互转 | 不支持 | 支持变体合并 | 不支持 |
+| 自动调价 | 支持（开启后价格字段置灰） | 不支持 | 不支持 | 不支持 |
+| 批发价 | 支持含税/不含税（BR站点不含税） | 不支持 | 不支持 | 不支持 |
+| 包裹信息维度 | — | 按产品/按变种 | — | — |
+| 3PF 店铺限制 | — | 不支持发布 | — | — |
+| Flex 物流 | 支持（可与ME2组合） | — | — | — |
+| 安全校验 | — | — | — | —（Falabella特有） |
+| 导入价格限制 | — | 涨幅>100%/降幅>50%拦截 | — | — |
+| 折扣自动延续 | — | 支持（最长3年） | — | — |
+| 店铺声誉等级 | 5级（红/橙/黄/浅绿/绿） | — | — | — |
 
-## 8. 数据库表结构（技术参考）
+## 9. 数据库表结构（技术参考）
 
-### 8.1 t_mercado_product 表
+### 9.1 t_mercado_product 表
 
 原 Mercado 产品表，新增字段：
 - `family_name` — Family 名称
@@ -435,7 +593,7 @@ version: 1.1
 - `family_id` — Family ID
 - `item_type` — Item 类型标识
 
-### 8.2 t_mercado_user_product 表
+### 9.2 t_mercado_user_product 表
 
 新增表，保存 UP 数据：
 - `user_product_id` — UP ID（主键）
@@ -448,7 +606,7 @@ version: 1.1
 - `site_id` — 站点 ID
 - `catalog_product_id` — Catalog 产品 ID
 
-## 9. 不变性约束
+## 10. 不变性约束
 
 | 约束 | 规则 | 违规后果 |
 |------|------|----------|
@@ -459,10 +617,15 @@ version: 1.1
 | 配对唯一性 | 一个 SKU 只能配对到一个 Product | 库存同步错乱 |
 | 有销量不可改 | sold_quantity > 0 时不可改 Family Name/分类/标题 | 数据不一致 |
 | Listing Type 单次变更 | 帖子类型只能更改一次 | 平台报错 |
+| 批发价含税/不含税互斥 | 含税和不含税二选一 | 数据冲突 |
+| 自动调价锁定 | 开启自动调价时不可手动改价 | 平台报错 |
+| 3PF 店铺不发布 | 3PF 店铺不可发布产品 | 平台报错 |
+| Flex + ME2 约束 | ME2 为 Flex 时不可取消 Flex | 物流配置错误 |
+| 导入价格限幅 | 涨幅>100%或降幅>50%不可导入 | 数据异常 |
 
-## 10. 测试场景矩阵
+## 11. 测试场景矩阵
 
-### 10.1 Product 基础操作
+### 11.1 Product 基础操作
 
 | 场景 | 优先级 | 测试要点 |
 |------|--------|----------|
@@ -474,7 +637,7 @@ version: 1.1
 | 产品删除 | P1 | 草稿/在线/已下架状态删除 |
 | 产品复制 | P1 | SKU 重新生成、图片复制 |
 
-### 10.2 Mercado 批量编辑
+### 11.2 Mercado 批量编辑
 
 | 场景 | 优先级 | 测试要点 |
 |------|--------|----------|
@@ -486,7 +649,7 @@ version: 1.1
 | 有销量产品批量编辑 | P0 | Family Name/分类/标题不可编辑 |
 | 批量编辑撤回/删除操作 | P1 | 操作回退验证 |
 
-### 10.3 产品同步
+### 11.3 产品同步
 
 | 场景 | 优先级 | 测试要点 |
 |------|--------|----------|
@@ -496,8 +659,9 @@ version: 1.1
 | 同步失败重试 | P1 | 本地数据不变、错误日志记录 |
 | 多仓库存同步 | P0 | 单仓/Full仓/多仓库存同步 |
 | Shopee 库存同步 | P1 | 接口异常处理、重试逻辑 |
+| Walmart 产品同步 | P1 | 2026-02 新增对接验证 |
 
-### 10.4 跨类型搜索
+### 11.4 跨类型搜索
 
 | 场景 | 优先级 | 测试要点 |
 |------|--------|----------|
@@ -508,15 +672,16 @@ version: 1.1
 | 条码跨类型搜索 | P1 | 同标题搜索逻辑 |
 | Family Name 转标题搜索 | P1 | UP 页面无结果时转为标题搜索其他类型 |
 
-### 10.5 UP ↔ Catalog 转换
+### 11.5 UP ↔ Catalog 转换
 
 | 场景 | 优先级 | 测试要点 |
 |------|--------|----------|
 | UP 转 Catalog | P0 | 数据完整性校验、属性映射 |
 | Catalog 转 UP | P0 | 自定义属性补充、SKU 生成 |
 | 转换后数据一致性 | P0 | 关键字段不丢失 |
+| Catalog 未获取分类手动选择 | P1 | 用户手动选择域内分类、不展示属性模块、AR站点分期付款 |
 
-### 10.6 产品配对
+### 11.6 产品配对
 
 | 场景 | 优先级 | 测试要点 |
 |------|--------|----------|
@@ -525,7 +690,7 @@ version: 1.1
 | 配对变更后库存未同步 | P0 | RC-006 状态流转覆盖 |
 | 未配对产品批量编辑引导 | P1 | 弹窗引导分类配对 |
 
-### 10.7 边界值与异常
+### 11.7 边界值与异常
 
 | 场景 | 优先级 | 测试要点 |
 |------|--------|----------|
@@ -538,9 +703,116 @@ version: 1.1
 | 商品编码生成空值 | P0 | RC-002 空指针覆盖 |
 | 商品第二次编辑条码/SKU 校验 | P0 | RC-006 状态流转覆盖 |
 
-## 11. SKU 编码格式
+### 11.8 并发与幂等
 
-### 11.1 标准 SKU 格式
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 批量发布产品并发 | P0 | RC-008 并发幂等覆盖 |
+| 库存同步重试并发 | P0 | RC-008 数据一致性 |
+| 保存并入库按钮多次点击 | P0 | RC-008 幂等拦截 |
+| Webhook 并发触发同步 | P1 | 重复同步防护 |
+
+### 11.9 自动调价锁定
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 开启自动调价后列表页价格置灰 | P0 | PROD-AUTO-PRICE-001 |
+| 开启自动调价后编辑页价格置灰 | P0 | PROD-AUTO-PRICE-001 |
+| 开启自动调价后批量编辑页价格置灰 | P0 | PROD-AUTO-PRICE-001 |
+| 关闭自动调价后价格可编辑 | P0 | PROD-AUTO-PRICE-002 |
+| 普通产品 rule_id=INT_EXT | P1 | PROD-AUTO-PRICE-003 |
+| Catalog 产品 rule_id=INT | P1 | PROD-AUTO-PRICE-003 |
+
+### 11.10 批发价含税/不含税
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 含税/不含税互斥切换 | P0 | PROD-WHOLESALE-001 |
+| BR站点不含税可用 | P0 | PROD-WHOLESALE-002 |
+| 非BR站点不含税不可选 | P0 | PROD-WHOLESALE-002 |
+| eligibility=false不可选不含税 | P0 | PROD-WHOLESALE-002 |
+| 最多5个价格区间 | P1 | PROD-WHOLESALE-003 |
+| 默认节点不可编辑删除 | P0 | PROD-WHOLESALE-004 |
+| 首个区间默认回填产品价格 | P1 | PROD-WHOLESALE-005 |
+
+### 11.11 Shopee 包裹信息变种维度
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 按产品设置包裹信息 | P0 | PROD-SHPEE-PKG-001 |
+| 按变种设置包裹信息 | P0 | PROD-SHPEE-PKG-001 |
+| 全部变种相同自动合并为产品维度 | P1 | PROD-SHPEE-PKG-002 |
+| 编辑回显（任意变种有信息→按变种回显） | P0 | PROD-SHPEE-PKG-003 |
+| 创建产品含包裹信息参数 | P0 | Shopee API 参数 |
+| 更新产品含包裹信息参数 | P0 | Shopee API 参数 |
+
+### 11.12 Shopee 3PF 店铺限制
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 3PF店铺创建产品入口过滤 | P0 | PROD-3PF-002 |
+| 3PF店铺认领目标过滤 | P0 | PROD-3PF-002 |
+| 3PF店铺搬家目标过滤 | P0 | PROD-3PF-002 |
+| 3PF店铺在线产品编辑按钮置灰 | P0 | PROD-3PF-003 |
+
+### 11.13 Flex 物流组合
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| Flex + ME2 同时勾选 | P0 | PROD-FLEX-001 |
+| ME2非Flex时取消Flex | P1 | PROD-FLEX-002 |
+| ME2为Flex时不可取消 | P0 | PROD-FLEX-002 |
+| 发布后平台自动启用Flex处理 | P1 | PROD-FLEX-003 |
+
+### 11.14 Falabella 高危操作安全校验
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 删除产品触发安全校验 | P0 | PROD-SECURE-001 |
+| 价格检测触发安全校验 | P0 | PROD-SECURE-001 |
+| 折扣价检测触发安全校验 | P0 | PROD-SECURE-001 |
+| 15分钟限流 | P1 | PROD-SECURE-002 |
+| 5分钟内5次错误强制退出 | P0 | PROD-SECURE-003 |
+
+### 11.15 Shopee 导入更新价格
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 1000个产品上限 | P0 | PROD-IMPORT-PRICE-001 |
+| 价格涨幅>100%拦截 | P0 | PROD-IMPORT-PRICE-002 |
+| 价格降幅>50%拦截 | P0 | PROD-IMPORT-PRICE-002 |
+| 折扣中原价修改拦截 | P0 | PROD-IMPORT-PRICE-003 |
+| 单变种失败整产品失败 | P0 | PROD-IMPORT-PRICE-004 |
+| BR/AR/PE逗号小数点格式 | P1 | PROD-IMPORT-PRICE-005 |
+| CO/CL不用小数格式 | P1 | PROD-IMPORT-PRICE-005 |
+| MX点小数点格式 | P1 | PROD-IMPORT-PRICE-005 |
+
+### 11.16 折扣自动延续
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 开启自动延续→延续成功→截止3年 | P0 | PROD-DISCOUNT-AUTO-001 |
+| 结束前1.5h内不可开启/关闭 | P0 | PROD-DISCOUNT-AUTO-002 |
+| 延续失败邮件通知 | P1 | PROD-DISCOUNT-AUTO-003 |
+| 各VIP等级用量限制 | P1 | PROD-DISCOUNT-AUTO-004 |
+
+### 11.17 搬家/认领保留折扣价
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 同平台认领折扣价保留 | P0 | PROD-MOVE-DISCOUNT-001 |
+| 草稿箱回显折扣价无活动时置灰+感叹号 | P0 | PROD-MOVE-DISCOUNT-002 |
+
+### 11.18 批量编辑变种属性错乱
+
+| 场景 | 优先级 | 测试要点 |
+|------|--------|----------|
+| 批量编辑变种属性不乱序 | P0 | RC-010 主题和属性统一遍历 |
+| 新增变种价格非空 | P0 | RC-011 price=null 修复验证 |
+
+## 12. SKU 编码格式
+
+### 12.1 标准 SKU 格式
 
 | 格式类型 | 示例 | 说明 | 适用场景 |
 |----------|------|------|----------|
@@ -549,7 +821,7 @@ version: 1.1
 | FBM格式 | FBM-123456 | FBM发货编码 | FBM仓库管理 |
 | 变种格式 | SKU-0001-RED-L | 颜色尺寸组合 | 多变种商品 |
 
-### 11.2 字段组成
+### 12.2 字段组成
 
 ```yaml
 标准SKU:
@@ -564,16 +836,16 @@ version: 1.1
   pattern: "{平台码}-{年份}-{编码}"
   示例: PRD-2024-A001
   组成:
-    - 平台码: PRD/MCR/SHP等
+    - 平台码: PRD/MCR/SHP/WMR等
     - 年份: 4位年份
     - 编码: 字母+数字
 ```
 
-### 11.3 测试数据样本
+### 12.3 测试数据样本
 
 **正常 SKU**:
 - 系统SKU: `SKU-0001-0001`, `SKU-0001-0002`, `SKU-0002-0001`, `SKU-9999-9999`
-- 平台SKU: `PRD-2024-A001`, `MCR-2024-B002`, `SHP-2024-C003`, `AMZ-2024-D004`
+- 平台SKU: `PRD-2024-A001`, `MCR-2024-B002`, `SHP-2024-C003`, `AMZ-2024-D004`, `WMR-2026-E005`
 - FBM SKU: `FBM-123456`, `FBM-999999`
 
 **边界值 SKU**:
@@ -589,7 +861,7 @@ version: 1.1
 - 特殊字符: `"SKU 0001 0001"`, `"SKU#0001#0001"`
 - SQL注入: `"SKU-0001-0001' OR '1'='1"`
 
-### 11.4 SKU 编码测试场景
+### 12.4 SKU 编码测试场景
 
 | 场景 | 优先级 | 测试要点 |
 |------|--------|----------|
@@ -600,12 +872,3 @@ version: 1.1
 | 特殊字符SKU拦截 | P0 | 非法字符过滤 |
 | SQL注入SKU拦截 | P0 | 安全注入防护 |
 | 空SKU拦截 | P0 | 必填校验 |
-
-### 12.8 并发与幂等
-
-| 场景 | 优先级 | 测试要点 |
-|------|--------|----------|
-| 批量发布产品并发 | P0 | RC-008 并发幂等覆盖 |
-| 库存同步重试并发 | P0 | RC-008 数据一致性 |
-| 保存并入库按钮多次点击 | P0 | RC-008 幂等拦截 |
-| Webhook 并发触发同步 | P1 | 重复同步防护 |
