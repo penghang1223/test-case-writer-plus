@@ -26,6 +26,17 @@ source_files:
   - raw-knowledge/02-order/SKU删除影响.md
   - raw-knowledge/02-order/导出新增字段.md
 version: 1.2
+tags:
+  - knowledge/order
+  - module/erp
+  - knowledge/state-machine
+aliases:
+  - 订单模块
+  - Order
+  - 订单管理
+  - 订单配对
+  - 波次拣货
+  - 赠品管理
 ---
 
 # Order 模块知识
@@ -166,7 +177,7 @@ version: 1.2
 
 ## 2. 状态机
 
-详见 [state-machines/order-states.md](state-machines/order-states.md)
+详见 [[state-machines/order-states|订单状态机]]
 
 ### 2.1 订单主状态 (orderState)
 

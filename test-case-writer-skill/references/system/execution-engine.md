@@ -4,7 +4,7 @@
 
 ## 概览
 
-本文档是测试用例生成引擎的**唯一执行入口**，定义 11 步执行流程（Step -1 ~ Step 9）。
+本文档是测试用例生成引擎的**唯一执行入口**，定义 15 步执行流程（Step 1 ~ Step 15）。
 
 **核心定位**：
 - 不是"知识库"，是"运行时系统"
@@ -16,31 +16,33 @@
 ## 执行流程
 
 ```
-输入 → Step -1:知识上下文 → Step0:数据提取 → Step0.5:需求验证 → Step0.6:图片分析闸门
-     → Step1:输入分类 → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成
-     → Step5:去重规范 → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化
-     → Step9:知识沉淀 → 输出测试用例集 + 更新知识库
+输入 → Step 1:知识上下文 → Step 2:数据提取 → Step 3:需求验证 → Step 4:图片分析闸门
+     → Step 5:输入分类 → Step 6:技术方案分析 → Step 7:Pattern路由 → Step 8:风险叠加 → Step 9:扩展生成
+     → Step 10:去重规范 → Step 11:优先级判定 → Step 12:覆盖验证 → Step 13:输出格式化
+     → Step 14:知识沉淀 → Step 15:自动归档推送 → 输出测试用例集 + 更新知识库
 ```
 
 | 步骤 | 名称 | 职责 | 关键输出 |
 |------|------|------|----------|
-| **Step -1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
-| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片下载 | extracted/prd.json, extracted/images/ |
-| **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
-| **Step 0.6** | **图片分析闸门** | **强制AI视觉分析，不分析不继续** | **extracted/images-content.md** |
-| Step 1 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
-| Step 2 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
-| Step 3 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases |
-| Step 4 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
-| Step 5 | 去重规范 | 去重、规范化 | unique_cases |
-| Step 6 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
-| Step 7 | 覆盖验证 | 5项强制校验 | coverage_report |
-| Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
-| **Step 9** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report, 更新的实体文件** |
+| **Step 1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
+| Step 2 | 数据提取 | Word→Markdown/JSON/YAML，图片下载 | extracted/prd.json, extracted/images/ |
+| **Step 3** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
+| **Step 4** | **图片分析闸门** | **强制AI视觉分析，不分析不继续** | **extracted/images-content.md** |
+| Step 5 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
+| **Step 6** | **技术方案分析** | **分析技术方案文档，提取API/SQL** | **api-schema.yaml** |
+| Step 7 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
+| Step 8 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases |
+| Step 9 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
+| Step 10 | 去重规范 | 去重、规范化 | unique_cases |
+| Step 11 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
+| Step 12 | 覆盖验证 | 5项强制校验 | coverage_report |
+| Step 13 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
+| **Step 14** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report, 更新的实体文件** |
+| **Step 15** | **自动归档推送** | **推送用例到远程仓库** | **git push** |
 
 ---
 
-## Step -1: 知识上下文注入
+## Step 1: 知识上下文注入
 
 ### 目的
 在需求分析前，从知识层（knowledge/）中加载相关模块知识、状态机、缺陷模式，
@@ -118,7 +120,7 @@ conflict_resolution:
 
 ---
 
-## Step 0: 数据提取
+## Step 2: 数据提取
 
 ### 支持格式
 - **.docx** - Word文档（pandoc + python-docx）
@@ -180,10 +182,10 @@ feishu_link_processing:
     process:
       - "1. 读取返回 JSON 中的 images_dir 和 content_md 字段"
       - "2. 列出 images_dir 下所有图片文件"
-      - "3. 按降级链逐张分析（见 Step 0.6 level_2_read_tool）"
+      - "3. 按降级链逐张分析（见 Step 4 level_2_read_tool）"
       - "4. 生成 extracted/images-content.md"
-      - "5. 通过闸门校验后继续 Step 1"
-    fallback_chain: "参见 Step 0.6 step_6_fallback_strategy"
+      - "5. 通过闸门校验后继续 Step 5"
+    fallback_chain: "参见 Step 4 step_6_fallback_strategy"
     enforcement: "禁止跳过，禁止直接设置 SKIP_IMAGE_GATE=1"
 ```
 
@@ -318,7 +320,7 @@ image_extraction:
     - "代码截图必须识别方法名和SQL"
 ```
 
-### Step 0 输出校验（强制检查点）
+### Step 2 输出校验（强制检查点）
 
 ```yaml
 step_0_validation:
@@ -425,7 +427,7 @@ step_0_validation:
     note: "即使使用OCR，也必须完成图片分析，不能跳过"
 ```
 
-### Step 0 常见错误预防清单
+### Step 2 常见错误预防清单
 
 ```yaml
 common_mistakes_prevention:
@@ -446,11 +448,11 @@ common_mistakes_prevention:
 
   mistake_4:
     description: "图片分析结果没有用于生成测试用例"
-    prevention: "Step 4扩展生成时必须参考images-content.md"
+    prevention: "Step 9扩展生成时必须参考images-content.md"
     check: "界面元素、流程步骤必须在测试用例中体现"
 ```
 
-### Step 0 提取失败处理（飞书文档专用）
+### Step 2 提取失败处理（飞书文档专用）
 
 当输入为飞书文档链接时，`scripts/extractors/feishu.py` 返回结构化结果。若提取失败，必须按以下流程处理：
 
@@ -520,7 +522,7 @@ step_0_error_handling:
       ▼
     调用 extract_feishu_document()
       │
-      ├── success = true, 无 warning ──→ 继续 Step 0.5 需求验证
+      ├── success = true, 无 warning ──→ 继续 Step 3:需求验证
       │
       ├── success = true, warning = IMAGE_ANALYSIS_REQUIRED
       │     │
@@ -531,7 +533,7 @@ step_0_error_handling:
       │   按降级链逐张分析（Read Tool → OCR）
       │     │
       │     ▼
-      │   生成 images-content.md → 通过闸门 → 继续 Step 0.5
+      │   生成 images-content.md → 通过闸门 → 继续 Step 3
       │
       └── success = false
             │
@@ -556,7 +558,7 @@ step_0_error_handling:
 
 ---
 
-## Step 0.5: 需求验证（防误操作）
+## Step 3: 需求验证（防误操作）
 
 ### 目的
 防止操作错误的需求目录，确保所有后续步骤作用于正确的需求。
@@ -624,9 +626,9 @@ misoperation_protection:
 
   rule_2:
     name: "未确认拦截"
-    condition: "Step 0.5未完成需求确认"
-    action: "禁止进入Step 1"
-    message: "请先完成需求验证(Step 0.5)"
+    condition: "Step 3未完成需求确认"
+    action: "禁止进入 Step 5"
+    message: "请先完成需求验证(Step 3)"
 
   rule_3:
     name: "版本冲突拦截"
@@ -636,13 +638,13 @@ misoperation_protection:
 
 ---
 
-## Step 0.6: 图片分析闸门（强制阻断）
+## Step 4: 图片分析闸门（强制阻断）
 
 ### 目的
 
 **解决 "图片已提取但未AI分析" 的系统性遗漏问题。**
 
-本步骤是一个**闸门（Gate）**：图片分析未完成或未通过校验，**禁止进入 Step 1**。
+本步骤是一个**闸门（Gate）**：图片分析未完成或未通过校验，**禁止进入 Step 5**。
 
 ### 触发条件
 
@@ -766,12 +768,12 @@ step_0_6_analysis:
 - 断言1：{可验证的UI断言}
 - 断言2：{可验证的UI断言}
 
-**关联用例编号**：{Step 4 回填，确保每张图片至少被1条用例引用}
+**关联用例编号**：{Step 9 回填，确保每张图片至少被1条用例引用}
 ```
 
-### 与 Step 4 的联动（图片→用例追溯机制）
+### 与 Step 9 的联动（图片→用例追溯机制）
 
-Step 4 扩展生成**必须参考** `images-content.md` 中的分析结果，并建立**追溯关系**：
+Step 9 扩展生成**必须参考** `images-content.md` 中的分析结果，并建立**追溯关系**：
 
 **生成规则**：
 - PRD图片中的每个字段/按钮 → 至少1条UI验证用例
@@ -801,7 +803,7 @@ image_to_test_case_traceability:
   check_in_step_7:
     item: "图片分析覆盖率检查"
     pass_criteria: "未引用图片数 = 0"
-    action_if_failed: "返回Step 4补充用例"
+    action_if_failed: "返回Step 9补充用例"
 ```
 
 **图片分析结果使用优先级**：
@@ -847,7 +849,7 @@ business_object_identifier:
 
 ---
 
-## Step 1.5: 技术方案分析（强制）
+## Step 6: 技术方案分析（强制）
 
 ### 目的
 解决 **PRD JSON 提取不完整导致 API 内容丢失** 的问题。强制分析技术方案文档，检测 API 相关内容。
@@ -955,7 +957,7 @@ output:
 
 ---
 
-## Step 2: Pattern路由
+## Step 7: Pattern路由
 
 ### 核心原则
 **必须通过 pattern-registry.md 获取路由规则**，禁止直接读取 Pattern 文件。
@@ -986,7 +988,7 @@ pattern_router:
 
 ```yaml
 knowledge_enhanced_routing:
-  trigger: "Step 1.5 注入的 knowledge_context"
+  trigger: "Step 6 注入的 knowledge_context"
 
   risk_level_boost:
     rule: "知识库中标记为 P0 的实体 → 强制加载更多 Risk Pattern"
@@ -1013,7 +1015,7 @@ conflict_resolution:
 
 ---
 
-## Step 3: 风险叠加
+## Step 8: 风险叠加
 
 ### 职责声明
 风险叠加是**强制层**，必须在已有 Pattern 基础上叠加风险场景。
@@ -1024,7 +1026,7 @@ risk_overlay:
   priority_rule: "risk-patterns.md ALWAYS APPLY"
   
   intelligent_matching:
-    step_1: "从 Step 1 提取所有业务对象"
+    step_1: "从 Step 5 提取所有业务对象"
     step_2: "遍历每个业务对象，查找 pattern-registry.md 中匹配的 Risk Pattern"
     step_3: "为每个匹配的 Risk Pattern 生成至少 2 条风险驱动用例"
     step_4: "风险用例标记为 P0 优先级"
@@ -1035,7 +1037,7 @@ risk_overlay:
 ```yaml
 knowledge_defect_driven:
   source: "execution_context.knowledge.defect_patterns"
-  trigger: "Step 3 风险叠加"
+  trigger: "Step 8 风险叠加"
 
   rc_matching:
     action: "根据当前业务实体匹配适用的 Root Cause"
@@ -1086,9 +1088,39 @@ business_object_mapping:
     min_cases: 4
 ```
 
+### 歧义收集（非阻塞，随用例输出）
+
+在风险叠加和扩展生成过程中，同步收集歧义项、待确认项、AI 不理解或有疑虑的内容，不阻塞流程。
+
+```yaml
+ambiguity_collection:
+  trigger: "Step 8 风险叠加 + Step 9 扩展生成全过程"
+  source: "分析 PRD/技术方案/图片/知识层时发现的歧义、待确认、AI不理解项"
+  collection_points:
+    - "PRD 中'等''可能''视情况''适当'等模糊表述"
+    - "未定义的计算公式/字段类型/精度/单位"
+    - "未说明的异常处理路径或错误码"
+    - "未明确的权限/角色/平台边界"
+    - "状态流转缺失的条件说明或转换规则"
+    - "技术方案与 PRD 描述不一致处"
+    - "跨系统交互的超时/重试策略不明确"
+    - "AI 无法理解的业务术语、行业概念、缩写（需人工解释）"
+    - "AI 认为可能理解有误的逻辑判断（需人工确认是否正确）"
+    - "PRD 描述不完整，AI 做了合理假设的部分（需人工验证假设是否正确）"
+  output: "extracted/ambiguities.json"
+  format:
+    - type: "ambiguity（歧义）/ not_understood（不理解）/ needs_confirmation（需确认）"
+    - severity: "blocking / non-blocking"
+    - location: "文档位置/章节"
+    - description: "歧义描述 / AI 不理解的内容 / AI 的理解（待确认）"
+    - impact: "影响范围"
+    - suggestion: "建议确认方式"
+  blocking: false  # 不阻塞后续流程
+```
+
 ---
 
-## Step 4: 扩展生成
+## Step 9: 扩展生成
 
 ### 扩展维度
 ```yaml
@@ -1114,7 +1146,7 @@ expansion_dimensions:
 ```yaml
 knowledge_driven_generation:
   source: "execution_context.knowledge"
-  trigger: "Step 4 扩展生成"
+  trigger: "Step 9 扩展生成"
 
   field_based_expansion:
     action: "使用知识库中的字段定义生成边界值用例"
@@ -1160,6 +1192,11 @@ knowledge_driven_generation:
         - "orderId 为空 → 参数校验"
         - "orderId 不存在 → 404"
         - "无权限订单 → 403"
+
+  ambiguity_from_generation:
+    rule: "生成用例时发现 PRD 未覆盖的场景 → 追加到 ambiguities.json"
+    append_to: "extracted/ambiguities.json"
+    trigger: "用例生成中发现需要人工确认但 PRD 未定义的场景"
 ```
 
 ### 预算检查
@@ -1174,7 +1211,7 @@ budget_check:
 
 ---
 
-## Step 5: 去重规范
+## Step 10: 去重规范
 
 ### 去重规则
 ```yaml
@@ -1206,7 +1243,7 @@ normalize_rules:
 
 ---
 
-## Step 6: 优先级判定
+## Step 11: 优先级判定
 
 ### P0 强制判定规则
 ```yaml
@@ -1244,7 +1281,7 @@ distribution:
 
 ---
 
-## Step 7: 覆盖验证（5项强制校验）
+## Step 12: 覆盖验证（5项强制校验）
 
 ### 校验 1：优先级分布检查
 ```yaml
@@ -1292,7 +1329,7 @@ structured_assertion_check:
 ```yaml
 image_analysis_coverage_check:
   rule: "提取到的每张图片必须被至少1条测试用例引用"
-  input: "extracted/image-usage-report.md（Step 4生成）"
+  input: "extracted/image-usage-report.md（Step 9生成）"
   mandatory:
     - "未引用图片数 = 0（所有图片分析都被用例使用）"
     - "PRD图片 → 至少生成UI验证/功能测试用例"
@@ -1305,7 +1342,7 @@ image_analysis_coverage_check:
   output: "coverage_report 中追加图片覆盖章节"
   on_fail:
     step_1: "列出所有未引用的图片及其分析内容"
-    step_2: "返回 Step 4 补充对应测试用例"
+    step_2: "返回 Step 9 补充对应测试用例"
     step_3: "更新 image-usage-report.md 引用关系"
     max_loops: 3
 ```
@@ -1315,13 +1352,13 @@ image_analysis_coverage_check:
 fallback_rules:
   on_validation_failed:
     step_1: "识别缺失项，记录哪些验证项未通过"
-    step_2: "返回 Step 4 扩展引擎补充缺失用例"
+    step_2: "返回 Step 9 扩展引擎补充缺失用例"
     step_3: "最多循环 3 次，超过则报告警告并继续"
 ```
 
 ---
 
-## Step 8: 输出格式化
+## Step 13: 输出格式化
 
 ### 版本控制（基于日期的新方案）
 
@@ -1415,6 +1452,7 @@ output_formats:
     import_method: "XMind -> 文件 -> 导入 -> Markdown"
     format_spec: "references/schemas/output-schema.md#XMind 思维导图格式"
     critical_rules:
+      - "文件必须以 # 一级标题 开头（XMind中心节点），禁止直接从 ## 二级标题开始"
       - "用例必须使用列表形式: `- TC-XXX：`"
       - "优先级放在用例属性中: `  - **优先级**: P0`"
       - "模块带优先级标签: `## 一、[P0] 模块名`"
@@ -1426,6 +1464,25 @@ output_formats:
     extension: ".xmind"
     generator: "scripts/output/xmind.py"
 ```
+
+### 文件头部（强制）
+
+每个测试用例文件必须以 `# 标题` 开头（XMind 思维导图中心节点），格式如下：
+
+```markdown
+# {需求名} - 测试用例
+
+> 需求目录: {requirements/REQ-XXX-需求名称}
+> 生成日期: {YYYY-MM-DD}
+> 模式: {deep/full/fast}
+
+---
+
+## 一、[P0] 模块名
+...
+```
+
+**禁止直接从 `## 二级标题` 开始**，必须有 `# 一级标题` 作为文件入口。
 
 ### 文件命名规范（强制）
 
@@ -1461,6 +1518,26 @@ versions/2025-04-10-2/test-cases/订单支持更改商品配对信息-xmind.md
 ❌ test-cases-final.md                        (无需求名)
 ```
 
+### 歧义清单输出（非阻塞，内联到用例文件）
+
+Step 13 输出测试用例时，如存在歧义清单则追加到用例文件末尾，作为独立模块。
+清单需按类型分组展示：歧义（ambiguity）、AI 不理解（not_understood）、需确认（needs_confirmation）。
+
+```yaml
+ambiguity_output:
+  condition: "extracted/ambiguities.json 存在且非空"
+  action: |
+    1. 读取 extracted/ambiguities.json
+    2. 按 type 分组：歧义 → AI不理解 → 需确认
+    3. 追加到测试用例文件末尾，作为独立章节（如 "## 十一、歧义问题清单"）
+    4. 格式：AMB-XXX 编号，列表嵌套结构（类型/严重度/位置/问题/影响/建议确认方式）
+    5. AI不理解项标注为"AI 不理解，需人工解答"；需确认项标注为"AI 的理解（待确认）"
+    6. 不使用表格，格式与用例保持一致
+  output_file: "同测试用例文件（如 需求名-xmind.md）"
+  on_empty: "不生成歧义模块，不提示"
+  blocking: false  # 不阻塞流程
+```
+
 ---
 
 ## 强制约束
@@ -1469,15 +1546,15 @@ versions/2025-04-10-2/test-cases/订单支持更改商品配对信息-xmind.md
 |------|------|----------|
 | 约束1 | 必须从 pattern-registry.md 获取路由规则 | 执行失败 |
 | 约束2 | 不允许跳过步骤 | 执行失败 |
-| **约束2.5** | **【新增】Step 1.5 技术方案分析必须执行** | **执行失败** |
-| **约束2.6** | **【新增】Step 0.6 图片分析闸门必须通过** | **执行失败** |
+| **约束2.5** | **【新增】Step 6 技术方案分析必须执行** | **执行失败** |
+| **约束2.6** | **【新增】Step 4 图片分析闸门必须通过** | **执行失败** |
 | 约束3 | Risk Pattern 必须智能匹配 | 执行失败 |
 | 约束4 | 覆盖率验证必须执行 | 执行失败 |
 | 约束5 | Pattern 冲突必须通过 registry 解决 | 执行失败 |
 | 约束6 | 输出文件必须遵循命名规范 | 执行失败 |
 | 约束7 | test-cases/ 目录必须包含 README.md | 警告 |
 | **约束8** | **【新增】检测到API内容时必须加载 api-test-patterns** | **执行失败** |
-| **约束9** | **【新增】Step 9 知识沉淀必须执行** | **执行失败** |
+| **约束9** | **【新增】Step 14 知识沉淀必须执行** | **执行失败** |
 
 ---
 
@@ -1502,7 +1579,7 @@ execution_log:
     ---
 
   example: |
-    === Step 0: 数据提取 ===
+    === Step 2: 数据提取 ===
     [时间] 2026-04-21 14:32:15
     [状态] 已完成
     [输入] 飞书wiki链接: https://upseller.feishu.cn/wiki/xxx
@@ -1531,19 +1608,19 @@ execution_log:
 
 | 步骤 | 必须打印 |
 |------|----------|
-| Step 0 | 文档标题、字数、block数、图片数、提取校验结果 |
-| Step 0.5 | 需求名称、来源、向你确认的对话 |
-| Step 0.6 | 图片总数、分析完成数、images-content.md路径、闸门状态 |
-| Step 1 | 识别的业务对象列表、输入分类结果 |
-| Step 1.5 | 检测到的API数、SQL表数、分类修正结果 |
-| Step 2 | 加载的Pattern文件列表、匹配到的Pattern |
-| Step 3 | 触发的Risk Pattern、生成的风险用例数 |
-| Step 4 | 扩展生成的用例数、预算检查状态、UI断言来源 |
-| Step 5 | 去重前/后数量、规范化完成状态 |
-| Step 6 | P0/P1/P2/P3分布、是否达标 |
-| Step 7 | 5项校验结果（通过/失败项列表，含图片覆盖） |
-| Step 8 | 版本号、输出文件路径、README.md路径 |
-| **Step 9** | **提取的实体清单、新增/变更字段、更新的知识库文件** |
+| Step 2 | 文档标题、字数、block数、图片数、提取校验结果 |
+| Step 3 | 需求名称、来源、向你确认的对话 |
+| Step 4 | 图片总数、分析完成数、images-content.md路径、闸门状态 |
+| Step 5 | 识别的业务对象列表、输入分类结果 |
+| Step 6 | 检测到的API数、SQL表数、分类修正结果 |
+| Step 7 | 加载的Pattern文件列表、匹配到的Pattern |
+| Step 8 | 触发的Risk Pattern、生成的风险用例数、发现的歧义数量、blocking 项数 |
+| Step 9 | 扩展生成的用例数、预算检查状态、UI断言来源 |
+| Step 10 | 去重前/后数量、规范化完成状态 |
+| Step 11 | P0/P1/P2/P3分布、是否达标 |
+| Step 12 | 5项校验结果（通过/失败项列表，含图片覆盖） |
+| Step 13 | 版本号、输出文件路径、README.md路径、歧义清单是否生成 |
+| **Step 14** | **提取的实体清单、新增/变更字段、更新的知识库文件** |
 
 ### 用户可见的输出
 
@@ -1557,63 +1634,64 @@ execution_log:
 
 ## 执行检查清单
 
-### Step 0 数据提取（关键检查点）
+### Step 2 数据提取（关键检查点）
 - [ ] **【强制】Word/PDF文档已提取为Markdown**
 - [ ] **【强制】JSON结构化数据已生成**
 - [ ] **【强制】检测源文档是否包含图片 → 如有则继续以下检查**
 - [ ] **【强制】图片已提取到 extracted/images/ 目录**
 - [ ] **【强制】图片已复制/链接到 output/images/ 目录**
 
-### Step 0.6 图片分析闸门（强制阻断）
+### Step 4 图片分析闸门（强制阻断）
 - [ ] **【强制】AI视觉分析已完成，结果保存到 extracted/images-content.md**
 - [ ] **【强制】界面截图识别出字段、按钮、表单**
 - [ ] **【强制】流程图识别出步骤、分支、异常路径**
 - [ ] **【强制】图片分析数量 >= 实际图片数量**
 - [ ] **【强制】图片分析结果已整合到prd.md或单独可用**
-- [ ] **【闸门】images-content.md 不存在或为空 → 禁止进入 Step 1**
+- [ ] **【闸门】images-content.md 不存在或为空 → 禁止进入 Step 5**
 
-### Step 1-3 分析与路由
-- [ ] Step 1: 输入分类完成？业务对象识别完成？
-- [ ] **Step 1.5: 技术方案分析完成？【强制】**
+### Step 5-8 分析与路由
+- [ ] Step 5: 输入分类完成？业务对象识别完成？
+- [ ] **Step 6: 技术方案分析完成？【强制】**
   - [ ] 技术方案文档已提取？
   - [ ] API定义已识别？（api_definitions）
   - [ ] SQL定义已识别？（sql_definitions）
   - [ ] 分类已修正为Hybrid（如检测到API）？
-- [ ] Step 2: 从 pattern-registry.md 获取路由规则？
+- [ ] Step 7: 从 pattern-registry.md 获取路由规则？
   - [ ] 如为Hybrid类型，同时加载 api-test-patterns + business-test-patterns？
-- [ ] Step 3: Risk Pattern 智能匹配完成？
+- [ ] Step 8: Risk Pattern 智能匹配完成？
 
-### Step 4-6 生成与优化
-- [ ] Step 4: 扩展引擎执行完成？预算检查通过？**【必须参考images-content.md生成UI断言用例】**
+### Step 9-11 生成与优化
+- [ ] Step 9: 扩展引擎执行完成？预算检查通过？**【必须参考images-content.md生成UI断言用例】**
   - [ ] 界面截图中的每个字段/按钮是否生成对应测试用例？
   - [ ] 颜色/状态标识（绿/黄/红）是否有对应验证用例？
   - [ ] 收起/展开交互是否有测试覆盖？
   - [ ] 诊断建议/提示文案是否作为预期结果验证？
-- [ ] Step 5: 去重与规范化完成？
-- [ ] Step 6: 优先级判定完成？分布达标？
+- [ ] **Step 8-9: 歧义问题是否已收集到 extracted/ambiguities.json？**
+- [ ] Step 10: 去重与规范化完成？
+- [ ] Step 11: 优先级判定完成？分布达标？
 
-### Step 7-8 验证与输出
-- [ ] Step 7: 4项覆盖率验证完成？达标？
-- [ ] Step 8: 版本控制完成？
+### Step 12-13 验证与输出
+- [ ] Step 12: 4项覆盖率验证完成？达标？
+- [ ] Step 13: 版本控制完成？
   - [ ] 版本号生成正确（YYYY-MM-DD-N 格式）？
   - [ ] 旧版本已移入 versions/{日期}/？
   - [ ] current/ 目录创建成功？
   - [ ] current/test-cases/ 文件名**不含版本号**？
   - [ ] version-history.md 已更新？
-- [ ] Step 8: 输出文件命名符合规范？
-- [ ] Step 8: current/README.md 已创建？
+- [ ] Step 13: 输出文件命名符合规范？
+- [ ] Step 13: current/README.md 已创建？
 
-### Step 9 知识沉淀（强制 + 自动化）
-- [ ] Step 9: 识别新的业务实体？
-- [ ] Step 9: 识别新的 API 模式？
-- [ ] Step 9: 提取测试数据样本？
-- [ ] Step 9: 更新知识库文件？
-- [ ] Step 9: 生成知识提取报告？
-- [ ] **Step 9 自动化**: 调用 `python scripts/knowledge/distill.py --all --report`
-- [ ] **Step 9 自动化**: 调用 `python scripts/knowledge/index.py --inject`
-- [ ] **Step 9 自动化**: 调用 `python scripts/knowledge/core.py`
+### Step 14 知识沉淀（强制 + 自动化）
+- [ ] Step 14: 识别新的业务实体？
+- [ ] Step 14: 识别新的 API 模式？
+- [ ] Step 14: 提取测试数据样本？
+- [ ] Step 14: 更新知识库文件？
+- [ ] Step 14: 生成知识提取报告？
+- [ ] **Step 14 自动化**: 调用 `python scripts/knowledge/distill.py --all --report`
+- [ ] **Step 14 自动化**: 调用 `python scripts/knowledge/index.py --inject`
+- [ ] **Step 14 自动化**: 调用 `python scripts/knowledge/core.py`
 
-### Step 9 输出校验
+### Step 14 输出校验
 ```yaml
 step_9_validation:
   checks:
@@ -1639,14 +1717,14 @@ step_9_validation:
 6. **error-patterns.md** — 加载错误模式（Level 3）
 7. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
 
-### 知识库上下文注入（Step 1.5 技术方案分析阶段）【核心增强】
+### 知识库上下文注入（Step 6 技术方案分析阶段）【核心增强】
 
 **定位**：知识库不再是"被参考的文档"，而是"注入执行上下文的结构化数据"。AI 在生成用例时直接消费知识库中的字段定义、状态机、业务规则。
 
 ```yaml
 knowledge_base_context_injection:
   vault_path: "knowledgebase/"
-  trigger: "Step 1.5 技术方案分析"
+  trigger: "Step 6 技术方案分析"
 
   step_1_detect_entities:
     source: "prd.json 的 business_objects"
@@ -1716,7 +1794,7 @@ knowledge_base_context_injection:
 
 ### 按需加载（根据输入关键词智能匹配）
 
-在 Step 1 输入分类阶段，分析用户输入的关键词，匹配以下专项测试文档：
+在 Step 5 输入分类阶段，分析用户输入的关键词，匹配以下专项测试文档：
 
 ```yaml
 on_demand_loading:
@@ -1831,7 +1909,7 @@ find . -type f -name "*.tmp" -delete 2>/dev/null
 
 ---
 
-## Step 9: 知识提取（持续学习）
+## Step 14: 知识提取（持续学习）
 
 ### 目的
 
@@ -1839,9 +1917,7 @@ find . -type f -name "*.tmp" -delete 2>/dev/null
 
 ### 触发时机
 
-- Step 8 输出格式化完成后
-- **强制执行，不可跳过**
-- 用户确认测试用例质量可接受后（如用户拒绝则记录原因并跳过）
+- Step 13 输出格式化完成后
 
 ### 提取内容
 
@@ -2092,7 +2168,7 @@ find . -type f -name "*.tmp" -delete 2>/dev/null
 
 ---
 
-## Step 10: 自动归档推送（强制）
+## Step 15: 自动归档推送（强制）
 
 ### 目的
 
@@ -2100,8 +2176,8 @@ find . -type f -name "*.tmp" -delete 2>/dev/null
 
 ### 触发时机
 
-- Step 8 输出格式化完成后
-- Step 9 知识沉淀完成后
+- Step 13 输出格式化完成后
+- Step 14 知识沉淀完成后
 - **强制执行，不可跳过**
 
 ### 执行命令
@@ -2153,4 +2229,4 @@ auto_push_scope:
 - **Risk Pattern 必须智能匹配**
 - **覆盖率验证必须执行（5项强制校验）**
 - **任务完成后必须清理临时数据，不在用户本地保留**
-- **Step 9 知识提取可提升后续生成质量，建议执行**
+- **Step 14 知识提取可提升后续生成质量，建议执行**

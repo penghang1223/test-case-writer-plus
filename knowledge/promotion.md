@@ -10,6 +10,17 @@ source_files:
   - raw-knowledge/01-product/tiktok_promotion_renew_record.md
   - raw-knowledge/01-product/tiktok_promotion_renew_task.md
 version: 1.0
+tags:
+  - knowledge/promotion
+  - module/erp
+  - knowledge/vip
+  - knowledge/subscription
+  - knowledge/crm
+aliases:
+  - 促销模块
+  - Promotion
+  - VIP套餐
+  - 自动延续
 ---
 
 # Promotion 模块知识

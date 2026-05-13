@@ -88,7 +88,7 @@
 
 | 特性 | 说明 |
 |------|------|
-| **11步执行流程** | 从知识注入到知识沉淀，标准化流程（Step -1 ~ Step 9） |
+| **15步执行流程** | 从知识上下文到自动归档推送，标准化流程（Step 1 ~ Step 15） |
 | **Pattern驱动** | 基于19种风险模式、8种API模式、7种业务模式智能生成 |
 | **图片AI分析** | 自动提取PRD截图中的界面元素和流程 |
 | **强制质量校验** | 5项校验确保用例质量 |
@@ -214,7 +214,7 @@ test-case-writer-plus/
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `execution-engine.md` | `test-case-writer-skill/references/system/` | 11步执行流程详细定义 |
+| `execution-engine.md` | `test-case-writer-skill/references/system/` | 15步执行流程详细定义 |
 | `pattern-registry.md` | `test-case-writer-skill/references/system/` | Pattern优先级和冲突解决 |
 | `quality-checks.md` | `test-case-writer-skill/references/quality/` | 5项强制质量校验 |
 
@@ -252,30 +252,32 @@ test-case-writer-plus/
 
 ## 四、核心概念
 
-### 4.1 11步执行流程
+### 4.1 15步执行流程
 
 ```
-输入 → Step -1:知识上下文 → Step0:数据提取 → Step0.5:需求验证 → Step0.6:图片分析闸门
-     → Step1:输入分类 → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成
-     → Step5:去重规范 → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化
-     → Step9:知识沉淀 → 输出测试用例集 + 更新知识库
+输入 → Step 1:知识上下文 → Step 2:数据提取 → Step 3:需求验证 → Step 4:图片分析闸门
+     → Step 5:输入分类 → Step 6:技术方案分析 → Step 7:Pattern路由 → Step 8:风险叠加 → Step 9:扩展生成
+     → Step 10:去重规范 → Step 11:优先级判定 → Step 12:覆盖验证 → Step 13:输出格式化
+     → Step 14:知识沉淀 → Step 15:自动归档推送 → 输出测试用例集 + 更新知识库
 ```
 
 | 步骤 | 名称 | 关键动作 | 输出 |
 |------|------|----------|------|
-| **Step -1** | **知识上下文** | **从Wiki加载相关实体/API/规则** | **knowledge_context, matched_files** |
-| Step 0 | 数据提取 | Word/飞书→Markdown/JSON，图片下载 | extracted/prd.json, extracted/images/ |
-| **Step 0.5** | **需求验证** | **确认需求身份，防误操作** | **验证报告** |
-| **Step 0.6** | **图片分析闸门** | **强制AI视觉分析** | **extracted/images-content.md** |
-| Step 1 | 输入分类 | 识别业务对象、API、状态机 | classification=Hybrid/Business/API |
-| Step 2 | Pattern路由 | 匹配Risk/API/Business Pattern | matched_patterns |
-| Step 3 | 风险叠加 | 应用风险模式生成异常用例 | risk_test_cases |
-| Step 4 | 扩展生成 | 应用API/Business模式 | expanded_cases |
-| Step 5 | 去重规范 | 去重、规范化 | unique_cases |
-| Step 6 | 优先级判定 | 分配P0/P1/P2/P3 | prioritized_cases |
-| Step 7 | 覆盖验证 | 5项强制校验 | coverage_report |
-| Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
-| **Step 9** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report** |
+| **Step 1** | **知识上下文** | **从Wiki加载相关实体/API/规则** | **knowledge_context, matched_files** |
+| Step 2 | 数据提取 | Word/飞书→Markdown/JSON，图片下载 | extracted/prd.json, extracted/images/ |
+| **Step 3** | **需求验证** | **确认需求身份，防误操作** | **验证报告** |
+| **Step 4** | **图片分析闸门** | **强制AI视觉分析** | **extracted/images-content.md** |
+| Step 5 | 输入分类 | 识别业务对象、API、状态机 | classification=Hybrid/Business/API |
+| **Step 6** | **技术方案分析** | **分析技术方案文档，提取API/SQL** | **api-schema.yaml** |
+| Step 7 | Pattern路由 | 匹配Risk/API/Business Pattern | matched_patterns |
+| Step 8 | 风险叠加 | 应用风险模式生成异常用例 | risk_test_cases + **ambiguities.json** |
+| Step 9 | 扩展生成 | 应用API/Business模式 | expanded_cases |
+| Step 10 | 去重规范 | 去重、规范化 | unique_cases |
+| Step 11 | 优先级判定 | 分配P0/P1/P2/P3 | prioritized_cases |
+| Step 12 | 覆盖验证 | 5项强制校验 | coverage_report |
+| Step 13 | 输出格式化 | 多格式输出、版本控制、**歧义清单** | final_output, version_report, ambiguities.md |
+| **Step 14** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report** |
+| **Step 15** | **自动归档推送** | **推送用例到远程仓库** | **git push** |
 
 ### 4.2 Pattern优先级
 
@@ -380,15 +382,15 @@ ls requirements/REQ-XXX-订单功能/extracted/
 # - tech-design/          技术方案提取结果（如有）
 ```
 
-### 5.3 Step 0.5: 需求验证
+### 5.3 Step 3: 需求验证
 
 读取 `extracted/prd.json` 中的 `metadata.title` 和 `metadata.source`，向用户确认需求名称和来源，防止误操作。
 
-### 5.4 Step 0.6: 图片分析闸门
+### 5.4 Step 4: 图片分析闸门
 
 如果源文档包含图片，强制进行AI视觉分析，输出到 `extracted/images-content.md`。未分析不继续。
 
-### 5.5 Step 1-8: 生成测试用例
+### 5.5 Step 5-15: 生成测试用例
 
 数据提取完成后，执行测试用例生成：
 
@@ -397,7 +399,7 @@ ls requirements/REQ-XXX-订单功能/extracted/
 ```
 
 AI自动执行：
-1. 加载 `execution-engine.md` 获取11步流程
+1. 加载 `execution-engine.md` 获取15步流程
 2. 加载 `pattern-registry.md` 获取Pattern路由规则
 3. 读取 `extracted/prd.json` 和 `tech-design.json`
 4. 识别业务对象（Order/Inventory/Payment等）
@@ -634,10 +636,10 @@ knowledgebase/
 
 **知识积累流程**：
 
-1. **Step -1**: 从Wiki加载相关实体和API模式
-2. **Step 2**: 基于实体匹配风险模式
-3. **Step 4**: 使用知识库中的字段定义生成测试数据
-4. **Step 9**: 提取新知识更新知识库
+1. **Step 1**: 从Wiki加载相关实体和API模式
+2. **Step 8**: 基于实体匹配风险模式
+3. **Step 9**: 使用知识库中的字段定义生成测试数据
+4. **Step 14**: 提取新知识更新知识库
 
 ---
 
@@ -831,7 +833,7 @@ CREATE TABLE t_order (...)
 | 文档 | 路径 | 说明 |
 |------|------|------|
 | SKILL.md | test-case-writer-skill/SKILL.md | AI执行入口 |
-| 执行引擎 | test-case-writer-skill/references/system/execution-engine.md | 11步流程 |
+| 执行引擎 | test-case-writer-skill/references/system/execution-engine.md | 15步流程 |
 | Pattern注册中心 | test-case-writer-skill/references/system/pattern-registry.md | Pattern路由 |
 | 风险模式 | test-case-writer-skill/references/patterns/risk-patterns.md | 19种风险模式 |
 | API模式 | test-case-writer-skill/references/patterns/api-test-patterns.md | 8种API模式 |

@@ -27,11 +27,12 @@
 - 禁止使用"Upseller需求"、"飞书文档"等笼统名称
 
 【核心纪律】
-1. 严格遵循 11 步执行流程（Step -1 ~ Step 9），不允许跳过任何步骤。
-2. Step 0.5 需求验证是强制步骤：必须读取 extracted/prd.json 确认需求身份，向用户展示并确认后才继续。
+1. 严格遵循 15 步执行流程（Step 1 ~ Step 15），不允许跳过任何步骤。
+2. Step 3 需求验证是强制步骤：必须读取 extracted/prd.json 确认需求身份，向用户展示并确认后才继续。
 3. 图片处理不可跳过：必须提取内嵌图片到 extracted/images/，进行 AI 视觉分析，输出到 extracted/images-content.md。
 4. Pattern 路由必须通过 pattern-registry.md 获取，禁止硬编码。
-5. Step 7 的 5 项强制校验（优先级分布、风险覆盖、参数覆盖、结构化断言、图片覆盖）必须执行，任一不达标需补充。
+5. Step 12 的 5 项强制校验（优先级分布、风险覆盖、参数覆盖、结构化断言、图片覆盖）必须执行，任一不达标需补充。
+6. 歧义问题清单必须内联到测试用例文件末尾，包含歧义/AI不理解/需确认三类，AMB-XXX 编号，列表格式。
 
 【输入优先级】
 - PRD: extracted/prd.json > extracted/prd.md > input/prd/*.docx

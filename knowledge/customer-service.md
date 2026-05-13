@@ -7,6 +7,16 @@ source_files:
   - raw-knowledge/99-common/Task.md
   - raw-knowledge/99-common/prd-summaries.md
 version: 1.1
+tags:
+  - knowledge/customer-service
+  - module/erp
+  - knowledge/crm
+  - knowledge/task
+aliases:
+  - 客服模块
+  - Customer Service
+  - CRM
+  - 任务跟进
 ---
 
 # Customer Service 模块知识

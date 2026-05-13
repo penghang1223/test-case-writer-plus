@@ -21,30 +21,34 @@ This is a **test case generation skill** for Claude Code, specializing in cross-
 
 ---
 
-## 技能调用流程（9步 + 验证）
+## 技能调用流程（15步）
 
 完整的测试用例生成流程遵循以下步骤：
 
 ```
-输入 → Step -1:知识上下文 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类
-     → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
-     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化 → Step9:知识沉淀
-     → 输出测试用例集 + 更新知识库
+输入 → Step 1:知识上下文 → Step 2:数据提取 → Step 3:需求验证 → Step 4:图片分析闸门
+     → Step 5:输入分类 → Step 6:技术方案分析 → Step 7:Pattern路由 → Step 8:风险叠加 → Step 9:扩展生成
+     → Step 10:去重规范 → Step 11:优先级判定 → Step 12:覆盖验证 → Step 13:输出格式化
+     → Step 14:知识沉淀 → Step 15:自动归档推送 → 输出测试用例集 + 更新知识库
 ```
 
 | 步骤 | 名称 | 职责 | 关键输出 |
 |------|------|------|----------|
-| **Step -1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
-| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片AI分析 | extracted/prd.json, images-content.md |
-| **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
-| Step 1 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
-| Step 2 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
-| Step 3 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases |
-| Step 4 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
-| Step 5 | 去重规范 | 去重、规范化 | unique_cases |
-| Step 6 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
-| Step 7 | 覆盖验证 | 4项强制校验 | coverage_report |
-| Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
+| **Step 1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
+| Step 2 | 数据提取 | Word→Markdown/JSON/YAML，图片下载 | extracted/prd.json, extracted/images/ |
+| **Step 3** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
+| **Step 4** | **图片分析闸门** | **强制AI视觉分析，不分析不继续** | **extracted/images-content.md** |
+| Step 5 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
+| **Step 6** | **技术方案分析** | **分析技术方案文档，提取API/SQL** | **api-schema.yaml** |
+| Step 7 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
+| Step 8 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases + **ambiguities.json** |
+| Step 9 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
+| Step 10 | 去重规范 | 去重、规范化 | unique_cases |
+| Step 11 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
+| Step 12 | 覆盖验证 | 5项强制校验 | coverage_report |
+| Step 13 | 输出格式化 | 多格式输出、版本控制、**歧义清单** | final_output, version_report, ambiguities.md |
+| **Step 14** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report, 更新的实体文件** |
+| **Step 15** | **自动归档推送** | **推送用例到远程仓库** | **git push** |
 
 ### 执行入口
 
@@ -89,7 +93,7 @@ test-case-writer-skill/
 │
 └── references/
     ├── system/                           # 系统核心（P0必须加载）
-    │   ├── execution-engine.md           # 9步执行流程（唯一入口）
+    │   ├── execution-engine.md           # 15步执行流程（唯一入口）
     │   └── pattern-registry.md           # Pattern路由注册中心
     │
     ├── patterns/                         # Pattern层（按优先级加载）
@@ -167,8 +171,8 @@ test-case-writer-skill/
 
 执行时按以下顺序加载文档：
 
-1. **execution-engine.md** — 执行入口，读取9步执行流程
-2. **knowledge/_index.yaml** — 加载模块索引（Step -1）
+1. **execution-engine.md** — 执行入口，读取15步执行流程
+2. **knowledge/_index.yaml** — 加载模块索引（Step 1）
 3. **knowledge/{module}.md** — 加载匹配模块的知识文件
 4. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
 5. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
@@ -181,7 +185,7 @@ test-case-writer-skill/
 12. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
 13. **modes-config.md** — 加载工作模式配置
 
-> **注意**：`knowledgebase/` 保留为历史归档，不再在 Step -1 中自动加载。
+> **注意**：`knowledgebase/` 保留为历史归档，不再在 Step 1 中自动加载。
 
 ---
 
@@ -193,13 +197,13 @@ test-case-writer-skill/
 |------|------|----------|
 | 约束1 | 必须首先加载 execution-engine.md | 执行失败 |
 | 约束2 | 必须从 pattern-registry.md 获取路由规则 | 执行失败 |
-| 约束3 | Step 0.5 需求验证必须执行（防误操作） | 执行失败 |
+| 约束3 | Step 3 需求验证必须执行（防误操作） | 执行失败 |
 | 约束4 | Risk Pattern 必须智能匹配 | 执行失败 |
-| 约束5 | Step 5 去重与规范化是强制步骤 | 执行失败 |
-| **约束6** | **飞书Bot触发时必须执行 Step 0.6 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
-| 约束6 | Step 7 4项覆盖率验证必须执行 | 执行失败 |
-| 约束7 | 输出文件必须遵循命名规范 | 执行失败 |
-| **约束8** | **Step 10 自动归档推送必须执行** | **用例生成后自动推送到 meiyunji-new** |
+| 约束5 | Step 10 去重与规范化是强制步骤 | 执行失败 |
+| **约束6** | **飞书Bot触发时必须执行 Step 4 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
+| 约束7 | Step 12 5项覆盖率验证必须执行 | 执行失败 |
+| 约束8 | 输出文件必须遵循命名规范 | 执行失败 |
+| **约束9** | **Step 15 自动归档推送必须执行** | **用例生成后自动推送到 meiyunji-new** |
 
 ### 关键纪律（按重要性排序）
 
@@ -229,7 +233,7 @@ test-case-writer-skill/
 - 修复命令：`python scripts/fix_missing_image_analysis.py <requirements_dir>`
 - **禁止**设置 `SKIP_IMAGE_GATE=1` 绕过（仅用于调试）
 
-#### 2. Step 0.5 需求验证（强制）
+#### 2. Step 3 需求验证（强制）
 - 读取 extracted/prd.json 确认需求名称
 - 向用户确认当前操作的需求
 - 检查当前目录是否与需求匹配
@@ -245,11 +249,18 @@ test-case-writer-skill/
 - 不允许更改执行顺序
 - 必须从 pattern-registry.md 获取路由
 
-#### 5. Step 10 自动归档推送（强制）
+#### 5. Step 15 自动归档推送（强制）
 - 用例生成完成后**必须**执行 `python scripts/auto_push.py`
 - 确保团队成员可立即从 meiyunji-new 仓库获取最新用例
 - 推送失败时重试一次，仍失败则提示用户手动处理
 - 禁止跳过此步骤
+
+#### 6. 歧义问题清单收集（强制）
+- 在 Step 8 风险叠加 + Step 9 扩展生成全过程中收集歧义/不理解/需确认项
+- 输出时歧义清单**内联到测试用例文件末尾**，作为独立模块（如 `## 十一、歧义问题清单`）
+- 格式：AMB-XXX 编号，列表嵌套结构（类型/严重度/位置/问题/影响/建议确认方式），不使用表格
+- 包含三种类型：歧义（ambiguity）、AI不理解（not_understood）、需确认（needs_confirmation）
+- cc-connect 飞书机器人触发时同样必须执行此流程，不遗漏
 
 ---
 
@@ -318,7 +329,7 @@ test-case-writer-skill/
 
 ### 知识输入优先级
 
-1. **`knowledge/{module}.md`** — Step -1 加载（关键词匹配模块知识）
+1. **`knowledge/{module}.md`** — Step 1 加载（关键词匹配模块知识）
 2. **`knowledge/state-machines/{entity}-states.md`** — 状态机文件
 3. **`knowledge/common.md`** — 通用知识（API 模式、缺陷根因）
 4. **`knowledgebase/`** — 历史归档（手动查阅）
@@ -339,7 +350,7 @@ test-case-writer-skill/
 
 ---
 
-## 4项强制校验（Step 7）
+## 5项强制校验（Step 12）
 
 输出测试用例前必须执行以下校验：
 
@@ -460,22 +471,16 @@ pip install python-docx pyyaml pytesseract pillow requests pandas openpyxl pdfpl
 
 ```bash
 # Word 文档提取（Markdown/JSON/图片）
-python test-case-writer-skill/scripts/extract_docx.py <input.docx> <output_dir>
+python scripts/extractors/docx.py <input.docx> <output_dir>
 
-# 飞书 Wiki 文档提取
-python test-case-writer-skill/scripts/extract_feishu_wiki.py <wiki_url> <output_dir>
-
-# 飞书 docx 文档提取（v2 增强版，支持完整渲染和图片下载）
-python test-case-writer-skill/scripts/extract_feishu_doc_v2.py <docx_url> <output_dir>
+# 飞书 Wiki/Docx 文档提取
+python scripts/extractors/feishu.py <feishu_url> <requirements_dir>
 
 # 技术方案增强提取（API/SQL/表结构识别）
-python test-case-writer-skill/scripts/tech_design_extractor.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
 
 # 生成 XMind 思维导图文件
-python test-case-writer-skill/scripts/xmind_generator.py <input.md> <output.xmind> [--title "标题"]
-
-# 图片提取与 AI 分析模板生成
-python test-case-writer-skill/scripts/extract_images.py <input_dir> <output_dir>
+python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 ```
 
 ### 创建新需求工作区
@@ -597,7 +602,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 ### 关键执行纪律
 
 1. **不要直接读取 Pattern 文件** — 必须通过 pattern-registry.md 路由
-2. **Step 0.5 需求验证是强制步骤** — 不确认不继续
+2. **Step 3 需求验证是强制步骤** — 不确认不继续
 3. **AI视觉分析优先于OCR** — PRD图片必须使用AI视觉分析
 4. **技术方案文档必须同时参考** — 存在tech-design时必须参考
 5. **严格遵循文件命名规范** — 版本号+格式标识必须包含
@@ -606,7 +611,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 
 | 错误场景 | 后果 | 预防措施 |
 |----------|------|----------|
-| 操作了错误的需求 | 生成错误需求的用例 | Step 0.5 强制确认需求身份 |
+| 操作了错误的需求 | 生成错误需求的用例 | Step 3 强制确认需求身份 |
 | **忘记提取图片** | 遗漏界面元素测试场景 | 强制检查extracted/images/目录 |
 | **图片未进行AI分析** | 无法识别界面字段和流程 | 强制输出images-content.md |
 | **图片位置错误** | 引用失效、无法查看 | 验证output/images/可访问 |
@@ -624,7 +629,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 4. 生成的测试用例缺少界面元素验证
 
 **解决方案**（已更新到流程）：
-1. **新增检查点**：Step 0 增加3个图片处理强制检查点
+1. **新增检查点**：Step 4 增加3个图片处理强制检查点
 2. **新增文档**：`test-case-writer-skill/references/guides/image-extraction-guide.md`
 3. **图片提取**：由 `extract_docx.py` 在文档提取时自动完成内嵌图片提取
 4. **更新检查清单**：执行检查清单增加8项图片相关检查
@@ -666,8 +671,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 6. **code-review-buddy** - AI 代码审查
 
 ### 自动重启机制
-- **启动**: `scripts/cc-connect-auto-restart.bat`
-- **监控**: `scripts/monitor-cc-connect.bat`
+- **启动**: `scripts/cc-connect-quick-start.bat`
 - **停止**: `scripts/stop-cc-connect.bat`
 
 ### 使用方式
@@ -704,7 +708,7 @@ AI在长会话或跨会话时，可能使用过旧的文件内容，因为：
 ```
 ## 2026-04-28 15:30 | USER | EDIT
 **文件**: `references/system/execution-engine.md`
-**摘要**: 在Step 7中新增第5项校验
+**摘要**: 在Step 12中新增第5项校验
 ```
 
 **用户记录改动的快捷方式**：
@@ -734,7 +738,7 @@ python scripts/log_change.py CLAUDE.md "修正版本号格式"
 | OpenClaw 飞书官方插件 | ❌ 不可用 | 未安装 OpenClaw MCP 服务器，项目中无相关集成代码 |
 | `extract_images.py` 独立脚本 | ⚠️ 暂不存在 | 图片提取由 `extract_docx.py` 在文档提取时自动完成，无需单独调用 |
 
-> **提示**：如果你在飞书中使用，直接发送飞书文档链接即可触发完整的 9 步用例生成流程，生成结果会通过 cc-connect 返回到聊天窗口。
+> **提示**：如果你在飞书中使用，直接发送飞书文档链接即可触发完整的 15 步用例生成流程，生成结果会通过 cc-connect 返回到聊天窗口。
 
 ---
 
@@ -744,7 +748,7 @@ python scripts/log_change.py CLAUDE.md "修正版本号格式"
 |------|------|----------|
 | 2026-04-16 | v2.4 | **修正当前能力边界**：明确 OpenClaw 不可用、cc-connect 已可用、`extract_images.py` 由 `extract_docx.py` 替代；同步修正 SKILL.md 主入口 |
 | 2025-04-14 | v2.2 | **补全所有文件引用**：新增tech_design_extractor.py、xmind_generator.py、assets/模板、完整知识库结构、9个专业领域测试目录 |
-| 2025-04-13 | v2.1 | **强化图片处理流程**：新增image-extraction-guide.md、extract_images.py脚本、Step 0增加3个图片处理强制检查点 |
+| 2025-04-13 | v2.1 | **强化图片处理流程**：新增image-extraction-guide.md、extract_images.py脚本、Step 4增加3个图片处理强制检查点 |
 | 2025-04-13 | v2.0 | 补充完整文档架构，新增rules/、完整schemas/、quality/目录 |
-| 2025-04-10 | v1.1 | 新增Step 0.5需求验证，AI视觉分析作为主方案 |
-| 2025-04-10 | v1.0 | 初始版本，9步执行流程 |
+| 2025-04-10 | v1.1 | 新增Step 3需求验证，AI视觉分析作为主方案 |
+| 2025-04-10 | v1.0 | 初始版本，15步执行流程 |

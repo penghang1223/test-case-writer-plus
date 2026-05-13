@@ -9,6 +9,17 @@ source_files:
   - raw-knowledge/07-finance/（新增扫描）
   - requirements/REQ-012-财务记账应收应付/extracted/prd.md
 version: 1.2
+tags:
+  - knowledge/finance
+  - module/erp
+  - knowledge/invoice
+  - knowledge/reconciliation
+aliases:
+  - 财务模块
+  - Finance
+  - 税务合规
+  - 对账
+  - 利润
 ---
 
 # Finance 模块知识

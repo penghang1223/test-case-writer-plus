@@ -31,6 +31,19 @@ source_files:
   - raw-knowledge/01-product/新增-Walmart新平台对接.md
   - raw-knowledge/01-product/新增-搬家认领到Shopee保留折扣价.md
 version: 1.2
+tags:
+  - knowledge/product
+  - module/erp
+  - knowledge/mercado-libre
+  - knowledge/shopee
+  - knowledge/catalog
+aliases:
+  - 产品模块
+  - Product
+  - 商品管理
+  - SKU
+  - 美客多
+  - 刊登管理
 ---
 
 # Product 模块知识
@@ -254,7 +267,7 @@ version: 1.2
 
 ## 2. 状态机
 
-详见 [state-machines/product-states.md](state-machines/product-states.md)
+详见 [[state-machines/product-states|产品状态机]]
 
 **Product 核心状态**：草稿 → 待审核 → 已上架（在线） → 已下架 → 已删除
 

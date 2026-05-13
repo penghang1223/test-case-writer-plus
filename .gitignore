@@ -11,4 +11,3 @@ test-case-writer-skill/auth_url.txt
 # 不上传的目录
 input/
 knowledgebase/
-requirements/

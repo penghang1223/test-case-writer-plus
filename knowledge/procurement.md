@@ -6,6 +6,15 @@ source_files:
   - raw-knowledge/03-procurement/Procurement.md
   - raw-knowledge/03-procurement/*.md
 version: 1.2
+tags:
+  - knowledge/procurement
+  - module/erp
+  - knowledge/purchase-order
+aliases:
+  - 采购模块
+  - Procurement
+  - 采购单
+  - 入库管理
 ---
 
 # Procurement 模块知识

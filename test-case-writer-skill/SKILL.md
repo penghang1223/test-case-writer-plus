@@ -150,15 +150,16 @@ step_0_data_extraction:
 
 ---
 
-## 执行流程（9步+验证：Step 0-8）
+## 执行流程（15步）
 
 ```
-知识层加载(Step -1) → 输入 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类 → Step2:Pattern路由
-     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范 → Step6:优先级判定
-     → Step7:覆盖验证 → Step8:输出格式化 → 输出测试用例集
+Step 1:知识上下文 → Step 2:数据提取 → Step 3:需求验证 → Step 4:图片分析闸门
+     → Step 5:输入分类 → Step 6:技术方案分析 → Step 7:Pattern路由 → Step 8:风险叠加 → Step 9:扩展生成
+     → Step 10:去重规范 → Step 11:优先级判定 → Step 12:覆盖验证 → Step 13:输出格式化
+     → Step 14:知识沉淀 → Step 15:自动归档推送 → 输出测试用例集 + 更新知识库
 ```
 
-> ⚠️ **关键改进**：新增 **Step 0.5 需求验证**，防止操作错误需求目录
+> ⚠️ **关键特性**：内置歧义问题清单收集 + 内联输出，cc-connect 飞书机器人触发时同样不遗漏
 
 ### 执行前检查清单（必须完成）
 
@@ -242,8 +243,16 @@ ai_vision_analysis:
 
 生成 XMind 格式时，**必须使用列表形式**，不要用标题形式：
 
-**正确格式（列表形式）**：
+**完整文件结构**：
 ```markdown
+# {需求名} - 测试用例
+
+> 需求目录: {requirements/REQ-XXX-需求名称}
+> 生成日期: {YYYY-MM-DD}
+> 模式: {deep/full/fast}
+
+---
+
 ## 一、[P0] 模块名
 
 ### 1.1 子模块名
@@ -278,7 +287,7 @@ ai_vision_analysis:
 执行时按以下顺序加载文档：
 
 1. **execution-engine.md** — 执行入口，读取执行流程
-2. **knowledge/_index.yaml** — 加载模块索引（Step -1 知识上下文）
+2. **knowledge/_index.yaml** — 加载模块索引（Step 1 知识上下文）
 3. **knowledge/{module}.md** — 加载匹配模块的知识文件（按 PRD 关键词匹配）
 4. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
 5. **pattern-registry.md** — 获取 Pattern 路由和冲突解决规则
@@ -440,10 +449,10 @@ demand_verification_mandatory:
 
 1. **执行入口**：必须首先加载 execution-engine.md，不允许其他入口
 2. **Pattern 路由**：必须通过 pattern-registry.md 获取路由规则，禁止硬编码
-3. **图片处理**：Step 0 必须完成图片提取和AI视觉分析，**不可跳过**
-4. **风险匹配**：Step3 必须根据业务对象智能匹配 Risk Pattern
-5. **质量保障**：Step5 去重与规范化是强制步骤
-6. **覆盖验证**：Step7 4项强制校验必须执行，不达标必须返回补充（最多 3 次）
+3. **图片处理**：Step 4 图片分析闸门必须通过，不可跳过
+4. **风险匹配**：Step 8 必须根据业务对象智能匹配 Risk Pattern
+5. **质量保障**：Step 10 去重与规范化是强制步骤
+6. **覆盖验证**：Step 12 5项强制校验必须执行，不达标必须返回补充（最多 3 次）
 
 ---
 
@@ -504,7 +513,7 @@ step_1_data_extraction:
 
 step_2_test_generation:
   - 读取 "extracted/prd.json"
-  - 执行 9-step 测试用例生成流程
+  - 执行 15-step 测试用例生成流程
   - 输出到: "output/test-cases/订单功能-测试用例.md"
 ```
 
@@ -523,7 +532,7 @@ step_2_test_generation:
    - **参考文档**：`references/guides/image-extraction-guide.md`
    - ⚠️ **这是最容易遗漏的步骤，必须严格检查**
 
-2. **必须先执行 Step 0.5 需求验证**
+2. **必须先执行 Step 3 需求验证**
    - 读取 extracted/prd.json 确认需求名称
    - 向用户确认当前操作的需求
    - 检查当前目录是否与需求匹配
@@ -538,7 +547,7 @@ step_2_test_generation:
 4. **严格按执行流程**
    - 必须首先加载 execution-engine.md
    - 不允许跳过任何步骤，不允许更改执行顺序
-   - Step 0.5 需求验证是强制步骤
+   - Step 3 需求验证是强制步骤
 
 5. **数据提取完整性**
    - 优先从 `extracted/prd.json` 读取结构化输入
@@ -549,7 +558,7 @@ step_2_test_generation:
 
 | 错误场景 | 后果 | 预防措施 |
 |----------|------|----------|
-| 操作了错误的需求 | 生成错误需求的用例 | Step 0.5 强制确认需求身份 |
+| 操作了错误的需求 | 生成错误需求的用例 | Step 3 强制确认需求身份 |
 | **忘记提取图片** | 遗漏界面元素测试场景 | 强制检查extracted/images/目录 |
 | **图片未进行AI分析** | 无法识别界面字段和流程 | 强制输出images-content.md |
 | **图片位置错误** | 引用失效、无法查看 | 验证output/images/可访问 |
@@ -586,5 +595,6 @@ step_2_test_generation:
 |------|------|----------|
 | 2025-04-14 | v1.3 | **补全所有文件引用**：新增tech_design_extractor.py、xmind_generator.py、assets/模板库、完整知识库结构、平台规则faq.md |
 | 2025-04-13 | v1.2 | 补充完整Pattern体系（risk/api/business/error）、新增rules/引擎目录、完善schemas/和quality/ |
-| 2025-04-10 | v1.1 | 新增Step 0.5需求验证，AI视觉分析作为主方案 |
-| 2025-04-10 | v1.0 | 初始版本，9步执行流程 |
+| 2026-05-13 | v1.4 | **统一15步编号**：Step -1/0/0.5/0.6/1~9 → Step 1~15；新增歧义清单收集输出；修正输出文件头部规范；cc-connect 歧义流程不遗漏 |
+| 2025-04-10 | v1.1 | 新增Step 3需求验证，AI视觉分析作为主方案 |
+| 2025-04-10 | v1.0 | 初始版本，15步执行流程 |

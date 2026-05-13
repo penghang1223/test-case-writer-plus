@@ -1,0 +1,8 @@
+{
+  "strictLineBreaks": false,
+  "showFrontmatter": true,
+  "showLineNumber": true,
+  "foldHeading": true,
+  "foldIndent": true,
+  "propertiesInDocument": "source"
+}

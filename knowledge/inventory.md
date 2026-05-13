@@ -9,6 +9,16 @@ source_files:
   - raw-knowledge/04-inventory/Warehouse.md
   - raw-knowledge/04-inventory/warehouse-thirdparty.md
 version: 2.0
+tags:
+  - knowledge/inventory
+  - knowledge/warehouse
+  - knowledge/stock
+  - module/erp
+aliases:
+  - 库存模块
+  - Inventory
+  - 仓库管理
+  - 库存流水
 ---
 
 # Inventory 模块知识
@@ -121,19 +131,46 @@ version: 2.0
 
 ### 1.7 ComboSkuInventory（组合商品库存）
 
-**定义**：由多个子SKU组成的组合商品的库存计算逻辑。
+**定义**：由多个子SKU组成的组合商品的库存计算逻辑。组合SKU没有独立物理库存，实时从子SKU推算。
+
+**数据标识**：`is_group` 字段区分组合与非组合SKU。`is_group=0` 非组合，`is_group=1` 组合。仓库SKU计数仅统计 `is_group=0` 的条目。
 
 **计算规则**：
 - [COMBO-CALC-001] 按子商品比例循环计算，取最小总库存的子商品决定组合商品库存
 - [COMBO-CALC-002] 部分子商品总库存不够分配则组合总库存为0
 
-**示例**：
+**核心公式（比例最小值法）**：
 ```
-组合SKU-A = 子SKU-1(需2个) + 子SKU-2(需3个)
-子SKU-1库存=10, 子SKU-2库存=6
-计算: min(10/2, 6/3) = min(5, 2) = 2
-组合SKU-A可分配库存=2
+For each child SKU i:
+    candidate_total = child_totalQty / child_ratio_i
+    candidate_available = child_availableQty / child_ratio_i
+
+combo_totalQty = min(all candidate_totals)
+combo_availableQty = available of the child with minimum candidate_total
+combo_occupiedQty = occupied of the child with minimum candidate_total
 ```
+
+**计算示例**：
+```
+组合SKU-A = 子SKU-1(需3件) + 子SKU-2(需1件)
+
+子SKU-1: total=129640, available=129572, occupied=22
+子SKU-2: total=5515, available=5515, occupied=0
+
+迭代1(子SKU-1): candidate = 129640/3 = 43213
+迭代2(子SKU-2): candidate = 5515/1 = 5515 → 瓶颈
+
+结果: 组合SKU-A total=5515, available=5515, occupied=7
+```
+
+**订单操作对组合商品的影响**：
+- 占用(occupy)：校验组合库存充足后，实际占用子SKU库存（`t_order_item_stock_` 存子SKU ID）
+- 释放(release)：操作子SKU记录
+- 扣减(deduct)：操作子SKU记录
+- 出库校验：实时计算 `min(child_available/ratio)` 验证
+- 入库后刷新：检查入库SKU是否为某组合的子SKU，若是则重新尝试缺货订单的库存占用
+
+**同步数据标识**：队列表 `t_inventory_message_push` 中 `is_group` 字段标记同步是否涉及组合SKU。
 
 ### 1.8 LowStockAlert（低库存预警）
 
@@ -189,7 +226,7 @@ UP可用库存 = 三方仓现有库存 - 三方仓不可用 - UP占用库存 - �
 
 ## 2. 状态机
 
-库存没有传统的"状态"，而是通过操作事件产生变更。详见 [state-machines/inventory-states.md](state-machines/inventory-states.md)
+库存没有传统的"状态"，而是通过操作事件产生变更。详见 [[state-machines/inventory-states|库存状态机]]
 
 **子实体状态机汇总**：
 | 实体 | 状态 | 说明 |
@@ -261,9 +298,101 @@ UP可用库存 = 三方仓现有库存 - 三方仓不可用 - UP占用库存 - �
 | RC-INV-012 | 三方仓定时同步导致超卖 | 扣减时序差异 | P0 |
 | RC-INV-013 | 删除仓库后脏数据 | operate_record表流水未清理 | P1 |
 
-## 5. 并发与边界场景
+## 5. 库存同步数据流
 
-### 5.1 库存同步Kafka死锁
+### 5.1 同步推送链路（变更→平台）
+
+```
+1. 库存变更（订单/采购/手动编辑）
+   → 生成流水记录 t_warehouse_sku_operate_record
+
+2. 流水推入队列表 t_inventory_push_queue
+   去重：同 shopId + productId + variantId + skuId
+
+3. 定时任务 InventoryPushJobHandler（每20s）
+   - 查询 status=0（未消费）记录
+   - 去重：同 shopId/productId/variantId 未在 status=2
+   - status 0→2（处理中），发送 Kafka
+
+4. Kafka 发送成功: status 2→1（已消费）
+   发送失败: status 2→0（回退，下轮重试）
+
+5. Kafka 消费者：200批/80子线程
+   - 按 skuId 分组避免重复平台更新
+   - 检查最新流水ID，已处理且未失败则跳过
+   - 创建/更新 t_inventory_push_record + detail
+   - 调用平台API
+
+6. 平台API成功: record status 0→1
+   失败: record status 0→2
+```
+
+**关键表**：
+| 表名 | 作用 |
+|------|------|
+| t_warehouse_sku_operate_record | 库存变更流水 |
+| t_inventory_push_queue | 同步消息队列 |
+| t_inventory_push_record | 同步主记录（puid+skuId+shopId+productId+variantId） |
+| t_inventory_push_record_detail | 同步明细 |
+| t_inventory_message_push | 消息推送表（含 is_group 字段） |
+
+### 5.2 同步触发节点
+
+| 触发方式 | 说明 |
+|----------|------|
+| 库存流水变更（自动） | 子SKU库存变化生成流水，触发同步管道 |
+| 基础规则保存/修改 | 全量同步所有在线商品 |
+| 高级规则保存并启用 | 仅同步规则筛选范围内的SKU |
+| 手动按店铺同步 | 用户选择店铺触发 |
+| 订单同步创建配对 | 应触发库存同步（已知问题：曾未触发） |
+| 组合商品特定 | 子SKU库存变化影响组合计算值，组合的配对平台商品被同步 |
+
+**频率限制**：基础规则和高级规则同步任务不允许并行，触发间隔≥2小时。多条高级规则可同时触发。
+
+### 5.3 同步规则与公式
+
+**基础规则**：
+- 同步类型：按可用库存(AVAILABLE_STOCK) / 按现有库存(EXISTING_STOCK)
+- 仓库映射：UpSeller仓库→平台仓库
+- 安全库存：固定值(1-99999) 或 基于低库存设置
+- 低于安全库存处理：转为售罄(sync 0) / 下架商品 / 不处理
+
+**安全库存计算（按仓库方案）**：
+```
+For each warehouse:
+  if warehouse_available < warehouse_low_stock:
+    warehouse_contribution = 0
+  else:
+    warehouse_contribution = warehouse_available
+
+sync_quantity = sum(all warehouse_contributions)
+```
+
+**高级规则**（需VIP2+）：
+- 最多20条/用户，优先级数值越小越高
+- 支持：不同步、安全库存、最大/最小同步数、区间同步（最多10区间）
+- 按店铺+SKU筛选（每条规则最多500 SKU）
+- 规则条件不可重叠
+- 区间同步公式：不同库存范围应用比例或固定值，比例默认向下取整
+
+### 5.4 平台同步限制
+
+| 平台 | 限制 | 说明 |
+|------|------|------|
+| TikTok | 上限99999 | 超过则发送99999 |
+| Shopee | 库存≥活动预留库存 | 否则同步失败 |
+| TikTok | variation_id ≠ productId | 所有商品存于variation表 |
+| Mercado | UP商品映射多个ITEM | 已重构为UP维度配对 |
+
+### 5.5 组合商品同步计算
+
+子SKU库存变化时，同步管道重新计算组合库存：
+1. 子SKU流水变更 → 队列记录（is_group=1）
+2. 消费者取出 → 按比例最小值法重算组合可用库存
+3. 应用同步规则（安全库存、区间等）
+4. 调用平台API更新在线商品
+
+## 6. 并发与边界场景
 
 - **现象**：t_inventory_message_push表唯一索引并发插入导致死锁
 - **根因**：多个消费者同时处理同一SKU的同步消息

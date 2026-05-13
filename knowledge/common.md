@@ -13,6 +13,16 @@ source_files:
   - raw-knowledge/99-common/发布流程.md
   - raw-knowledge/99-common/antu-apis.md
 version: 1.2
+tags:
+  - knowledge/common
+  - module/erp
+  - knowledge/api
+  - knowledge/defect-root-cause
+aliases:
+  - 通用知识
+  - Common
+  - API规范
+  - 缺陷根因
 ---
 
 # Common 通用知识

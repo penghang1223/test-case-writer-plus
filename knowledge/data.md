@@ -6,6 +6,16 @@ source_files:
   - raw-knowledge/01-product/Product.md
   - raw-knowledge/99-common/prd-summaries.md
 version: 1.1
+tags:
+  - knowledge/data
+  - module/erp
+  - knowledge/report
+  - knowledge/analytics
+aliases:
+  - 数据模块
+  - Data
+  - 报表
+  - AI诊断
 ---
 
 # Data 模块知识
