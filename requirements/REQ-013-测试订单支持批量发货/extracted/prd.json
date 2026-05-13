@@ -1,0 +1,17 @@
+{
+  "metadata": {
+    "title": "订单支持批量发货",
+    "source": "manual",
+    "created_at": "2026-05-13"
+  },
+  "objective": "提升仓库操作效率，支持批量发货",
+  "business_objects": ["Order"],
+  "operations": ["批量发货", "发货结果查询"],
+  "business_rules": [
+    "只有状态为已审核的订单才能发货",
+    "批量发货支持部分成功",
+    "失败订单不影响成功发货",
+    "发货操作需记录操作日志"
+  ],
+  "roles": ["仓库管理员", "普通客服"]
+}

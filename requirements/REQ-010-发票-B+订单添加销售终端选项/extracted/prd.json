@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "source": "https://upseller.feishu.cn/wiki/LXJUwpcdsi36R7kfAiWcDITlnae?from=from_copylink",
+    "title": "【发票-B+】订单添加“销售终端‘选项",
+    "version": "1.0",
+    "author": "feishu-doc-extractor-v4",
+    "doc_type": "prd",
+    "extracted_at": "2026-05-08T09:39:41.329357",
+    "platform": "feishu"
+  },
+  "sections": [
+    {
+      "level": 1,
+      "title": "文档内容",
+      "content": "| 文档版本 | 产品 | 研发 | 测试 | 修改内容 | 修改时间 | 1.0 | 边缘 |  |  |  | 2026-04-21 |\n文档版本\n\n产品 \n\n研发 \n\n测试\n\n修改内容\n\n修改时间\n\n1.0 \n\n边缘\n\n2026-04-21"
+    },
+    {
+      "level": 2,
+      "title": "一、项目背景",
+      "content": ""
+    },
+    {
+      "level": 1,
+      "title": "背景介绍",
+      "content": "目前有用户反馈了发票买家/接受方为CNPJ的时候，因为买家是转售方，这个时候IPI不应该计入ICMS的税基进行计算ICMS的税额，所以需要在系统中增加销售终端的选项，来判断买家是转售方还是最终消费者，以及对应的XML字段的变动相关规则。\n\n如果买家是企业且为了再次销售或生产，为了避免“税上加税（双重征税）”，IPI 不属于 ICMS 的计税范畴。\n\n如果买家是最终消费者（即这笔交易是该商品流通环节的终点），那么 IPI 就被视为商品总成本的一部分，必须计入 ICMS 基数。\n\n![feishu_VxdSdTpzbo1x.png](images/feishu/feishu_VxdSdTpzbo1x.png)\n\n目前48460用户在导入采购发票之后进行采购退票，由于开采购退票的公司使用simple税种退票IPI是纳入ICMS计算并且不能单独列IPI税费，此时采购发票的ICMS是不包含IPI，但是采购退票的退票中ICMS是包含IPI，需要增加一个其他附加费用的编辑展示，并且退票的时候选择销售终端为0，允许用户手动编辑其他附加费（把IPI纳入其他附加费用）用并备注说明\n\n采购发票的key35260305388725000384550110003576561681581304\nXML文件：\n\n[附件: 35260305388725000384550110003576561681581304-NFe.xml]\n\n开具的采购退票的key：42260359995566000143550030000057871699073101\nXML文件：\n\n[附件: 42260359995566000143550030000057871699073101.xml]\n\n![feishu_A2MXd5lEloKW.png](images/feishu/feishu_A2MXd5lEloKW.png)\n\n正确的退票文件\n\n[附件: Leandro发票 Gmail - Chamado nº_ #0326-009764 ref. Customer Success - SAC - Lojista - Clique e Resolve - Buba e Buba Care.pdf]"
+    },
+    {
+      "level": 2,
+      "title": "二、需求说明",
+      "content": ""
+    },
+    {
+      "level": 2,
+      "title": "订单增加“销售终端”设置（只有BR,US站点）",
+      "content": "1）订单详情中，当收件人地址中“州税号（IE）”字段有值的时候，下方展示消费终端字段，以及编辑按钮\n\n- Consumidor fina字段的值：订单创建默认是Final Consumer，\n- 如果创建手工单取消勾选“Consumidor fina”或者订单手动编辑选择了“Resale or Industrial use”的时候；Consumidor fina字段的值展示Resale or Industrial use\n![feishu_DFukdE6mooon.png](images/feishu/feishu_DFukdE6mooon.png)\n\n2）创建，编辑手工单页面，当收件人信息中勾选了“需要开票（NF-E）”，且Tax number类型选择CNPJ的时候，下方展示“Consumidor final”选项\n\n- “Consumidor final”选项默认是勾选状态，此时Consumidor fina字段的值为：Final Consumer\n- “Consumidor final”选项取消勾选时，此时Consumidor fina字段的值为：Resale or Industrial use\n![feishu_FYyvd6ox8oZR.png](images/feishu/feishu_FYyvd6ox8oZR.png)"
+    },
+    {
+      "level": 2,
+      "title": "不同的销售终端影响",
+      "content": "[嵌入表格]\n\n说明：\n\n1. <ICMSUFDest> 的设立依据是巴西宪法修正案 EC 87/2015。该法律规定，如果货物卖给外州的最终用户，为了平衡各州之间的税收，卖家需要计算并支付出发州和到达州之间的税率差。\n- 逻辑： 如果 indFinal = 0，说明买家还会把这件商品再次销售。\n- 税务处理： 在这种情况下，买家（转售商）在以后卖出商品时会自行缴纳 ICMS。因此，作为卖家的你，不需要在当前这一步替目的地州预扣这笔税款。\n1. 只有满足以下“三合一”条件，才拼装 <ICMSUFDest>：\n只有当 XML 同时满足以下三个条件时，该节点才是强制性的：\n\n- 跨州交易： idDest = 2 (Operação interestadual)。\n- 终端消费者： indFinal = 1 (Consumidor final)。\n- 非 ICMS 纳税人： indIEDest = 9 (Não Contribuinte)。\n### 2.1 simple发票的ICMS计算调整：\n\n参考文档：\n\n[嵌入表格]\n\n### 2.2 simple发票的Total计算验证\n\n[嵌入表格]\n\n### 2.3 Normal发票的ICMS计算调整：\n\n[嵌入表格]\n\n### 2.4 Normal发票的Total计算验证\n\n[嵌入表格]"
+    },
+    {
+      "level": 2,
+      "title": "",
+      "content": ""
+    },
+    {
+      "level": 2,
+      "title": "在采购发票点击退票的弹窗中增加“其他信息补充”模块",
+      "content": "其中包含：销售终端，其他费用金额，发票备注3个字段，具体解释内容如下\n\n![feishu_AF63dfB3Gozn.png](images/feishu/feishu_AF63dfB3Gozn.png)\n\n| 字段 | 说明 | 对应xml字段 | 图片说明 | 销售终端 | 必填，根据采购发票的indFinal的值，默认选择对应的选项，允许用户修改例如采购发票的indFinal=0，则退票的销售终端默认选择“转售或工业化交易”采购发票的indFinal=1，则退票的销售终端默认选择“销售最终消费者” | indFinal |  | 其他费用金额 | 非必填，未填写默认为0，填写最多13位整数，小数位2个填写的值会展示在xml的total节点下vOutro字段中，并更新vNF值的计算结果Danfe中OUTRAS DESPESAS字段 | vOutro |  | 发票备注 | 非必填，未填写默认为空，不展示此字段填写最多5000字，不限制填文字格式填写的值会展示在infAdic节点下infCpl字段中Danfe中Inf. Contribuinte字段备注与现有税种备注，先展示此处填写的内容 | infCpl |  |\n字段\n\n说明\n\n对应xml字段\n\n图片说明\n\n销售终端\n\n- 必填，根据采购发票的indFinal的值，默认选择对应的选项，允许用户修改\n- 例如采购发票的indFinal=0，则退票的销售终端默认选择“转售或工业化交易”\n- 采购发票的indFinal=1，则退票的销售终端默认选择“销售最终消费者”\nindFinal\n\n![feishu_TOtddfNAOoht.png](images/feishu/feishu_TOtddfNAOoht.png)\n\n其他费用金额\n\n- 非必填，未填写默认为0，\n- 填写最多13位整数，小数位2个\n- 填写的值会展示在xml的total节点下vOutro字段中，并更新vNF值的计算结果\n- Danfe中OUTRAS DESPESAS字段\nvOutro\n\n![feishu_OOSTdvPLco3k.png](images/feishu/feishu_OOSTdvPLco3k.png)\n\n![feishu_DRUqd5PH2ozF.png](images/feishu/feishu_DRUqd5PH2ozF.png)\n\n发票备注\n\n- 非必填，未填写默认为空，不展示此字段\n- 填写最多5000字，不限制填文字格式\n- 填写的值会展示在infAdic节点下infCpl字段中\n- Danfe中Inf. Contribuinte字段\n- 备注与现有税种备注，先展示此处填写的内容\ninfCpl\n\n![feishu_SzGCduvQMoMQ.png](images/feishu/feishu_SzGCduvQMoMQ.png)\n\n![feishu_SHaMdeeLGoK4.png](images/feishu/feishu_SHaMdeeLGoK4.png)"
+    },
+    {
+      "level": 2,
+      "title": "历史数据的处理",
+      "content": "历史数据的处理：上线后近期订单以及新增/编辑手工单都会展示“销售终端”字段。\n\n历史数据：\n\n功能上线后：当前所有采购发票中—已导入的发票点击“退票”操作后的弹窗均展示新增的“其他信息补充”模块"
+    },
+    {
+      "level": 1,
+      "title": "操作日志",
+      "content": "| 功能名称 | 一级模块 | 二级/三级模块 | 数据编码 | 操作 | 操作详情 | 操作页面入口 | 创建手工单 | 订单 | 手工订单 | 订单号 | 创建 | 创建 :[店铺:{store name};手工订单:{orderid};销售终端：{最终消费者/转售}；创建成功] | 创建手工单，且修改销售终端的值 | 编辑手工单 | 订单 | 手工订单 | 订单号 | 编辑 | 编辑 :[店铺:{store name};手工订单:{orderid};销售终端：{最终消费者/转售}；编辑成功] | 编辑手工单，且修改销售终端的值 | 订单详情 | 订单 | 订单处理 | 订单号 | 编辑 | 编辑 :[订单:UPH226581;状态:{status};子状态:{status};收件人:CONSUMIDOR NAO IDENTIFICADO;公司名称:;地址1:1111111;地址2:-;州:1;邮编:1]（目前已有，在此基础上增加销售终端：{最终消费者/转售}的记录） | 编辑订单详情的收件人地址，并提交成果 |\n功能名称\n\n一级模块\n\n二级/三级模块\n\n数据编码\n\n操作\n\n操作详情\n\n操作页面入口\n\n创建手工单\n\n订单\n\n手工订单\n\n订单号\n\n创建\n\n创建 :[店铺:{store name};手工订单:{orderid};销售终端：{最终消费者/转售}；创建成功]\n\n创建手工单，且修改销售终端的值\n\n编辑手工单\n\n订单\n\n手工订单\n\n订单号\n\n编辑\n\n编辑 :[店铺:{store name};手工订单:{orderid};销售终端：{最终消费者/转售}；编辑成功]\n\n编辑手工单，且修改销售终端的值\n\n订单详情\n\n订单\n\n订单处理\n\n订单号\n\n编辑\n\n编辑 :[订单:UPH226581;状态:{status};子状态:{status};收件人:CONSUMIDOR NAO IDENTIFICADO;公司名称:;地址1:1111111;地址2:-;州:1;邮编:1]（目前已有，在此基础上增加销售终端：{最终消费者/转售}的记录）\n\n编辑订单详情的收件人地址，并提交成果"
+    },
+    {
+      "level": 1,
+      "title": "三、非功能需求",
+      "content": "请按表格填写\n\n| 需求项 | 是/否 | 具体说明 | 系统日志 | 是 |  | 统计需求 | 否 |  | 导入/导出字段变化 | 否 |  | 重跑数据/追溯数据 | 否 |  | 定时任务 | 否 |  | VIP功能限制 | 否 |  | 权限变更 | 否 |  | 店铺授权范围变更 | 否 |  | 撰写帮助文档 | 否 |  | 资损场景，上线前提前通知运营关注用户&产品alpha 找用户验收 | 否 |  | 运营推广 | 否 |  | 灰度测试 | 否 |  |\n需求项\n\n是/否\n\n具体说明\n\n系统日志\n\n是\n\n统计需求\n\n否\n\n导入/导出字段变化\n\n否\n\n重跑数据/追溯数据\n\n否\n\n定时任务\n\n否\n\nVIP功能限制\n\n否\n\n权限变更\n\n否\n\n店铺授权范围变更\n\n否\n\n撰写帮助文档\n\n否\n\n资损场景，上线前提前通知运营关注用户&产品alpha 找用户验收\n\n否\n\n运营推广\n\n否\n\n灰度测试\n\n否"
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "api_definitions": [],
+  "sql_definitions": [],
+  "business_rules": [],
+  "images": [
+    {
+      "filename": "feishu_VxdSdTpzbo1x.png",
+      "token": "Ws2AbkDESo1yXVxMNgHc5zGDnfe",
+      "path": "images/feishu/feishu_VxdSdTpzbo1x.png"
+    },
+    {
+      "filename": "feishu_A2MXd5lEloKW.png",
+      "token": "CGfqbgUQ3ohBiVxIxWCcN7qfnZJ",
+      "path": "images/feishu/feishu_A2MXd5lEloKW.png"
+    },
+    {
+      "filename": "feishu_DFukdE6mooon.png",
+      "token": "Iwc4b3uvGoFcQLxmfmkc5BX4nXe",
+      "path": "images/feishu/feishu_DFukdE6mooon.png"
+    },
+    {
+      "filename": "feishu_FYyvd6ox8oZR.png",
+      "token": "MOSxbclOEosfSkxGRJ6cmsWOnih",
+      "path": "images/feishu/feishu_FYyvd6ox8oZR.png"
+    },
+    {
+      "filename": "feishu_AF63dfB3Gozn.png",
+      "token": "E7KAbV5rco87fVxdEKTc5XfynH4",
+      "path": "images/feishu/feishu_AF63dfB3Gozn.png"
+    },
+    {
+      "filename": "feishu_TOtddfNAOoht.png",
+      "token": "OzZ8brVmgoJ51ExRIq3cr2iKnFd",
+      "path": "images/feishu/feishu_TOtddfNAOoht.png"
+    },
+    {
+      "filename": "feishu_OOSTdvPLco3k.png",
+      "token": "AyFibfQL5olWkrxS3yCcF2HYn3T",
+      "path": "images/feishu/feishu_OOSTdvPLco3k.png"
+    },
+    {
+      "filename": "feishu_DRUqd5PH2ozF.png",
+      "token": "ErGIbecNnos5UhxCjIVcRJt9njh",
+      "path": "images/feishu/feishu_DRUqd5PH2ozF.png"
+    },
+    {
+      "filename": "feishu_SzGCduvQMoMQ.png",
+      "token": "GHJtbDfkCoa6oBxFdLCcwtRPn0d",
+      "path": "images/feishu/feishu_SzGCduvQMoMQ.png"
+    },
+    {
+      "filename": "feishu_SHaMdeeLGoK4.png",
+      "token": "WLpfbmGs2oWOIPxXVWVcfuAqn2f",
+      "path": "images/feishu/feishu_SHaMdeeLGoK4.png"
+    }
+  ]
+}

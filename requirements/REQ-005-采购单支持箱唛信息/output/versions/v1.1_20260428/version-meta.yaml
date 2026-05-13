@@ -1,0 +1,26 @@
+version: v1.1
+version_date: "20260428"
+generated_at: "2026-04-28"
+mode: deep
+requirement_id: REQ-005
+requirement_name: "2026/03-【库存】采购单支持箱唛信息"
+source_prd: "2026_03-【库存】采购单支持箱唛信息.docx"
+source_tech_design: "采购单支持箱唛.docx"
+total_cases: 112
+priority_distribution:
+  P0: 28
+  P1: 34
+  P2: 28
+  P3: 22
+coverage:
+  modules: 10
+  images_analyzed: 28
+  images_referenced: 28
+  api_endpoints: 11
+  db_tables: 2
+validation:
+  priority_check: passed
+  risk_coverage_check: passed
+  parameter_coverage_check: passed
+  assertion_check: passed
+  image_coverage_check: passed

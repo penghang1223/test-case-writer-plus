@@ -1,0 +1,285 @@
+{
+  "metadata": {
+    "source": "https://upseller.feishu.cn/wiki/BQEbwVRcZicy9Pk4Hz2cgnTpnY5",
+    "title": "2026/04-【财务】财务记账应收应付",
+    "version": "1.0",
+    "author": "feishu-doc-extractor-v4",
+    "doc_type": "prd",
+    "extracted_at": "2026-05-11T09:59:02.776323",
+    "platform": "feishu"
+  },
+  "sections": [
+    {
+      "level": 1,
+      "title": "需求背景",
+      "content": "1.用户诉求：陆续有用户提出想要通过应收应付管理自己的店铺经营相关的费用，更好的管理收入支出情况\n\n企业规模：中型电商卖家，运营多家跨境/本地电商店铺(marketplaces)，需要集中化的财务管理。\n\n使用人：运营负责人/财务负责人，主要负责企业的整体财务健康和战略决策\n\n现状：目前 UpSeller 系统 没有应收应付模块，用户必须在平台外(如 Excel表格或第三方财务系统)管理供应商付款、经营及服务费用、来自各平台的结算款、线下门店收入、直销收入等\n\n痛点：①数据分散，手工记账混乱、应收应付跟踪不及时、资金状态不清晰②缺乏和运营数据的整合，财务与业务决策脱节。\n\n2.对齐竞品：主流竞品都做了这方面的功能。\n\nBling：\n\n![feishu_Ot66dY4UHoSQ.png](images/feishu/feishu_Ot66dY4UHoSQ.png)\n\n账户\n\n![feishu_NnhwdxEuqomI.png](images/feishu/feishu_NnhwdxEuqomI.png)\n\n![feishu_YxScdpuMZorQ.png](images/feishu/feishu_YxScdpuMZorQ.png)\n\n![feishu_ZnofdkYoEoCz.png](images/feishu/feishu_ZnofdkYoEoCz.png)\n\n应付（创建 付款）：\n\n![feishu_Rbj4dOIbKooL.png](images/feishu/feishu_Rbj4dOIbKooL.png)\n\n![feishu_EawvdzKbMoeD.png](images/feishu/feishu_EawvdzKbMoeD.png)\n\n应收（创建 收款）：\n\n![feishu_BglsdI0wXo5w.png](images/feishu/feishu_BglsdI0wXo5w.png)\n\n![feishu_FaekdZdZDoDE.png](images/feishu/feishu_FaekdZdZDoDE.png)\n\n![feishu_UGiQd7fjDoqD.png](images/feishu/feishu_UGiQd7fjDoqD.png)\n\nTiny：\n\n账户：\n\n![feishu_RHoPdouN5oFa.png](images/feishu/feishu_RHoPdouN5oFa.png)\n\n应付（创建 列表  付款）：\n\n![feishu_QV0BdN4uBoL7.png](images/feishu/feishu_QV0BdN4uBoL7.png)\n\n![feishu_Pdbqd1kBkoAZ.png](images/feishu/feishu_Pdbqd1kBkoAZ.png)\n\n![feishu_GnWUd4PmYoH7.png](images/feishu/feishu_GnWUd4PmYoH7.png)\n\n![feishu_ThmldOsfpokt.png](images/feishu/feishu_ThmldOsfpokt.png)\n\n应收（创建 列表  收款）：\n\n![feishu_Gz89dWqCioWv.png](images/feishu/feishu_Gz89dWqCioWv.png)\n\n![feishu_WfppdYwsGo1u.png](images/feishu/feishu_WfppdYwsGo1u.png)\n\n![feishu_KHzpdedLLo5w.png](images/feishu/feishu_KHzpdedLLo5w.png)\n\n3.版本定位：本期MVP 先搭建轻量化、可落地、全闭环的对账能力，跑通「账户 - 应收 - 应付 - 收付款」核心流程，不做复杂财务功能，优先满足基础记账，\n\n- 纯 ERP 内虚拟记账，不触碰真实资金 / 银行接口\n- 不做角色和权限的划分（如：财务全权限、采购运营仅发起应付单 查看本人单据权限)"
+    },
+    {
+      "level": 1,
+      "title": "需求概述",
+      "content": "账户管理：支持多类型账户创建与维护，双入口访问，初始余额锁定\n\n应付账款：实现「创建应付单→付款登记→流水同步」闭环，支持创建时分期\n\n应收账款：与应付逻辑对齐，新增巴西本地化打印收据功能\n\n财务设置：创建账户、统一收支类型与费用科目，配置支付方式\n\n操作日志：所有财务管理操作整合至系统现有操作日志\n\n需求边界\n\n- 本期实现：纯虚拟记账、账户管理、应收应付全流程、收付款登记、账户流水、基础财务设置 \n- 本期不做：真实银行接口对接、角色权限划分、部分收付款、采购 / 销售单自动生成单据、批量操作、到期提醒、数据导入、财务报表"
+    },
+    {
+      "level": 2,
+      "title": "需求说明",
+      "content": ""
+    },
+    {
+      "level": 2,
+      "title": "一、功能入口",
+      "content": "记账功能入口\n\n![feishu_CVmzdsJgDoxU.png](images/feishu/feishu_CVmzdsJgDoxU.png)\n\n记账相关设置入口（调整科目、管理账户等）\n\n![feishu_N1cwdzNHZo5V.png](images/feishu/feishu_N1cwdzNHZo5V.png)"
+    },
+    {
+      "level": 2,
+      "title": "二、账户管理（账户列表+创建）",
+      "content": "### 1.账户管理入口 (两个)\n\n![feishu_PjGWdlHLaofe.png](images/feishu/feishu_PjGWdlHLaofe.png)\n\n![feishu_LSNVdycUioMF.png](images/feishu/feishu_LSNVdycUioMF.png)\n\n- 主入口：设置 → 财务设置 → 账户管理\n- 快捷入口：财务管理 → 账户流水 → 右上角「账户设置」按钮\n### 2. 账户列表\n\n本期不做：不支持删除账户、不支持账户之间转账\n\n![feishu_VEZDdf7DVoe6.png](images/feishu/feishu_VEZDdf7DVoe6.png)\n\n- 功能概述：查看管理当前所有的账户\n- 字段：账户名称、账户类型、状态（启用 / 停用）、账户描述、账户创建时间、操作\n- 核心操作：\n- 新建账户：右上角蓝色按钮，弹出创建弹窗\n- 筛选：按账户类型、状态筛选；支持按账户名称模糊搜索\n- 编辑：仅可修改账户名称、描述。账户类型、初始余额不可修改\n- 更多操作：\n- 激活 / 停用：停用后禁止所有收付款交易。停用前校验账户是否有应付/应收账单，有账单不支持停用，报错：“当前账户存在应收/应付账单未处理，请处理相关账单后再停用”\n- 设为默认账户：首个创建的账户自动设为默认，支持手动切换\n- 数量限制：最多支持创建 50 个账户（可后续调整）\n### 3. 账户创建 / 编辑\n\n![feishu_FeQudhtFFofM.png](images/feishu/feishu_FeQudhtFFofM.png)\n\n- 功能概述：新建编辑账户信息\n- 必填字段：\n1. 账户名称：100 字以内， 账户名称唯一，不可重复\n1. 账户类型：选择 现金账户、银行账户、财务账户、支票账户、储蓄账户、钱包账户、其他\n1. 初始余额：仅支持数字，填写后永久不可修改，后续余额仅通过收付款流水联动更新。\n1. 账户描述：400 字以内，用于备注账户用途\n- 默认规则：新建账户默认启用，首个账户自动设为默认账户"
+    },
+    {
+      "level": 2,
+      "title": "三、账户流水",
+      "content": "![feishu_GqTQd0B2Qos6.png](images/feishu/feishu_GqTQd0B2Qos6.png)\n\n![feishu_HeAjdUR0ToVi.png](images/feishu/feishu_HeAjdUR0ToVi.png)\n\n详情页面\n收据页面\n导出的模板\n\n### 1 功能概述\n\n展示所有账户已完成收付款的资金流水（在应收应付点击了收款付款），收款记正 付款记负\n\n数据仅来源于 应收 / 应付 模块的 收付款 操作，不支持手动添加流水，当前不支持账户间转账，后续再支持。\n\n### 2 页面结构\n\n- 顶部筛选区：\n- 账户：全部账户 / 单个账户 \n- 日期范围：默认展示本月数据 \n- 业务类型：全部业务 / 用户自定义的收支类型\n- 收支类型：全部收支 / 收入 / 支出 \n- 搜索：支持按单据号精确搜索、按收款方/付款方 的名称\n- 汇总区（讨论是否期初期末不变）：\n只根据日期筛选变化，不依据其他筛选条件变化的汇总(深色)：\n\n- 期初金额：所选时间段起始日 0 点的账户总余额\n- 期末余额 ：所选时间段结束日 24 点的账户总余额\n根据日期+其他筛选条件变化：\n\n- 收入：时间段内所有入账金额总和\n- 支出：时间段内所有出账金额总和（显示为负值）\n- 资金净变动 = 本期收入 + 本期支出\n关系：\n\n仅进行日期筛选的条件下，期末余额=期初金额+资金净变动\n\n- 流水列表：\n- 字段：账户、交易日期、业务类型、单据号(单据类型 数据库表存着但不展示)、收款方/付款方、交易金额、票据金额、备注\n- 票据金额：手动填写，用于核对未开票账单，暂不支持发票自动识别\n- 操作：查看详情、更多（打印收据 巴西财务收据 包含交易双方信息、金额、日期、单据号 可作为官方查账凭证）\n- 全局操作：导出全部流水（Excel 格式）、跳转账户设置"
+    },
+    {
+      "level": 2,
+      "title": "四、应付账款",
+      "content": "### 1.应付列表\n\n本期不做：不做部分付款、不支持已付款的应付进行作废、不做付款记录、不支持多币种\n\n![feishu_QgK5dsZ2kooP.png](images/feishu/feishu_QgK5dsZ2kooP.png)\n\n![feishu_Mm4KdmCkvooE.png](images/feishu/feishu_Mm4KdmCkvooE.png)\n\n- 付款状态 标签：全部、未付款、已付款、已逾期、已取消\n- 状态流转规则：\n- 新建 → 未付款\n- 未付款 → 已付款（完成付款操作）\n- 未付款 → 已逾期（超过应付日期未付款）\n- 未付款 / 已逾期 → 已取消（手动点击取消）\n- 已付款状态禁止任何编辑、不支持取消和作废\n- 展示字段：\n应付单号：系统自动生成 命名规则:  P+生成规则(参考订单)，全局唯一，所有状态都要显示\n\n收款方：收款人（供应商 服务商 等），所有状态都要显示\n\n收支类型：用户自己选择的类型（应付对应所有支出类），所有状态都要显示\n\n单据号：这笔应付关联的单据（采购单、扣款单），用户单据类型 数据库表保存但不展示)：\n\n应付状态：付款状态，[全部]状态的时候展示 其他子状态不展示此字段\n\n应付日期/付款日期：所有状态显示  创建日期不显示\n\n应付金额：应该付的钱 ，每个状态都有\n\n实收金额：实际付的钱 ，全部 已收款有\n\n票据金额：用户自己填写  每个状态都有\n\n备注：用户自己填写  每个状态都有\n\n操作：不同状态对应不同操作\n\n- 全局操作：\n- 新增应付：右上角蓝色按钮\n- 筛选：按应付日期、收支类型、收款方、单据号筛选\n- 导出：导出当前筛选结果\n- 列表操作（不同状态操作不同）：\n- 全部：详情\n- 未付款 / 已逾期：付款、更多(编辑、详情、复制、取消）\n- 已付款 / 已取消：详情、更多(复制、打印凭证）\n- 已取消：详情\n增加：操作交互图后续补充，所有状态支持备注、支持补充附件\n\n\n收据/凭证格式待补充（讨论是否做）：\n\n![feishu_HLNFdqkjmoHe.png](images/feishu/feishu_HLNFdqkjmoHe.png)\n\n![feishu_CprEddNYcoUM.png](images/feishu/feishu_CprEddNYcoUM.png)\n\n### 2.创建应付单\n\n![feishu_FM0ZdSwIBopd.png](images/feishu/feishu_FM0ZdSwIBopd.png)\n\n![feishu_UpXIdiMqwory.png](images/feishu/feishu_UpXIdiMqwory.png)\n\n![feishu_LalednfpTo2n.png](images/feishu/feishu_LalednfpTo2n.png)\n\n![feishu_IW6GdCHqfoh6.png](images/feishu/feishu_IW6GdCHqfoh6.png)\n\n- 表单结构：上下 3 栏布局（基础信息、支付信息、金额信息）\n- 基础信息：\n1. 收款方：支持两种录入方式\n- 引用系统现有的供应商数据（直接选择）\n- 手动添加 输入并保存为新收款方\n1. 收支类型：下拉选择财务设置中配置的类型\n1. 单据类型/单据号：选填，单据号手动输入，可选单据号类型，预留后续关联采购单号 / 结算单号扩展\n- 支付信息：\n1. 币种：当前仅支持用户经营区域币种（后续扩展）\n1. 应付金额：仅支持正数，不可为 0\n1. 票据金额：选填\n1. 付款账户：默认选中默认账户，可切换\n1. 付款方式：下拉选择预设可选\n1. 立账日期：默认当前日期，可修改\n1. 应付日期：最晚付款日期\n1. 发生频率：单次 多次-分期、固定频率每周每月每季每年 ，除单次外，其他选项都是创建多个应付帐单，选择到期日后 本期的应付日期对应变化\n- 附加信息：\n- 备注：400 字以内\n- 附件上传：支持上传多个文件（PDF/Word/ 图片），单文件≤10MB，总数量≤5 个\n### 3 付款管理\n\n![feishu_GJqNdrj19oKh.png](images/feishu/feishu_GJqNdrj19oKh.png)\n\n![feishu_QswIdGR2moaw.png](images/feishu/feishu_QswIdGR2moaw.png)\n\n- 页面：以上\n- 额外付款\n- 需要点击更多 展开\n- 计算逻辑：实付金额 = 应付金额 - 折扣 + 手续费+罚款+其他 ，\n- 直接填写 实付金额 且实付金额与应付金额不一致的情况    多的金额 记到\"其他\"中\n- 可编辑字段：实付金额、付款日期、付款方式、付款账户、备注、附件  实付金额间接编辑\n- 不可编辑字段：收款方、收支类型、应付金额、立账日期、应付日期、单据号\n- 提交规则：\n- 付款成功后，自动生成对应账户的出账流水，扣减账户余额\n- 应付单状态更新为「已付款」"
+    },
+    {
+      "level": 2,
+      "title": "五、应收账款",
+      "content": "基本和应付一样，替换名称\n\n### 1.应收列表\n\n本期不做：不做部分收款、不支持已收款的应收进行作废、不做收款记录、不支持多币种\n\n![feishu_TWuGdXSmJoqA.png](images/feishu/feishu_TWuGdXSmJoqA.png)\n\n收款状态标签：全部、未收款、已收款、已逾期、已取消\n\n状态流转规则\n\n- 新建 → 未收款\n- 未收款 → 已收款（完成收款操作）\n- 未收款 → 已逾期（超过应收日期未收款）\n- 未收款 / 已逾期 → 已取消（手动点击取消）\n- 已收款状态禁止任何编辑、不支持取消和作废\n展示字段\n\n应收单号：系统自动生成 命名规则: R + 生成规则 (参考订单)，全局唯一，所有状态都要显示\n\n付款方：付款客户（买家、合作方等），所有状态都要显示\n\n收支类型：用户自己选择的类型（应收对应所有收入类），所有状态都要显示\n\n单据号：这笔应收关联的单据类型（销售单、补款单）及单号  单据类型 数据库表保存但不展示\n\n应收状态：收款状态，[全部] 状态的时候展示 其他子状态不展示此字段\n\n立账日期/应收日期 / 收款日期：所有状态显示 创建日期不显示\n\n应收金额：应该收的钱  每个状态都有\n\n实收金额：实际收的钱  全部 和已收款有\n\n票据金额：用户自己填写 每个状态都有\n\n备注：用户自己填写 每个状态都有\n\n操作：不同状态对应不同操作\n\n全局操作\n\n- 新增应收：右上角蓝色按钮\n- 筛选：按应收日期、收支类型、付款方、单据号筛选\n- 导出：导出当前筛选结果\n列表操作（不同状态操作不同）\n\n- 全部：详情\n- 未收款 / 已逾期：收款、更多 (编辑、详情、复制、取消）\n- 已收款 / 已取消：详情、更多 (复制、打印收据）\n- 已取消：详情\n### 2.创建应收单\n\n图后续补，需确定交互  结构和付款一样\n\n- 表单结构：上下 3 栏布局（基础信息、收款信息、金额信息）\n基础信息\n\n1. 付款方：支持两种录入方式\n- 引用系统现有客户 / 供应商数据（直接选择）\n- 手动添加 输入并保存为新付款方\n1. 收支类型：下拉选择财务设置中配置的类型\n1. 单据类型 / 单据号：选填，单据号手动输入，可选单据号类型，预留后续关联销售单号 / 结算单号扩展\n收款信息\n\n1. 币种：当前仅支持用户经营区域币种（后续扩展）\n1. 应收金额：仅支持正数，不可为 0\n1. 票据金额：选填\n1. 收款账户：默认选中默认账户，可切换\n1. 收款方式：下拉选择预设可选\n1. 立账日期：默认当前日期，可修改\n1. 应收日期：最晚收款日期\n1. 发生频率：单次 多次 - 分期、固定频率每周每月每季每年，除单次外，其他选项都是创建多个应收帐单，选择到期日后 本期的应收日期对应变化\n附加信息\n\n- 备注：400 字以内\n- 附件上传：支持上传多个文件（PDF/Word/ 图片），单文件≤10MB，总数量≤5 个\n### \n\n### 3 .收款管理\n\n图后续补，需确定交互  结构和付款一样\n\n- 额外收款的计算逻辑：实收金额 = 应收金额 - 折扣 + 手续费 + 违约金 + 其他\n- 可编辑字段：实收金额、收款日期、收款方式、收款账户、备注、附件  实收金额间接编辑\n- 不可编辑字段：付款方、收支类型、应收金额、立账日期、应收日期、单据号\n- 提交规则：\n- 收款成功后，自动生成对应账户的入账流水，增加账户余额\n- 应收单状态更新为「已收款」"
+    },
+    {
+      "level": 2,
+      "title": "六、财务设置",
+      "content": "#### 1. 收支类型设置\n\n- 需确认：\n财务模块的「收支类型」与利润报表的「费用科目」是否合并为一套数据（不建议合并）\n\n是否做两级类型（建议）\n\n- 当前方案：给定预设的收支类型，支持用户添加自定义的类型\n- 后续扩展：支持将收支类型映射到 DRE 报表的对应科目，自动生成财务报表\n![feishu_GaZpdGt9PoOI.png](images/feishu/feishu_GaZpdGt9PoOI.png)\n\n![feishu_WU8edeN67om5.png](images/feishu/feishu_WU8edeN67om5.png)\n\n#### 2.账户管理\n\n![feishu_M2QPdTUrvoJS.png](images/feishu/feishu_M2QPdTUrvoJS.png)"
+    },
+    {
+      "level": 2,
+      "title": "七、操作日志",
+      "content": "![feishu_Df0MdtBE7o1F.png](images/feishu/feishu_Df0MdtBE7o1F.png)\n\n- 所有财务操作（创建账户、新增应收应付、收付款、编辑单据、停用账户）全部记录至系统现有操作日志的「财务」分类下，新增二级 财务管理\n- 日志内容包含：操作人、操作时间、操作类型、操作对象、操作前后数据变更\n格式规则后续给出"
+    },
+    {
+      "level": 1,
+      "title": "八、待确认与后续迭代计划",
+      "content": "### 1 .本期待确认\n\n1. 附件上传的具体大小和数量限制\n1. 账户最大创建数量是否调整为 50 个\n1. 收据模板的具体样式和字段要求（需要看巴西实际格式）\n1. 收款 付款的交互（当前方案不太好看）\n1. 收支类型：是否单独管理、是否分两级（建议）\n### 2 .后续迭代方向\n\n1. 支持部分收付款、拆分账单\n1. 采购单一键生成应付\n1. 应收应付到期提醒(通知、邮件)\n1. 批量操作（批量付款、批量导出、批量打印）\n1. 财务报表（现金流量表、DRE 报表）\n1. 银行对账单导入与自动对账"
+    },
+    {
+      "level": 1,
+      "title": "参考",
+      "content": "暂无"
+    },
+    {
+      "level": 1,
+      "title": "非功能需求",
+      "content": ""
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "api_definitions": [],
+  "sql_definitions": [],
+  "business_rules": [],
+  "images": [
+    {
+      "filename": "feishu_Ot66dY4UHoSQ.png",
+      "token": "ITpfb1d8oofu6kxCGy8cQGQRn5c",
+      "path": "images/feishu/feishu_Ot66dY4UHoSQ.png"
+    },
+    {
+      "filename": "feishu_NnhwdxEuqomI.png",
+      "token": "PNckbQ34UoF5UVxckUBcQqRWnSg",
+      "path": "images/feishu/feishu_NnhwdxEuqomI.png"
+    },
+    {
+      "filename": "feishu_YxScdpuMZorQ.png",
+      "token": "TFq1bZAx6oDH2TxmLtDciNVynez",
+      "path": "images/feishu/feishu_YxScdpuMZorQ.png"
+    },
+    {
+      "filename": "feishu_ZnofdkYoEoCz.png",
+      "token": "VlcXbfKTUoslsgxlHcLcd7bWnzb",
+      "path": "images/feishu/feishu_ZnofdkYoEoCz.png"
+    },
+    {
+      "filename": "feishu_Rbj4dOIbKooL.png",
+      "token": "Z4jXb3a6ao9QChxP789cfUB1nwZ",
+      "path": "images/feishu/feishu_Rbj4dOIbKooL.png"
+    },
+    {
+      "filename": "feishu_EawvdzKbMoeD.png",
+      "token": "VCUjb9ksnoeTWsxiLnZcqPChnBd",
+      "path": "images/feishu/feishu_EawvdzKbMoeD.png"
+    },
+    {
+      "filename": "feishu_BglsdI0wXo5w.png",
+      "token": "WgF9bkurJoqu0Wx3N10c6VubnPh",
+      "path": "images/feishu/feishu_BglsdI0wXo5w.png"
+    },
+    {
+      "filename": "feishu_FaekdZdZDoDE.png",
+      "token": "Tc2LbNAxJo8invxAPEvcAVSlnme",
+      "path": "images/feishu/feishu_FaekdZdZDoDE.png"
+    },
+    {
+      "filename": "feishu_UGiQd7fjDoqD.png",
+      "token": "SpVVbNAKroOENJxc64Ecw4s3ncf",
+      "path": "images/feishu/feishu_UGiQd7fjDoqD.png"
+    },
+    {
+      "filename": "feishu_RHoPdouN5oFa.png",
+      "token": "SI4ZbBnmroIhzRxa4DncpgLanWe",
+      "path": "images/feishu/feishu_RHoPdouN5oFa.png"
+    },
+    {
+      "filename": "feishu_QV0BdN4uBoL7.png",
+      "token": "Hl26bT3UHomlCMxjpHMc3uwgnnc",
+      "path": "images/feishu/feishu_QV0BdN4uBoL7.png"
+    },
+    {
+      "filename": "feishu_Pdbqd1kBkoAZ.png",
+      "token": "QmwfbXMtvor2BZxDvKFcPXbknUd",
+      "path": "images/feishu/feishu_Pdbqd1kBkoAZ.png"
+    },
+    {
+      "filename": "feishu_GnWUd4PmYoH7.png",
+      "token": "OnrQb9zMmouUmgxep8ScNIzhnXg",
+      "path": "images/feishu/feishu_GnWUd4PmYoH7.png"
+    },
+    {
+      "filename": "feishu_ThmldOsfpokt.png",
+      "token": "Na2HbNEzbotFJJxd7vacjInFnHb",
+      "path": "images/feishu/feishu_ThmldOsfpokt.png"
+    },
+    {
+      "filename": "feishu_Gz89dWqCioWv.png",
+      "token": "ZKY9bcLw9oGk3jxYP1ncz2Ztnsc",
+      "path": "images/feishu/feishu_Gz89dWqCioWv.png"
+    },
+    {
+      "filename": "feishu_WfppdYwsGo1u.png",
+      "token": "AISwbKBh3oR6LPxqdRPcjtZCnHg",
+      "path": "images/feishu/feishu_WfppdYwsGo1u.png"
+    },
+    {
+      "filename": "feishu_KHzpdedLLo5w.png",
+      "token": "MIbIbNfjcou2QSxmy8McNh5onre",
+      "path": "images/feishu/feishu_KHzpdedLLo5w.png"
+    },
+    {
+      "filename": "feishu_CVmzdsJgDoxU.png",
+      "token": "CZYfb6NqBottpKxeUPucICH5nmT",
+      "path": "images/feishu/feishu_CVmzdsJgDoxU.png"
+    },
+    {
+      "filename": "feishu_N1cwdzNHZo5V.png",
+      "token": "M2nDb8NcdowWJsxKAcqcEp10nge",
+      "path": "images/feishu/feishu_N1cwdzNHZo5V.png"
+    },
+    {
+      "filename": "feishu_PjGWdlHLaofe.png",
+      "token": "KH3db0OW1o9NOPx4AFwcZDO5nld",
+      "path": "images/feishu/feishu_PjGWdlHLaofe.png"
+    },
+    {
+      "filename": "feishu_LSNVdycUioMF.png",
+      "token": "WskDbnebSoMMcaxf1NKcaoNRnPh",
+      "path": "images/feishu/feishu_LSNVdycUioMF.png"
+    },
+    {
+      "filename": "feishu_VEZDdf7DVoe6.png",
+      "token": "JZzHbKh75okITZxYdcfc9BwRnmg",
+      "path": "images/feishu/feishu_VEZDdf7DVoe6.png"
+    },
+    {
+      "filename": "feishu_FeQudhtFFofM.png",
+      "token": "GQP0bBPQjoNKmNxFQOPcpBWLnng",
+      "path": "images/feishu/feishu_FeQudhtFFofM.png"
+    },
+    {
+      "filename": "feishu_GqTQd0B2Qos6.png",
+      "token": "Vpi4bivwCoxBlzxeztPc3aRvn3e",
+      "path": "images/feishu/feishu_GqTQd0B2Qos6.png"
+    },
+    {
+      "filename": "feishu_HeAjdUR0ToVi.png",
+      "token": "XcnZbYlxUoGKqRxWcjrcE51Ineh",
+      "path": "images/feishu/feishu_HeAjdUR0ToVi.png"
+    },
+    {
+      "filename": "feishu_QgK5dsZ2kooP.png",
+      "token": "GyvJbgrz5o5oj6xkLXNcSGbeneH",
+      "path": "images/feishu/feishu_QgK5dsZ2kooP.png"
+    },
+    {
+      "filename": "feishu_Mm4KdmCkvooE.png",
+      "token": "BGfGbrSdTooXU9xHRaKcqi5unng",
+      "path": "images/feishu/feishu_Mm4KdmCkvooE.png"
+    },
+    {
+      "filename": "feishu_HLNFdqkjmoHe.png",
+      "token": "PEA0bg6jtoneEyxPcw1cEWGdnPc",
+      "path": "images/feishu/feishu_HLNFdqkjmoHe.png"
+    },
+    {
+      "filename": "feishu_CprEddNYcoUM.png",
+      "token": "O6Uxb7E2moxOGSx2X9ncQau7nic",
+      "path": "images/feishu/feishu_CprEddNYcoUM.png"
+    },
+    {
+      "filename": "feishu_FM0ZdSwIBopd.png",
+      "token": "Y6Qkb6WRKov4dXxynNqcWb4bnib",
+      "path": "images/feishu/feishu_FM0ZdSwIBopd.png"
+    },
+    {
+      "filename": "feishu_UpXIdiMqwory.png",
+      "token": "UlOeblBTfojnRCxbmCScgP1Anve",
+      "path": "images/feishu/feishu_UpXIdiMqwory.png"
+    },
+    {
+      "filename": "feishu_LalednfpTo2n.png",
+      "token": "BcaDbfZK1oW9Q0xI52Pc3ypQnQf",
+      "path": "images/feishu/feishu_LalednfpTo2n.png"
+    },
+    {
+      "filename": "feishu_IW6GdCHqfoh6.png",
+      "token": "OKAvb3FDJoNFVgxCKYXcsUHUnMe",
+      "path": "images/feishu/feishu_IW6GdCHqfoh6.png"
+    },
+    {
+      "filename": "feishu_GJqNdrj19oKh.png",
+      "token": "OKtrbuXcjoGZ4Ix3euxcHHYYnjh",
+      "path": "images/feishu/feishu_GJqNdrj19oKh.png"
+    },
+    {
+      "filename": "feishu_QswIdGR2moaw.png",
+      "token": "Yrnob4n8GoVE3Xxtc4fcSWJMnog",
+      "path": "images/feishu/feishu_QswIdGR2moaw.png"
+    },
+    {
+      "filename": "feishu_TWuGdXSmJoqA.png",
+      "token": "I57Zb7SftouUANxpqAGcdiCwnwf",
+      "path": "images/feishu/feishu_TWuGdXSmJoqA.png"
+    },
+    {
+      "filename": "feishu_GaZpdGt9PoOI.png",
+      "token": "HWBpbsZ3touwXfxRDaAc6W98nJh",
+      "path": "images/feishu/feishu_GaZpdGt9PoOI.png"
+    },
+    {
+      "filename": "feishu_WU8edeN67om5.png",
+      "token": "NJnsbkVwco8MUzx2j6tcTa8Tn6r",
+      "path": "images/feishu/feishu_WU8edeN67om5.png"
+    },
+    {
+      "filename": "feishu_M2QPdTUrvoJS.png",
+      "token": "WQeibxKOfoxCFdxTvcxc712rnBe",
+      "path": "images/feishu/feishu_M2QPdTUrvoJS.png"
+    },
+    {
+      "filename": "feishu_Df0MdtBE7o1F.png",
+      "token": "DCNjbFCMXoK1jax4gNVclnT8nlf",
+      "path": "images/feishu/feishu_Df0MdtBE7o1F.png"
+    }
+  ]
+}
