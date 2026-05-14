@@ -2,10 +2,6 @@
 module: common
 updated_at: 2026-05-11
 source_files:
-  - knowledgebase/01-业务实体/实体关系图谱.md
-  - knowledgebase/_distilled/knowledge-core.md
-  - knowledgebase/02-API模式/upseller-apis.md
-  - knowledgebase/05-缺陷根因/defect-root-causes.md
   - raw-knowledge/99-common/StoreAuth.md
   - raw-knowledge/99-common/Task.md
   - raw-knowledge/99-common/User.md

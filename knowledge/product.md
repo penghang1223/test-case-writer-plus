@@ -2,18 +2,6 @@
 module: product
 updated_at: 2026-05-11
 source_files:
-  - knowledgebase/01-业务实体/Product.md
-  - knowledgebase/01-业务实体/实体关系图谱.md
-  - knowledgebase/_distilled/knowledge-core.md
-  - knowledgebase/05-缺陷根因/defect-root-causes.md
-  - knowledgebase/_raw/tech_knowledge/03-产品/【产品】Mercado User Product.md
-  - knowledgebase/_raw/business_knowledge/03-产品/ML User Product相关业务.md
-  - knowledgebase/_raw/tech_knowledge/03-产品/【产品】Mercado+User+Product技术评审.md
-  - knowledgebase/_raw/tech_knowledge/03-产品/【复盘】UserProductId更新产品失败.md
-  - knowledgebase/_raw/business_knowledge/03-产品/2026_04-【产品】Mercado产品(UP_Catalog_普通在线产品)合并搜索优化.md
-  - knowledgebase/_raw/business_knowledge/03-产品/2025_12-【产品-C】ML Catalog产品支持按条码搜索.md
-  - knowledgebase/_raw/business_knowledge/03-产品/2025_12-【产品】Catalog产品批量操作新增SKU_预购天数_当天送货_保修_关闭等操作.md
-  - knowledgebase/_raw/business_knowledge/03-产品/2025_12-【产品】Mercado Catalog产品支持复制和搬家.md
   - raw-knowledge/01-product/Product.md
   - raw-knowledge/01-product/sku-formats.md
   - raw-knowledge/01-product/新增-Mercado自动调价锁定.md
@@ -450,7 +438,7 @@ aliases:
 
 ## 5. 历史缺陷与坑
 
-### 5.1 缺陷根因映射（来自 defect-root-causes.md）
+### 5.1 缺陷根因映射（来自 common.md）
 
 - **[RC-001 边界值未覆盖]** 字段长度超长：商品描述字段长度超长 1000 个字符校验；Falabella 搬家到 Mercado 采集图片设置到 sourceUrl 导致字段超长；Mercado 同步审核信息的违规原因字段超长
 - **[RC-002 UP侧异常未覆盖]** 商品编码生成空指针；库存清单根据缺货状态查询空指针；在线产品生成商品时库存流水空指针；用户无店铺商品列表报错

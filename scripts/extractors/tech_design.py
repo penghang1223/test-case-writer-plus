@@ -5,7 +5,7 @@
 专门用于提取技术方案文档中的API定义、SQL表结构、JSON示例等
 
 使用方法:
-    python tech_design_extractor.py <input.docx|md> <output_dir>
+    python tech_design.py <input.docx|md> <output_dir>
 
 输出:
     - tech-design.json: 结构化数据（含api_definitions, sql_definitions, code_blocks）

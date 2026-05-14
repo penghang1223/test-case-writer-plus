@@ -55,7 +55,7 @@
 | 1 | `knowledge/_index.yaml` | 模块索引，用于关键词匹配 |
 | 2 | `knowledge/{module}.md` | 模块知识文件 |
 | 3 | `knowledge/state-machines/{entity}-states.md` | 状态机文件 |
-| 4 | `knowledgebase/` | 历史归档（手动查阅用，不自动加载） |
+| 4 | `raw-knowledge/` | 原始知识数据层（手动查阅用，不自动加载） |
 
 ### 执行流程
 
@@ -192,7 +192,7 @@ feishu_link_processing:
 **认证方式（强制）**：
 - **唯一认证方式**：`tenant_access_token`（机器人内部凭证）
 - **凭证来源**：`~/.cc-connect/config.toml` 中的 `app_id` / `app_secret`
-- **自动获取**：`extract_feishu_doc.py` 每次调用会自动向飞书 API 申请 token（有效期 2 小时），无需手动维护
+- **自动获取**：`feishu.py` 每次调用会自动向飞书 API 申请 token（有效期 2 小时），无需手动维护
 - **禁止使用的旧方案**：
   - 禁止读取 `feishu_user_token.json`（已删除，user_access_token 已过期）
   - 禁止调用 `fetch_doc.py`（已删除，依赖过期的 user_access_token）
@@ -603,11 +603,11 @@ demand_verification:
   step_4_check_existing_test_cases:
     action: "检查是否已有测试用例"
     check_locations:
-      - "output/test-cases/*.md"
+      - "output/current/test-cases/*.md"
       - "output/versions/*/test-cases/*.md"
     decision_matrix:
       - condition: "无历史版本"
-        action: "创建v1.0"
+        action: "创建版本 (YYYY-MM-DD-N)"
       - condition: "有历史版本，PRD无变化"
         action: "询问是否重新生成或退出"
       - condition: "有历史版本，PRD有变化"
@@ -632,7 +632,7 @@ misoperation_protection:
 
   rule_3:
     name: "版本冲突拦截"
-    condition: "output/test-cases/已有用例，且用户未明确版本策略"
+    condition: "output/current/test-cases/已有用例，且用户未明确版本策略"
     action: "询问版本策略(覆盖/新建版本/退出)"
 ```
 
@@ -1379,11 +1379,12 @@ version_control:
       - "2025-04-10-1"   # 4月10日第1次生成
       - "2025-04-10-2"   # 4月10日第2次生成
       - "2025-04-13-1"   # 4月13日第1次生成
-    
-  step_3_move_current: "将 current/ 移入 versions/"
-    condition: "current/ 目录已存在"
+
+  step_3_move_current: "归档旧版本到 versions/"
+    condition: "current/ 目录已存在（再次生成时）"
     action: "mv current/ versions/{previous_version}/"
-    
+    note: "首次生成时 current/ 不存在，跳过此步，不创建冗余副本"
+
   step_4_create_current: "创建新的 current/ 目录"
     structure:
       current/:               # 【当前版本】固定目录名，始终指向最新
@@ -1391,16 +1392,8 @@ version_control:
           {需求名}-{格式标识}.{扩展名}   # 示例: 订单功能-xmind.md
           README.md          # 当前版本说明
         images/              # 图片符号链接
-          
-  step_5_archive_version: "创建版本归档"
-    structure:
-      versions/:
-        {YYYY-MM-DD-N}/:     # 历史版本
-          test-cases/        # 该版本的测试用例
-          extracted/         # 该版本的源数据（prd.json等）
-          version-meta.yaml  # 版本元数据
-          
-  step_6_generate_report: "生成版本报告"
+
+  step_5_generate_report: "生成版本报告"
     output:
       - "version-history.md"   # 所有版本历史总览
       - "version-latest.md"    # 最新版本与前版本的对比
@@ -1671,7 +1664,7 @@ execution_log:
 - [ ] Step 11: 优先级判定完成？分布达标？
 
 ### Step 12-13 验证与输出
-- [ ] Step 12: 4项覆盖率验证完成？达标？
+- [ ] Step 12: 5项覆盖率验证完成？达标？
 - [ ] Step 13: 版本控制完成？
   - [ ] 版本号生成正确（YYYY-MM-DD-N 格式）？
   - [ ] 旧版本已移入 versions/{日期}/？
@@ -1711,7 +1704,7 @@ step_9_validation:
 
 1. **execution-engine.md** — 执行入口，读取执行流程
 2. **pattern-registry.md** — 获取 Pattern 路由和冲突解决规则
-3. **quality-checks.md** — 加载4项强制校验规则
+3. **quality-checks.md** — 加载5项强制校验规则
 4. **risk-patterns.md** — 加载风险模式（Level 1）
 5. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
 6. **error-patterns.md** — 加载错误模式（Level 3）
@@ -1723,7 +1716,7 @@ step_9_validation:
 
 ```yaml
 knowledge_base_context_injection:
-  vault_path: "knowledgebase/"
+  vault_path: "knowledge/"
   trigger: "Step 6 技术方案分析"
 
   step_1_detect_entities:
@@ -1733,7 +1726,7 @@ knowledge_base_context_injection:
 
   step_2_load_entity_files:
     action: "读取知识库中对应实体的 YAML frontmatter + 关键内容"
-    path_pattern: "knowledgebase/01-业务实体/{EntityName}.md"
+    path_pattern: "knowledge/{module}.md"
     extract_from_frontmatter:
       - entity_type      # 实体类型
       - platform         # 所属平台
@@ -1755,7 +1748,7 @@ knowledge_base_context_injection:
 
   step_4_load_api_patterns:
     action: "读取 API 模式文件"
-    path: "knowledgebase/02-API模式/upseller-apis.md"
+    path: "knowledge/common.md"
     extract:
       - module_api_list    # 按模块的接口列表
       - common_parameters  # 通用参数模式
@@ -1763,7 +1756,7 @@ knowledge_base_context_injection:
 
   step_5_load_defect_patterns:
     action: "读取缺陷根因库"
-    path: "knowledgebase/05-缺陷根因/defect-root-causes.md"
+    path: "knowledge/common.md"
     extract:
       - root_cause_categories  # RC-001 ~ RC-009
       - applicable_mapping     # 根因与实体的映射关系
@@ -1930,9 +1923,8 @@ knowledge_extraction:
       - 字段列表（名称、类型、约束）
       - 状态机定义
       - 业务规则
-    output: "knowledgebase/01-业务实体/{entity}.md"
+    output: "knowledge/{module}.md"
     format: "Obsidian YAML frontmatter + Markdown"
-    template: "knowledgebase/_templates/业务实体模板.md"
 
   api_patterns:
     source: "tech-design.json 中的 api_definitions"
@@ -1941,9 +1933,8 @@ knowledge_extraction:
       - 请求参数结构
       - 响应格式
       - 错误码模式
-    output: "knowledgebase/02-API模式/{platform}-apis.md"
+    output: "knowledge/common.md"
     format: "Obsidian YAML frontmatter + Markdown"
-    template: "knowledgebase/_templates/API模式模板.md"
 
   data_samples:
     source: "测试用例中的测试数据"
@@ -1952,7 +1943,7 @@ knowledge_extraction:
       - 订单号格式
       - 典型测试数据值
       - 边界值样本
-    output: "knowledgebase/03-数据样本/{type}-formats.md"
+    output: "knowledge/{module}.md"
 
   platform_rules:
     source: "业务规则、校验逻辑"
@@ -1961,13 +1952,12 @@ knowledge_extraction:
       - 数值范围限制
       - 状态流转规则
       - 平台特定约束
-    output: "knowledgebase/04-平台规则/{platform}/{category}.md"
+    output: "knowledge/{module}.md"
 
   extraction_report:
     source: "本次知识提取全过程"
-    output: "knowledgebase/99-知识提取报告/{YYYYMMDD}-{req_id}-知识提取.md"
+    output: "knowledge/reports/{YYYYMMDD}-{req_id}-知识提取.md"
     format: "Obsidian YAML frontmatter + Markdown"
-    template: "knowledgebase/_templates/知识提取报告模板.md"
 ```
 
 ### 提取流程

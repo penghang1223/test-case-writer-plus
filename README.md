@@ -94,11 +94,14 @@ test-case-writer-plus/
 │           ├── version-report.md
 │           └── versions/
 ├── scripts/                             # 项目辅助脚本
-│   ├── extract_docx.py
-│   ├── tech_design_extractor.py
-│   ├── extract_feishu_doc_v2.py
-│   ├── extract_images.py
-│   └── xmind_generator.py
+│   ├── extractors/
+│   │   ├── docx.py
+│   │   ├── feishu.py
+│   │   ├── tech_design.py
+│   │   └── _image_gate.py
+│   ├── output/
+│   │   └── xmind.py
+│   └── auto_push.py
 ├── TUTORIAL.md                          # 标准操作手册
 ├── OPERATIONS.md                        # 操作指引
 ├── CLAUDE.md                            # AI 开发指南

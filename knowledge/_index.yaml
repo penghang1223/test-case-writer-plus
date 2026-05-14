@@ -1,5 +1,5 @@
 # knowledge/_index.yaml
-# 模块索引文件 - 用于 Step -1 关键词快速匹配知识模块
+# 模块索引文件 - 用于 Step 1 关键词快速匹配知识模块
 # 更新方式: 运行 /update-knowledge 命令后自动更新
 
 modules:

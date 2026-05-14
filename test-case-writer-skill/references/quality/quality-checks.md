@@ -2,7 +2,7 @@
 
 ## 概览
 
-本文档定义测试用例生成后的 **4 项强制质量校验**。所有校验在输出前必须执行，任一校验失败必须调整。
+本文档定义测试用例生成后的 **5 项强制质量校验**。所有校验在输出前必须执行，任一校验失败必须调整。
 
 ---
 
@@ -98,6 +98,31 @@ structured_assertion_check:
 
 ---
 
+## 校验 5：图片分析覆盖检查
+
+```yaml
+image_analysis_coverage_check:
+  rule: "提取到的每张图片必须被至少1条测试用例引用"
+  input: "extracted/images-content.md（Step 4 生成）"
+  mandatory:
+    - "未引用图片数 = 0（所有图片分析都被用例使用）"
+    - "PRD图片 → 至少生成UI验证/功能测试用例"
+    - "技术方案图片 → 至少生成API/数据一致性用例"
+    - "流程图图片 → 至少生成业务流程/异常分支用例"
+  check_method:
+    - "读取 images-content.md 的分析结果"
+    - "统计未引用图片数"
+    - "验证来源匹配：PRD图片被功能/UI用例引用，技术方案图片被API/DB用例引用"
+  output: "coverage_report 中追加图片覆盖章节"
+  on_fail:
+    step_1: "列出所有未引用的图片及其分析内容"
+    step_2: "返回 Step 9 补充对应测试用例"
+    step_3: "更新 images-content.md 引用关系"
+    max_loops: 3
+```
+
+---
+
 ## 质量校验执行流程
 
 ```yaml
@@ -107,7 +132,8 @@ execution_flow:
   step_3: "检查业务对象对应 Risk Pattern 覆盖"
   step_4: "检查参数覆盖完整性"
   step_5: "检查 P0/P1 用例断言结构"
-  step_6: "生成质量校验报告"
+  step_6: "检查图片分析覆盖完整性"
+  step_7: "生成质量校验报告"
   
   on_check_fail:
     action: "返回执行引擎补充用例"
@@ -144,6 +170,12 @@ quality_report:
   assertion_check:
     status: "PASS | FAIL"
     cases_without_assertion: []
+
+  image_check:
+    status: "PASS | FAIL"
+    total_images: 0
+    referenced_images: 0
+    unreferenced_images: []
 ```
 
 ---
@@ -151,6 +183,6 @@ quality_report:
 ## 注意事项
 
 - 本文档是**强制执行的校验规则**，不是建议
-- 所有 4 项校验必须在输出前执行
+- 所有 5 项校验必须在输出前执行
 - 任一校验失败必须调整用例集
-- 质量校验由 execution-engine.md Step 7 调用
+- 质量校验由 execution-engine.md Step 12 调用

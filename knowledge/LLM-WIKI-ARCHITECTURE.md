@@ -37,7 +37,7 @@
 │              │ Obsidian   │              │ Claude    │    │    │
 │              │ (人看)    │              │ (AI消费)  │    │    │
 │              │           │              │           │    │    │
-│              │ Graph     │              │ Step -1   │    │    │
+│              │ Graph     │              │ Step 1   │    │    │
 │              │ Backlinks │              │ 关键词匹配 │    │    │
 │              │ MOC.md    │              │ 加载知识   │    │    │
 │              │           │              │           │    │    │
@@ -80,7 +80,7 @@ Claude 读取 raw-knowledge/ 中的原始文件，蒸馏成结构化 Wiki：
 
 ### 步骤 4：用例生成消费
 ```
-生成测试用例时，Claude 通过 Step -1 加载知识：
+生成测试用例时，Claude 通过 Step 1 加载知识：
 1. 读取 _index.yaml 关键词索引
 2. 根据 PRD 关键词匹配对应模块
 3. 加载 knowledge/{module}.md
@@ -184,7 +184,7 @@ aliases:                               # Obsidian 别名
 知识层是用例生成的核心上下文：
 
 ```
-PRD → Step 0 提取 → Step -1 加载知识 → Step 1-9 生成用例
+PRD → Step 2 提取 → Step 1 加载知识 → Step 1-15 生成用例
                               ↑
                     knowledge/{module}.md
                     state-machines/{entity}-states.md

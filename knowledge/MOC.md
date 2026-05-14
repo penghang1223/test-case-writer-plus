@@ -1,7 +1,7 @@
 # UpSeller 知识图谱 — Map of Content
 
 > 本文件为 Obsidian 入口页，打开 `knowledge/` 目录即可看到完整图谱。
-> Claude Code 在 Step -1 中通过 `_index.yaml` 关键词匹配加载对应文件，Obsidian 通过本 MOC 做人工导航。
+> Claude Code 在 Step 1 中通过 `_index.yaml` 关键词匹配加载对应文件，Obsidian 通过本 MOC 做人工导航。
 
 ## 业务模块
 

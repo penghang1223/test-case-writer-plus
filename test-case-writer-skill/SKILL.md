@@ -25,11 +25,18 @@ description: 专为跨境电商ERP业务设计，支持多平台通用测试用�
 
 ```
 raw-knowledge/                           # 原始知识数据层（手动放入）
-└── {module}/                            # 按模块分目录
+├── 01-product/                          # 产品模块
+├── 02-order/                            # 订单模块
+├── 03-procurement/                      # 采购模块
+├── 04-inventory/                        # 库存模块
+├── 05-customer-service/                 # 客服模块
+├── 06-data/                             # 数据模块
+├── 07-finance/                          # 财务模块
+└── 99-common/                           # 通用知识
 
 knowledge/                               # 知识层（LLM 自动维护）
 ├── _index.yaml                          # 模块索引
-├── {module}.md                          # 模块知识文件
+├── {module}.md                          # 模块知识文件（product/order/inventory/...）
 └── state-machines/                      # 状态机文件
 
 input/                                   # 原始数据层（用户手动存放）
@@ -46,26 +53,26 @@ requirements/                            # 需求目录（AI自动生成）
 
 **完整数据流**：knowledge/（知识参考）+ input/（原始）→ requirements/REQ-XXX/（处理+输出）
 
-### 数据提取流程（Step 0）
+### 数据提取流程（Step 2）
 
-**Step 0: 数据提取与结构化**（预处理阶段）
+**Step 2: 数据提取与结构化**（预处理阶段）
 
 当用户提供原始文档时，先执行数据提取：
 
 ```yaml
-step_0_data_extraction:
+step_2_data_extraction:
   supported_input_formats:
     - ".docx - Word文档（pandoc + python-docx）"
     - ".pdf - PDF文档（pdfplumber + pytesseract OCR）"
     - ".xlsx - Excel表格（pandas + openpyxl）"
     - ".pptx - PowerPoint（markitdown + python-pptx）"
     - ".png/.jpg/.jpeg - 图片（pytesseract OCR）"
-    - "飞书文档链接 - docx/wiki（extract_feishu_doc.py）"
+    - "飞书文档链接 - docx/wiki（feishu.py）"
 
-  # 【自动调用脚本】Step 0 会自动调用以下脚本完成数据提取
+  # 【自动调用脚本】Step 2 会自动调用以下脚本完成数据提取
   auto_execution_scripts:
     script_1_docx_extraction:
-      name: "extract_docx.py"
+      name: "docx.py"
       path: "scripts/extractors/docx.py"
       trigger: "input/prd/ 目录存在 .docx 文件"
       output:
@@ -74,7 +81,7 @@ step_0_data_extraction:
       action: "自动执行Word文档提取"
 
     script_2_tech_design_extraction:
-      name: "tech_design_extractor.py"
+      name: "tech_design.py"
       path: "scripts/extractors/tech_design.py"
       trigger: "input/tech-design/ 目录存在 .docx 文件"
       output:
@@ -94,7 +101,7 @@ step_0_data_extraction:
       action: "Word文档提取时自动提取内嵌图片"
 
     script_4_feishu_doc_extraction:
-      name: "extract_feishu_doc.py"
+      name: "feishu.py"
       path: "scripts/extractors/feishu.py"
       trigger: "用户提供飞书文档链接（.feishu.cn/docx/ 或 .feishu.cn/wiki/）"
       auth_method: "tenant_access_token（机器人凭证自动获取，无需手动维护token）"
@@ -110,9 +117,10 @@ step_0_data_extraction:
   manual_commands:
     extract_docx: "python scripts/extractors/docx.py <input.docx> <output_dir>"
     extract_tech_design: "python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]"
-    extract_images: "python scripts/extractors/images.py <requirements_dir>"
     extract_feishu_doc: "python scripts/extractors/feishu.py <feishu_url> <requirements_dir>"
     generate_xmind: "python scripts/output/xmind.py <input.md> <output.xmind> [--title '标题']"
+    image_gate_check: "python scripts/extractors/_image_gate.py <requirements_dir>"
+    auto_push: "python scripts/auto_push.py"
 
   input_sources:
     prd_docs:
@@ -182,7 +190,7 @@ pre_execution_checklist:
       - "extracted/prd.json 存在且完整"
       - "extracted/tech-design.md 存在（如提供了技术方案）"
       - "extracted/images-content.md 存在（如PRD含图片）"
-    on_missing: "先执行Step 0数据提取"
+    on_missing: "先执行Step 2数据提取"
 
   check_4_image_analysis:
     item: "【关键检查】图片AI视觉分析"
@@ -200,14 +208,14 @@ pre_execution_checklist:
 
   check_5_version_strategy:
     item: "确定版本策略"
-    check: "output/test-cases/ 是否已有用例"
+    check: "output/current/test-cases/ 是否已有用例"
     decision:
-      - "无历史版本 → 创建v1.0"
-      - "有历史版本+PRD变化 → 创建vX.Y新版本"
+      - "无历史版本 → 创建 YYYY-MM-DD-1"
+      - "有历史版本+PRD变化 → 归档旧版到 versions/，新建日期版本"
       - "有历史版本+PRD无变化 → 询问是否重新生成"
 ```
 
-### AI视觉分析流程（Step 0增强）
+### AI视觉分析流程（Step 4增强）
 
 ```yaml
 ai_vision_analysis:
@@ -239,19 +247,16 @@ ai_vision_analysis:
 
 ## 输出格式规范
 
-### XMind Markdown 格式（必须使用列表形式）
+详细定义见 [output-schema.md](references/schemas/output-schema.md)，以下仅摘录核心规则。
 
-生成 XMind 格式时，**必须使用列表形式**，不要用标题形式：
+### 文件头部（强制）
 
-**完整文件结构**：
+必须以 `# 测试用例集名称` 开头（XMind 中心节点）。
+
+### XMind Markdown 格式（必须使用列表形式，禁止标题形式）
+
 ```markdown
-# {需求名} - 测试用例
-
-> 需求目录: {requirements/REQ-XXX-需求名称}
-> 生成日期: {YYYY-MM-DD}
-> 模式: {deep/full/fast}
-
----
+# 测试用例集名称
 
 ## 一、[P0] 模块名
 
@@ -266,11 +271,15 @@ ai_vision_analysis:
   - **测试步骤**
     1. 步骤1
     2. 步骤2
+  - **测试数据**
+    - 参数1: 值1
+    - 参数2: 值2
   - **预期结果**
     - 结果1
+    - 结果2
 ```
 
-**错误格式（不要用标题形式）**：
+**错误格式**：
 ```markdown
 ❌ 不要这样写：
 ### TC-XXX-P0: 用例名称
@@ -278,7 +287,10 @@ ai_vision_analysis:
 - **测试步骤**: ...
 ```
 
-详细规范参考：[output-schema.md#XMind 思维导图格式](references/schemas/output-schema.md)
+### 文件命名
+
+- current/ 目录：`{需求名}-{格式标识}.{扩展名}`（不含版本号）
+- versions/ 目录：`{YYYY-MM-DD-N}`（日期+序号）
 
 ---
 
@@ -291,13 +303,13 @@ ai_vision_analysis:
 3. **knowledge/{module}.md** — 加载匹配模块的知识文件（按 PRD 关键词匹配）
 4. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
 5. **pattern-registry.md** — 获取 Pattern 路由和冲突解决规则
-6. **quality-checks.md** — 加载4项强制校验规则
+6. **quality-checks.md** — 加载5项强制校验规则
 7. **risk-patterns.md** — 加载风险模式（Level 1）
 8. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
 9. **error-patterns.md** — 加载错误模式（Level 3）
 10. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
 
-> **注意**：`knowledgebase/` 作为历史归档保留，不再自动加载。如需查阅历史知识，可手动访问。
+> **注意**：`knowledge/` 为当前知识层，`raw-knowledge/` 为原始数据层。所有知识文件均在项目根目录。
 
 ---
 
@@ -308,7 +320,7 @@ ai_vision_analysis:
 |------|------|
 | [execution-engine.md](references/system/execution-engine.md) | 唯一执行入口控制器 |
 | [pattern-registry.md](references/system/pattern-registry.md) | Pattern 注册与路由 |
-| [quality-checks.md](references/quality/quality-checks.md) | 4项强制质量校验 |
+| [quality-checks.md](references/quality/quality-checks.md) | 5项强制质量校验 |
 
 ### Pattern 层（按优先级加载）
 | 文档 | Pattern 数量 |
@@ -343,7 +355,8 @@ ai_vision_analysis:
 |------|------|
 | [business-models.md](references/base/business-models.md) | 业务模型抽象 |
 | [test-methods.md](references/base/test-methods.md) | 测试方法论 |
-| [defect-root-causes.md](references/knowledge/defect-root-causes.md) | 缺陷根因分析 |
+
+> 缺陷根因分析已整合到 `knowledge/common.md` 中，不再单独引用。
 
 ### 双层知识架构
 
@@ -355,25 +368,21 @@ ai_vision_analysis:
 **知识层文件**：
 | 文件 | 职责 |
 |------|------|
-| [_index.yaml](../../knowledge/_index.yaml) | 模块索引（关键词匹配） |
-| [product.md](../../knowledge/product.md) | 产品/商品知识（含 Product vs SKU 分离） |
-| [order.md](../../knowledge/order.md) | 订单模块知识 |
-| [procurement.md](../../knowledge/procurement.md) | 采购模块知识 |
-| [inventory.md](../../knowledge/inventory.md) | 库存模块知识 |
-| [state-machines/](../../knowledge/state-machines/) | 状态机文件 |
-| [common.md](../../knowledge/common.md) | 通用知识（API 模式、缺陷根因） |
-
-**历史知识库**：`knowledgebase/` 保留为历史归档，不再自动加载。
+| [_index.yaml](../knowledge/_index.yaml) | 模块索引（关键词匹配） |
+| [product.md](../knowledge/product.md) | 产品/商品知识（含 Product vs SKU 分离） |
+| [order.md](../knowledge/order.md) | 订单模块知识 |
+| [procurement.md](../knowledge/procurement.md) | 采购模块知识 |
+| [inventory.md](../knowledge/inventory.md) | 库存模块知识 |
+| [promotion.md](../knowledge/promotion.md) | 促销模块知识 |
+| [finance.md](../knowledge/finance.md) | 财务模块知识 |
+| [customer-service.md](../knowledge/customer-service.md) | 客服模块知识 |
+| [data.md](../knowledge/data.md) | 数据模块知识 |
+| [common.md](../knowledge/common.md) | 通用知识（API 模式、缺陷根因） |
+| [state-machines/](../knowledge/state-machines/) | 状态机文件 |
 
 ### 平台特定规则（UpSeller）
-| 文档 | 职责 |
-|------|------|
-| [platform-rules.md](references/platforms/upseller/platform-rules.md) | 平台规则与不变性 |
-| [business-scenarios.md](references/platforms/upseller/business-scenarios.md) | 平台业务场景库 |
-| [vip-subscription.md](references/platforms/upseller/vip-subscription.md) | VIP套餐测试指南 |
-| [procurement.md](references/platforms/upseller/procurement.md) | 采购单测试指南 |
-| [tax-compliance.md](references/platforms/upseller/tax-compliance.md) | NF-e/CFDI税务测试 |
-| [faq.md](references/platforms/upseller/faq.md) | 常见问题解答 |
+
+UpSeller 平台规则文件暂未部署到 `references/platforms/upseller/`，相关业务知识已整合到 `knowledge/` 模块文件中（如 product.md、order.md、inventory.md）。模板资源中的 VIP、采购、税务用例模板可直接使用。
 
 ### 模板资源（Templates）
 | 文档 | 职责 |
@@ -501,20 +510,20 @@ demand_verification_mandatory:
 **AI自动执行**：
 
 ```yaml
-step_0_auto_setup:
+auto_setup:
   - 读取源文档: "input/prd/订单功能PRD.docx"
   - 生成目录名: "REQ-003-订单功能"
   - 创建目录结构
 
-step_1_data_extraction:
+data_extraction:
   - Word → Markdown: "extracted/prd.md"
   - Word → JSON: "extracted/prd.json"
   - 图片提取到: "output/images/"
 
-step_2_test_generation:
+test_generation:
   - 读取 "extracted/prd.json"
   - 执行 15-step 测试用例生成流程
-  - 输出到: "output/test-cases/订单功能-测试用例.md"
+  - 输出到: "output/current/test-cases/订单功能-测试用例.md"
 ```
 
 ---
@@ -524,7 +533,7 @@ step_2_test_generation:
 ### 关键执行纪律（按优先级排序）
 
 1. **【最高优先级】图片处理强制流程**
-   - **Step 0 必须提取所有内嵌图片**到 `extracted/images/`
+   - **Step 2 必须提取所有内嵌图片**到 `extracted/images/`
    - **必须进行AI视觉分析**，识别界面元素、流程步骤、代码细节
    - **必须输出到** `extracted/images-content.md`
    - **必须确保图片在** `output/images/` 可访问
@@ -551,7 +560,7 @@ step_2_test_generation:
 
 5. **数据提取完整性**
    - 优先从 `extracted/prd.json` 读取结构化输入
-   - 如 extracted/ 目录不存在，先执行 Step 0 数据提取
+   - 如 extracted/ 目录不存在，先执行 Step 2 数据提取
    - 技术方案文档必须同时参考
 
 ### 常见错误预防
@@ -577,12 +586,12 @@ step_2_test_generation:
 4. 生成的测试用例缺少界面元素验证
 
 **根因**：
-- Step 0 图片处理流程不明确
+- Step 2 图片处理流程不明确
 - 没有强制检查点
 - 未建立images-content.md文件
 
 **解决方案**（已更新到流程）：
-1. **新增检查点**：Step 0 增加3个图片处理强制检查点
+1. **新增检查点**：Step 4 增加3个图片处理强制检查点
 2. **新增文档**：references/guides/image-extraction-guide.md
 3. **更新检查清单**：执行检查清单增加8项图片相关检查
 4. **明确流程**：AI视觉分析 → 结构化输出 → 整合到prd.md
@@ -593,8 +602,9 @@ step_2_test_generation:
 
 | 日期 | 版本 | 更新内容 |
 |------|------|----------|
-| 2025-04-14 | v1.3 | **补全所有文件引用**：新增tech_design_extractor.py、xmind_generator.py、assets/模板库、完整知识库结构、平台规则faq.md |
-| 2025-04-13 | v1.2 | 补充完整Pattern体系（risk/api/business/error）、新增rules/引擎目录、完善schemas/和quality/ |
-| 2026-05-13 | v1.4 | **统一15步编号**：Step -1/0/0.5/0.6/1~9 → Step 1~15；新增歧义清单收集输出；修正输出文件头部规范；cc-connect 歧义流程不遗漏 |
-| 2025-04-10 | v1.1 | 新增Step 3需求验证，AI视觉分析作为主方案 |
 | 2025-04-10 | v1.0 | 初始版本，15步执行流程 |
+| 2025-04-10 | v1.1 | 新增Step 3需求验证，AI视觉分析作为主方案 |
+| 2025-04-13 | v1.2 | 补充完整Pattern体系（risk/api/business/error）、新增rules/引擎目录、完善schemas/和quality/ |
+| 2025-04-14 | v1.3 | **补全所有文件引用**：新增tech_design.py、xmind.py、assets/模板库、完整知识库结构、平台规则faq.md |
+| 2026-05-13 | v1.4 | **统一15步编号**：Step -1/0/0.5/0.6/1~9 → Step 1~15；新增歧义清单收集输出；修正输出文件头部规范；cc-connect 歧义流程不遗漏 |
+| 2026-05-13 | v1.5 | **脚本与引用对齐**：修正脚本名、删除不存在的 images.py/UpSeller/defect-root-causes 引用、补全 knowledge 模块列表、统一 Step 0→Step 2/4 编号、4项质量校验 |

@@ -2,7 +2,6 @@
 module: procurement
 updated_at: 2026-05-11
 source_files:
-  - knowledgebase/01-业务实体/Procurement.md
   - raw-knowledge/03-procurement/Procurement.md
   - raw-knowledge/03-procurement/*.md
 version: 1.2

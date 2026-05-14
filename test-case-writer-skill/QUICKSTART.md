@@ -13,7 +13,8 @@ test-case-writer-skill/
 │       ├── input/            # 复制的原始文档
 │       ├── extracted/        # 提取的结构化数据
 │       └── output/           # 生成的测试用例
-│           ├── test-cases/   # 始终指向最新版本
+│           ├── current/      # 当前版本
+│           │   └── test-cases/  # 测试用例（不含版本号）
 │           └── versions/     # 版本历史
 └── references/               # 参考文档
 ```
@@ -47,10 +48,10 @@ AI 自动完成：
 2. 复制文档到需求目录 `input/`
 3. 数据提取（Word → Markdown/JSON/YAML）到 `extracted/`
 4. 执行 9 步测试用例生成流程
-5. 输出到 `output/test-cases/`
+5. 输出到 `output/current/test-cases/`
 
 **输出位置**：
-- 测试用例：`requirements/REQ-003-订单功能/output/test-cases/`
+- 测试用例：`requirements/REQ-003-订单功能/output/current/test-cases/`
 - 结构化数据：`requirements/REQ-003-订单功能/extracted/`
 
 ---
@@ -67,7 +68,7 @@ AI 自动执行：
 1. 检查 `extracted/prd.json` 是否存在
 2. 如不存在 → 先执行数据提取
 3. 执行测试用例生成流程
-4. 输出到 `output/test-cases/`
+4. 输出到 `output/current/test-cases/`
 
 ---
 
@@ -94,13 +95,13 @@ AI 自动：
 ```
 
 AI 自动执行：
-1. 检测历史版本（如发现 v1.0）
-2. 对比差异，生成新版本号（如 v1.1）
+1. 检测历史版本（如发现 `2026-05-13-1`）
+2. 对比差异，生成新版本号（如 `2026-05-14-1`）
 3. 重新提取数据到 `extracted/`
 4. 生成新测试用例
-5. 创建版本目录 `output/versions/v1.1_YYYYMMDD/`
-6. 生成 `version-report.md` 差异报告
-7. `output/test-cases/` 指向最新版本
+5. 归档旧版本到 `output/versions/{旧版本号}/`
+6. 新版本输出到 `output/current/test-cases/`
+7. 生成 `version-report.md` 差异报告
 
 **版本报告包含**：
 - 新增/修改/删除内容摘要
@@ -110,22 +111,27 @@ AI 自动执行：
 
 ---
 
-## 9 步执行流程
+## 15 步执行流程
 
 完整的测试用例生成流程：
 
 | 步骤 | 名称 | 说明 |
 |------|------|------|
-| Step 0 | 数据提取 | Word → Markdown/JSON/YAML |
-| Step 0.5 | 需求验证 | 确认需求身份，防止操作错误目录 |
-| Step 1 | 理解输入 | 识别业务对象、API、规则 |
-| Step 2 | 选择方法 | 等价类、边界值、场景法等 |
-| Step 3 | 生成用例 | P0/P1/P2/P3 全覆盖 |
-| Step 4 | 去重与优先级 | 合并重复、控制数量 |
-| Step 5 | 格式化输出 | Markdown/Excel/JSON/XMind |
-| Step 6 | 覆盖验证 | 4项强制校验 |
-| Step 7 | 版本控制 | 检测变更、创建版本 |
-| Step 8 | 输出组织 | 归档到 output/ |
+| Step 1 | 知识上下文 | 加载相关知识模块 |
+| Step 2 | 数据提取 | Word → Markdown/JSON/YAML |
+| Step 3 | 需求验证 | 确认需求身份，防止操作错误目录 |
+| Step 4 | 图片分析闸门 | AI视觉分析图片内容 |
+| Step 5 | 输入分类 | 识别业务对象、API、规则 |
+| Step 6 | 技术方案分析 | 分析技术文档，提取API/SQL |
+| Step 7 | Pattern路由 | 匹配测试模式 |
+| Step 8 | 风险叠加 | 应用Risk Pattern生成异常用例 |
+| Step 9 | 扩展生成 | 应用API/Business Pattern |
+| Step 10 | 去重规范 | 去重、规范化 |
+| Step 11 | 优先级判定 | P0/P1/P2/P3分配 |
+| Step 12 | 覆盖验证 | 5项强制校验 |
+| Step 13 | 输出格式化 | 多格式输出、版本控制 |
+| Step 14 | 知识沉淀 | 提取业务实体到知识库 |
+| Step 15 | 自动归档推送 | 推送到远程仓库 |
 
 ---
 
@@ -146,36 +152,32 @@ AI 自动执行：
 → 自动加载 UpSeller 特性文档
 ```
 
-### 步骤 4：选择输出格式
+### 选择输出格式
 
 | 格式 | 适用场景 | 特点 |
 |------|---------|------|
-| Markdown | 文档化、版本控制 | 默认格式，便于 Git 管理 |
+| XMind Markdown | 思维导图展示、评审 | 默认格式，可直接导入 XMind Zen |
+| Markdown | 文档化、版本控制 | 便于 Git 管理 |
 | Excel | 测试管理工具导入、手工执行 | 双 Sheet 结构（用例列表 + 统计） |
 | JSON | 自动化测试、CI/CD 集成 | 结构化数据，便于程序解析 |
 | CSV | 数据导入、统计分析 | 通用表格格式 |
-| XMind Markdown | 思维导图展示、评审 | 简洁层级结构，直接导入 XMind Zen |
 
-### 步骤 5：输出结果
+### 输出结果
 
-示例输出（Markdown 格式）：
+示例输出（XMind Markdown 格式）：
 
 ```markdown
-## TC-ORDER-001：正常创建订单
-
-**优先级**: P0
-**测试方法**: 场景法
-
-### 前置条件
-- 用户已登录
-- 库存充足
-
-### 测试步骤
-1. POST /api/orders
-2. 验证响应
-
-### 预期结果
-- HTTP 状态码: 200
+- TC-ORDER-001：正常创建订单
+  - **优先级**: P0
+  - **测试方法**: 场景法
+  - **前置条件**
+    - 用户已登录
+    - 库存充足
+  - **测试步骤**
+    1. POST /api/orders
+    2. 验证响应
+  - **预期结果**
+    - HTTP 状态码: 200
 - 订单创建成功
 ```
 
@@ -280,7 +282,7 @@ AI 自动执行：
 - **业务模型**：[business-models.md](references/base/business-models.md)
 - **测试模式**：[test-patterns.md](references/patterns/test-patterns.md)
 - **输出规范**：[output-schema.md](references/schemas/output-schema.md)
-- **缺陷分析**：[defect-root-causes.md](references/knowledge/defect-root-causes.md)
+- **缺陷分析**：[common.md](../knowledge/common.md)（含缺陷根因分析）
 
 ---
 
@@ -306,16 +308,7 @@ AI 自动执行：
 
 ### UpSeller 平台
 
-当识别为 UpSeller 平台时，系统会加载以下文档：
-
-| 文档 | 内容 |
-|------|------|
-| [business-scenarios.md](references/platforms/upseller/business-scenarios.md) | 业务场景概览 |
-| [platform-rules.md](references/platforms/upseller/platform-rules.md) | 平台特定规则 |
-| [vip-subscription.md](references/platforms/upseller/vip-subscription.md) | VIP 套餐管理 |
-| [procurement.md](references/platforms/upseller/procurement.md) | 采购单管理 |
-| [tax-compliance.md](references/platforms/upseller/tax-compliance.md) | 税务合规 |
-| [faq.md](references/platforms/upseller/faq.md) | 常见问题 |
+UpSeller 平台规则文件暂未部署到 `references/platforms/upseller/`，相关业务知识已整合到 `knowledge/` 模块文件中（如 product.md、order.md、inventory.md）。模板资源中的 VIP、采购、税务用例模板可直接使用。
 
 ### 通用平台
 
@@ -355,4 +348,4 @@ AI 自动执行：
 
 - 阅读完整的 [SKILL.md](SKILL.md) 了解详细功能
 - 查看 [测试用例模板](assets/templates/) 获取更多示例
-- 参考 [UpSeller 平台文档](references/platforms/upseller/) 了解平台特性
+- 参考 [知识层](../knowledge/) 了解业务知识

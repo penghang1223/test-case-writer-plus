@@ -307,4 +307,4 @@
 1. **不要过度组合**：单接口用例控制在 20-60 个
 2. **优先级控制**：P0 用例必须覆盖核心场景
 3. **可执行性**：测试步骤要具体，断言要可验证
-4. **真实性**：参考 [defect-root-causes.md](knowledge/defect-root-causes.md) 中的真实缺陷
+4. **真实性**：参考 [common.md](knowledge/common.md) 中的缺陷根因分析

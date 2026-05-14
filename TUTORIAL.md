@@ -447,10 +447,10 @@ python scripts/output/xmind.py \
 
 | 类型 | 提取内容 | 存储位置 |
 |------|----------|----------|
-| 业务实体 | 新识别的实体、字段、状态机 | `knowledgebase/01-业务知识/` |
-| API模式 | 新接口路径、参数模式、响应格式 | `knowledgebase/02-API模式/` |
-| 数据样本 | SKU格式、订单号格式、枚举值 | `knowledgebase/03-数据样本/` |
-| 缺陷根因 | 测试中发现的缺陷分析 | `knowledgebase/05-缺陷根因/` |
+| 业务实体 | 新识别的实体、字段、状态机 | `knowledge/{module}.md` |
+| API模式 | 新接口路径、参数模式、响应格式 | `knowledge/common.md` |
+| 数据样本 | SKU格式、订单号格式、枚举值 | `knowledge/{module}.md` |
+| 缺陷根因 | 测试中发现的缺陷分析 | `knowledge/common.md` |
 
 ---
 
@@ -618,20 +618,24 @@ python scripts/output/xmind.py \
 
 **知识库结构**：
 ```
-knowledgebase/
-├── 01-业务知识/          # 业务规则、操作流程
-├── 02-API模式/           # 接口模式与规范
-├── 03-数据样本/          # 测试数据样本
-├── 04-平台规则/          # UpSeller等平台规则
-├── 05-缺陷根因/          # 历史缺陷分析
-├── 06-测试方法/          # 测试方法论
-├── 07-工程实践/          # 工程实践经验
-├── 08-需求文档/          # 历史需求归档
-├── 09-技术方案/          # 技术方案归档
-├── 10-测试资产/          # 测试用例模板与资产
-├── 11-业务知识/          # 补充业务知识
-├── 12-问题复盘/          # 问题复盘记录
-└── 13-参考资料/          # 外部参考资料
+raw-knowledge/                    # 原始知识数据层（手动放入）
+├── 01-product/                   # 产品模块原始数据
+├── 02-order/                     # 订单模块原始数据
+├── 03-procurement/               # 采购模块原始数据
+├── 04-inventory/                 # 库存模块原始数据
+├── 05-customer-service/          # 客服模块原始数据
+├── 06-data/                      # 数据模块原始数据
+├── 07-finance/                   # 财务模块原始数据
+└── 99-common/                    # 通用知识
+
+knowledge/                        # LLM维护的知识层
+├── _index.yaml                   # 模块索引
+├── product.md                    # 产品模块知识
+├── order.md                      # 订单模块知识
+├── procurement.md                # 采购模块知识
+├── inventory.md                  # 库存模块知识
+├── common.md                     # 通用知识
+└── state-machines/               # 状态机文件
 ```
 
 **知识积累流程**：

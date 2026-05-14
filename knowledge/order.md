@@ -2,14 +2,6 @@
 module: order
 updated_at: 2026-05-11
 source_files:
-  - knowledgebase/01-业务实体/Order.md
-  - knowledgebase/01-业务实体/实体关系图谱.md
-  - knowledgebase/_distilled/knowledge-core.md
-  - knowledgebase/05-缺陷根因/defect-root-causes.md
-  - knowledgebase/_raw/tech_knowledge/01-订单/【后端】订单占用库存业务 SkuOrderService.md
-  - knowledgebase/_raw/business_knowledge/01-订单/2026_03-【订单-S】订单支持更改商品的配对信息.md
-  - knowledgebase/_raw/business_knowledge/01-订单/2026_4 -【订单-B】缺货生成采购.md
-  - knowledgebase/_raw/business_knowledge/01-订单/对接平台订单调研流程.md
   - raw-knowledge/02-order/Order.md
   - raw-knowledge/02-order/波次拣货.md
   - raw-knowledge/02-order/随机款商品.md
@@ -539,7 +531,7 @@ pending --> 未付款: 风控中/未付款
 
 ## 5. 历史缺陷与坑
 
-### 5.1 缺陷根因映射（来自 defect-root-causes.md）
+### 5.1 缺陷根因映射（来自 common.md）
 
 - **[RC-001 边界值未覆盖]** 库存数量为 0、价格边界、字段超长
 - **[RC-002 UP 侧异常未覆盖]** 订单明细为空、SKU 不存在、空指针

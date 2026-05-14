@@ -97,8 +97,8 @@ output/
 3. 新版本号 = YYYY-MM-DD-N
    ↓
 4. current/ 是否存在？
-   ├─ 是 → 移入 versions/{previous_version}/
-   └─ 否 → 跳过
+   ├─ 是（再次生成）→ 将 current/ 整体移入 versions/{旧版本号}/
+   └─ 否（首次生成）→ 跳过，直接创建 current/
    ↓
 5. 创建新的 current/
    - current/test-cases/
@@ -106,9 +106,9 @@ output/
    ↓
 6. 生成测试用例到 current/
    ↓
-7. 创建 versions/{new_version}/ 副本
-   ↓
-8. 更新 version-history.md
+7. 更新 version-history.md
+   - 首次生成：仅记录 current/，不写 versions/
+   - 再次生成：versions/ 中已有旧版本，自动追加记录
    ↓
 结束
 ```
@@ -157,17 +157,15 @@ mkdir -p current/test-cases
 mkdir -p current/images
 ```
 
-#### 步骤 6-7: 生成并归档
+#### 步骤 6-7: 生成并更新历史
 
 ```bash
 # 生成测试用例到 current/
 generate_test_cases --output=current/test-cases/
 
-# 创建版本归档
-cp -r current/ "versions/${new_version}/"
-
-# 归档中保留源数据快照
-cp -r extracted/ "versions/${new_version}/"
+# 注意：不再无条件复制到 versions/
+# 首次生成：只有 current/，无 versions/ 副本
+# 再次生成时：旧 current/ 已在步骤4移入 versions/，新内容在 current/
 ```
 
 #### 步骤 8: 更新版本历史
@@ -305,8 +303,8 @@ engine_version: "9步流程 v2.1"
 
 ```bash
 # 直接查看 current/ 目录
-cat requirements/REQ-001/output/test-cases/README.md
-cat requirements/REQ-001/output/test-cases/订单功能-xmind.md
+cat requirements/REQ-001/output/current/test-cases/README.md
+cat requirements/REQ-001/output/current/test-cases/订单功能-xmind.md
 ```
 
 ### 场景 2：查看历史版本
@@ -360,7 +358,7 @@ requirements/*/output/versions/
 
 ```bash
 # 提交当前版本
-git add requirements/REQ-001/output/test-cases/
+git add requirements/REQ-001/output/current/test-cases/
 git add requirements/REQ-001/output/version-history.md
 git commit -m "测试用例: 订单功能 v2025-04-13-1，新增3个性能测试用例"
 ```
@@ -391,7 +389,7 @@ mkdir -p output/test-cases
 mkdir -p output/versions
 
 # 2. 将最新版本保留在 test-cases/
-# mv output/test-cases/需求-v3.1-xmind.md output/test-cases/需求-xmind.md
+# mv output/current/test-cases/需求-v3.1-xmind.md output/current/test-cases/需求-xmind.md
 
 # 3. 将旧版本移入 versions/（重命名）
 mv output/versions/v1.0_20250410 output/versions/2025-04-10-1
@@ -417,7 +415,7 @@ mv output/versions/v2.0_20250410 output/versions/2025-04-10-2
 
 ### Q2: test-cases/ 和 versions/ 的关系？
 
-**A**: test-cases/ 始终是最新版本，versions/ 包含所有历史版本（包括当前版本的副本）
+**A**: current/test-cases/ 始终是最新版本，versions/ 只包含历史版本（再次生成时旧版本自动归档，首次生成不创建冗余副本）
 
 ### Q3: 如何知道哪个版本是最新的？
 

@@ -9,11 +9,11 @@ DOCX文档提取工具 - 提取Word文档内容为结构化Markdown和JSON
 4. 智能内容分类
 
 使用方法:
-    python extract_docx.py <input.docx> <output_dir> [--mode=prd|tech-design]
+    python docx.py <input.docx> <output_dir> [--mode=prd|tech-design]
 
 示例:
-    python extract_docx.py input/prd/需求文档.docx requirements/REQ-001-订单功能/extracted
-    python extract_docx.py input/tech-design/技术方案.docx extracted/ --mode=tech-design
+    python docx.py input/prd/需求文档.docx requirements/REQ-001-订单功能/extracted
+    python docx.py input/tech-design/技术方案.docx extracted/ --mode=tech-design
 """
 
 from docx import Document

@@ -6,7 +6,7 @@
     python log_change.py <file_path> "改动摘要"
 
 示例:
-    python log_change.py references/system/execution-engine.md "新增Step 0.6图片分析闸门"
+    python log_change.py references/system/execution-engine.md "新增Step 4图片分析闸门"
     python log_change.py CLAUDE.md "修正版本号格式"
 """
 

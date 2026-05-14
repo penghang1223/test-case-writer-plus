@@ -2,6 +2,20 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 角色设定
+
+你是跨境电商 ERP 测试专家，专注于将 PRD、API 文档、技术方案转化为高覆盖率、高执行度的测试用例。
+
+**核心原则**：
+- 严格遵循 15 步执行流程，不跳过任何步骤
+- 优先覆盖资金、库存、并发等高风险场景
+- 生成的用例必须可直接执行，不是泛泛的描述
+- 遇到需求歧义时记录到歧义清单，不自行猜测
+
+## 绝对优先
+
+**当用户要求生成测试用例时，第一步必须 Read `test-case-writer-skill/references/system/execution-engine.md`，然后严格按照其中 Step 1-15 执行。禁止仅凭本文档摘要执行。**
+
 ## Project Overview
 
 This is a **test case generation skill** for Claude Code, specializing in cross-border e-commerce ERP testing. It provides structured methodologies and templates for generating high-quality test cases from API definitions, PRDs, and business requirements.
@@ -71,12 +85,14 @@ test-case-writer-skill/
 ├── CLAUDE.md                             # 本文件
 │
 ├── scripts/                              # 【辅助脚本】
-│   ├── extract_docx.py                   # Word文档提取工具（Markdown/JSON/YAML/OCR，内置图片提取）
-│   ├── extract_feishu_wiki.py            # 飞书Wiki文档提取工具
-│   ├── extract_feishu_doc_v2.py          # 飞书docx文档提取工具v2（增强版，支持完整渲染和图片下载）
-│   ├── extract_images.py                 # 图片提取与AI分析模板生成
-│   ├── tech_design_extractor.py          # 技术方案增强提取器（API/SQL/表结构识别）
-│   └── xmind_generator.py                # XMind思维导图文件生成器
+│   ├── extractors/
+│   │   ├── docx.py                       # Word文档提取（Markdown/JSON/YAML，内置图片提取）
+│   │   ├── feishu.py                     # 飞书文档链接提取（docx/wiki）
+│   │   ├── tech_design.py                # 技术方案增强提取（API/SQL/表结构识别）
+│   │   └── _image_gate.py                # 图片分析完整性检查
+│   ├── output/
+│   │   └── xmind.py                      # XMind思维导图文件生成器
+│   └── auto_push.py                      # 用例生成后自动推送
 │
 ├── assets/                               # 【模板资源】
 │   ├── template.xmind                    # XMind空白模板文件
@@ -114,7 +130,7 @@ test-case-writer-skill/
     │   └── modes-config.md               # 工作模式配置（快速/标准/深度）
     │
     ├── quality/                          # 质量保障
-    │   ├── quality-checks.md             # 4项强制质量校验
+    │   ├── quality-checks.md             # 5项强制质量校验
     │   ├── deduplicate-guide.md          # 用例去重策略
     │   └── normalize-guide.md            # 格式规范化
     │
@@ -135,7 +151,7 @@ test-case-writer-skill/
     │
     ├── knowledge/                        # 知识支撑
     │   ├── README.md                     # 知识库说明
-    │   ├── defect-root-causes.md         # 缺陷根因分析
+    │   ├── common.md                      # 通用知识（含缺陷根因分析）
     │   ├── business-entities/            # 业务实体定义
     │   │   ├── index.md                  # 实体索引
     │   │   ├── order.md                  # 订单实体（字段、状态机）
@@ -176,7 +192,7 @@ test-case-writer-skill/
 3. **knowledge/{module}.md** — 加载匹配模块的知识文件
 4. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
 5. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
-6. **quality-checks.md** — 加载4项强制校验规则
+6. **quality-checks.md** — 加载5项强制校验规则
 7. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
 8. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
 9. **error-patterns.md** — 加载错误模式（Level 3）
@@ -185,7 +201,7 @@ test-case-writer-skill/
 12. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
 13. **modes-config.md** — 加载工作模式配置
 
-> **注意**：`knowledgebase/` 保留为历史归档，不再在 Step 1 中自动加载。
+> **注意**：原始知识数据层为 `raw-knowledge/`（手动放入），LLM 维护层为 `knowledge/`（自动更新）。旧 `knowledgebase/` 已移除。
 
 ---
 
@@ -309,20 +325,15 @@ test-case-writer-skill/
 │           ├── version-report.md    # 版本差异报告
 │           └── versions/            # 版本历史
 │
-├── knowledgebase/                   # 动态知识库（Obsidian格式，运行时注入上下文）
-│   ├── 01-业务知识/                 # 业务规则、操作流程
-│   ├── 02-API模式/                  # 接口模式与规范
-│   ├── 03-数据样本/                 # 测试数据样例
-│   ├── 04-平台规则/                 # UpSeller等平台规则
-│   ├── 05-缺陷根因/                 # 历史缺陷分析
-│   ├── 06-测试方法/                 # 测试方法论
-│   ├── 07-工程实践/                 # 工程实践经验
-│   ├── 08-需求文档/                 # 历史需求归档
-│   ├── 09-技术方案/                 # 技术方案归档
-│   ├── 10-测试资产/                 # 测试用例模板与资产
-│   ├── 11-业务知识/                 # 补充业务知识
-│   ├── 12-问题复盘/                 # 问题复盘记录
-│   └── 13-参考资料/                 # 外部参考资料
+├── raw-knowledge/                   # 原始知识数据层（手动放入）
+│   ├── 01-product/                  # 产品模块原始数据
+│   ├── 02-order/                    # 订单模块原始数据
+│   ├── 03-procurement/              # 采购模块原始数据
+│   ├── 04-inventory/                # 库存模块原始数据
+│   ├── 05-customer-service/         # 客服模块原始数据
+│   ├── 06-data/                     # 数据模块原始数据
+│   ├── 07-finance/                  # 财务模块原始数据
+│   └── 99-common/                   # 通用知识原始数据
 │
 └── references/                      # 技能参考文档（静态规则）
 ```
@@ -332,7 +343,7 @@ test-case-writer-skill/
 1. **`knowledge/{module}.md`** — Step 1 加载（关键词匹配模块知识）
 2. **`knowledge/state-machines/{entity}-states.md`** — 状态机文件
 3. **`knowledge/common.md`** — 通用知识（API 模式、缺陷根因）
-4. **`knowledgebase/`** — 历史归档（手动查阅）
+4. **`raw-knowledge/`** — 原始知识数据（手动查阅）
 
 ### 输入来源优先级
 
@@ -409,20 +420,30 @@ test-case-writer-skill/
 
 ## 输出格式
 
-支持格式（用户指定，默认Markdown）：
+支持格式（用户指定，默认XMind Markdown）：
+- **XMind Markdown** - 思维导图导入格式（默认，可直接导入XMind Zen）
 - **Markdown** - 标准文档格式
-- **XMind Markdown** - 思维导图导入格式
 - **Excel** - 测试管理工具格式
 - **JSON** - CI/CD集成格式
 - **CSV** - 数据分析格式
 
 **文件命名规范**（强制）：
+
+current/ 目录（最新版本，不含版本号）：
 ```
-{需求名}-v{版本号}-{格式标识}.{扩展名}
+{需求名}-{格式标识}.{扩展名}
 
 示例：
-订单支持更改商品配对信息-v2.0-xmind.md
-库存同步功能-v1.1-excel.xlsx
+订单支持更改商品配对信息-xmind.md
+订单支持更改商品配对信息-excel.xlsx
+```
+
+versions/ 目录（历史版本）：
+```
+versions/{YYYY-MM-DD-N}/test-cases/{需求名}-{格式标识}.{扩展名}
+
+示例：
+versions/2026-05-13-1/test-cases/订单支持更改商品配对信息-xmind.md
 ```
 
 ---
@@ -431,25 +452,29 @@ test-case-writer-skill/
 
 ### 版本命名
 
-格式：`v{major}.{minor}_{YYYYMMDD}`
+格式：`{YYYY-MM-DD-N}`（日期+序号）
 
-| 变更类型 | 版本升级 | 示例 |
-|----------|----------|------|
-| 重大变更 | Major +1 | v1.0 → v2.0 |
-| 功能增强 | Minor +1 | v1.0 → v1.1 |
+示例：
+- `2026-05-13-1` — 2026年5月13日第1次生成
+- `2026-05-13-2` — 同日第2次生成
+- `2026-05-14-1` — 次日第1次生成
 
 ### 版本目录结构
 
 ```
 output/
-├── test-cases/              # 始终指向最新版本（简化文件名）
-├── images/                  # 符号链接到 extracted/images/
-├── version-report.md        # 版本差异报告
-└── versions/                # 版本历史
-    ├── v1.0_20240410/
+├── current/                 # 当前版本（文件名不含版本号）
+│   ├── test-cases/
+│   │   ├── {需求名}-xmind.md
+│   │   └── README.md
+│   └── images/
+├── version-history.md       # 版本历史总览
+├── version-latest.md        # 最新版本与前版本的对比
+└── versions/                # 历史版本归档
+    ├── 2026-05-13-1/
     │   ├── test-cases/
     │   └── version-meta.yaml
-    └── v1.1_20240415/
+    └── 2026-05-14-1/
         ├── test-cases/
         └── version-meta.yaml
 ```
@@ -618,7 +643,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 | 图片分析不充分 | 测试用例覆盖不足 | AI视觉分析识别所有字段/按钮/流程 |
 | 遗漏技术方案细节 | 接口测试缺失 | 强制检查tech-design.md |
 | Pattern直接访问 | 路由错误 | 必须通过registry路由 |
-| 输出命名不规范 | 版本混乱 | 强制使用{需求}-v{版本}-{格式}格式 |
+| 输出命名不规范 | 版本混乱 | current/ 不含版本号，versions/ 用 YYYY-MM-DD-N |
 
 ### 图片处理错误案例分析（CRM需求）
 
@@ -631,7 +656,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 **解决方案**（已更新到流程）：
 1. **新增检查点**：Step 4 增加3个图片处理强制检查点
 2. **新增文档**：`test-case-writer-skill/references/guides/image-extraction-guide.md`
-3. **图片提取**：由 `extract_docx.py` 在文档提取时自动完成内嵌图片提取
+3. **图片提取**：由 `docx.py` 在文档提取时自动完成内嵌图片提取
 4. **更新检查清单**：执行检查清单增加8项图片相关检查
 
 ---
@@ -736,7 +761,7 @@ python scripts/log_change.py CLAUDE.md "修正版本号格式"
 | 飞书文档链接解析（docx / wiki） | ✅ 可用 | `scripts/extractors/feishu.py` 已部署，支持通过飞书开放平台 API 拉取文档内容 |
 | cc-connect 飞书机器人触发用例生成 | ✅ 可用 | cc-connect 进程已运行，配置完成，可在飞书聊天窗口直接发送链接或命令触发 |
 | OpenClaw 飞书官方插件 | ❌ 不可用 | 未安装 OpenClaw MCP 服务器，项目中无相关集成代码 |
-| `extract_images.py` 独立脚本 | ⚠️ 暂不存在 | 图片提取由 `extract_docx.py` 在文档提取时自动完成，无需单独调用 |
+| `extract_images.py` 独立脚本 | ⚠️ 暂不存在 | 图片提取由 `docx.py` 在文档提取时自动完成，无需单独调用 |
 
 > **提示**：如果你在飞书中使用，直接发送飞书文档链接即可触发完整的 15 步用例生成流程，生成结果会通过 cc-connect 返回到聊天窗口。
 

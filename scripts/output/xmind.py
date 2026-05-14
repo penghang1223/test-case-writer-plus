@@ -3,12 +3,12 @@
 XMind文件生成器 - 将测试用例直接生成为.xmind文件（支持 XMind Zen / XMind 2020+）
 
 使用方法:
-    python xmind_generator.py <input.json> <output.xmind>
-    python xmind_generator.py <input.md> <output.xmind>
-    python xmind_generator.py <input.md> <output.xmind> --title "标题"
+    python xmind.py <input.json> <output.xmind>
+    python xmind.py <input.md> <output.xmind>
+    python xmind.py <input.md> <output.xmind> --title "标题"
 
 示例:
-    python xmind_generator.py requirements/REQ-001/test-cases.json output/test-cases.xmind
+    python xmind.py requirements/REQ-001/test-cases.json output/test-cases.xmind
 """
 
 import json

@@ -41,7 +41,7 @@ PATTERN_ACCESS_CONTROL:
 
 ```yaml
 defect_root_cause_source:
-  file: "references/knowledge/defect-root-causes.md"
+  file: "knowledge/common.md"
   description: "线上缺陷根因分析库，包含9类高频问题"
   
   mapping:

@@ -2,9 +2,6 @@
 module: inventory
 updated_at: 2026-05-11
 source_files:
-  - knowledgebase/01-业务实体/Inventory.md
-  - knowledgebase/01-业务实体/实体关系图谱.md
-  - knowledgebase/_distilled/knowledge-core.md
   - raw-knowledge/04-inventory/Inventory.md
   - raw-knowledge/04-inventory/Warehouse.md
   - raw-knowledge/04-inventory/warehouse-thirdparty.md
