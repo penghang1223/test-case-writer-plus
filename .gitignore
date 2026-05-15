@@ -8,6 +8,8 @@ feishu_user_token.json
 test-case-writer-skill/feishu_user_token.json
 test-case-writer-skill/auth_url.txt
 
-# 不上传的目录
+# 不上传内容的目录（仅保留目录结构）
 input/
-knowledgebase/
+knowledge/
+raw-knowledge/
+requirements/
