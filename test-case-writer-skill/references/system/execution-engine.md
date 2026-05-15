@@ -136,6 +136,17 @@ conflict_resolution:
 
 ```yaml
 feishu_link_processing:
+  step_0_dedup_check:
+    action: "【强制】去重检查：同一文档不创建两个 REQ 目录"
+    critical: true
+    method: "扫描 requirements/*/extracted/prd.json 的 metadata.source 和 metadata.title"
+    command: |
+      for f in requirements/REQ-*/extracted/prd.json; do
+        echo "$f: $(python3 -c "import json; d=json.load(open('$f')); print(d.get('metadata',{}).get('source','')[:60])")"
+      done
+    rule: "如果已有 REQ 目录的 metadata.source 包含当前 URL 的 token，或 metadata.title 与当前文档高度相似（>80%），则复用已有目录，不新建"
+    on_duplicate: "提示用户：该文档已存在于 REQ-XXX-xxx，是否重新生成用例还是退出？"
+
   step_1_preview_extraction:
     action: "预提取文档获取标题"
     command: "python scripts/extractors/feishu.py <feishu_url>"
@@ -146,11 +157,22 @@ feishu_link_processing:
     action: "生成需求目录名"
     rules:
       - "目录格式: requirements/REQ-{编号}-{需求名称}/"
-      - "编号规则: 查找 requirements/ 下已有 REQ 编号，取最大值 +1"
-      - "需求名称: 从飞书文档标题提取，去除特殊字符"
+      - "编号规则: **必须使用 shell 命令扫描后计算，禁止凭记忆或上下文推断**"
+      - "编号计算方法: `ls requirements/ | grep -oP 'REQ-\\d+' | sort -t- -k2 -n | tail -1`，取结果 +1"
+      - "如果 requirements/ 下无任何 REQ-XXX 目录: 从 REQ-001 开始"
+      - "需求名称: **必须严格从飞书文档 metadata.title 提取**，去除特殊字符即可"
+      - "**禁止 AI 自行推断、概括、改写或受用户聊天描述影响**"
+      - "用户聊天描述与文档标题不一致时：以文档标题为准"
+      - "去重检查: 创建前检查是否已存在相同 metadata.title 的 REQ 目录，如存在则复用而非新建"
     examples:
+      - "飞书标题: '多平台拆合单功能测试点文档' → REQ-027-多平台拆合单功能"
       - "飞书标题: 'ML User Product批量编辑' → REQ-008-ML User Product批量编辑"
       - "飞书标题: '采购单支持箱唛信息' → REQ-005-采购单支持箱唛信息"
+    anti_pattern:
+      - "错误：用户说'测一下库存同步'，但文档标题是'拆合单功能' → 目录名用了'库存同步' ❌"
+      - "错误：AI 自行概括为'多平台订单测试' → 未使用文档原标题 ❌"
+      - "错误：AI 凭记忆给 REQ-018，但实际已有 REQ-018 → 序号重复 ❌"
+      - "错误：同一文档两个链接（wiki+docx）生成了两个不同 REQ 目录 → 未做去重 ❌"
 
   step_3_create_directory_structure:
     action: "创建完整目录结构"
@@ -172,6 +194,15 @@ feishu_link_processing:
       - "项目根目录下不存在 extracted/ 目录"
       - "skill 目录下不存在 extracted/ 目录"
       - "prd.md 必须位于 requirements/REQ-XXX/extracted/ 下"
+      - "【强制】目录名必须包含 metadata.title 的核心关键词（禁止 AI 自行推断命名）"
+    validate_naming:
+      critical: true
+      rule: "提取目录名中的需求名称部分必须与 feishu.py 返回的 metadata.title 核心关键词一致"
+      method: "对比目录名是否包含 metadata.title 去除特殊字符后的主体内容"
+      on_mismatch: "删除错误目录，使用 metadata.title 重新创建正确目录，重新提取"
+      examples:
+        - "metadata.title='多平台拆合单功能测试点文档' → 目录名必须包含'拆合单'关键词"
+        - "metadata.title='采购单支持箱唛信息' → 目录名必须包含'采购单'或'箱唛'关键词"
     on_fail: "删除错误位置的文件，重新执行 step_4"
 
   step_5_5_handle_image_warning:
@@ -1601,6 +1632,7 @@ execution_log:
 
 | 步骤 | 必须打印 |
 |------|----------|
+| **Step 2 前置** | **去重检查结果（是否已有相同文档）、当前最大 REQ 编号、新分配的编号** |
 | Step 2 | 文档标题、字数、block数、图片数、提取校验结果 |
 | Step 3 | 需求名称、来源、向你确认的对话 |
 | Step 4 | 图片总数、分析完成数、images-content.md路径、闸门状态 |
@@ -1628,7 +1660,10 @@ execution_log:
 ## 执行检查清单
 
 ### Step 2 数据提取（关键检查点）
+- [ ] **【强制】去重检查：requirements/ 下是否已有相同飞书文档的提取结果？如有则复用**
+- [ ] **【强制】序号唯一：使用 shell 扫描 requirements/ 取最大 REQ 编号 +1，禁止凭记忆**
 - [ ] **【强制】Word/PDF文档已提取为Markdown**
+- [ ] **【强制】JSON结构化数据已生成**
 - [ ] **【强制】JSON结构化数据已生成**
 - [ ] **【强制】检测源文档是否包含图片 → 如有则继续以下检查**
 - [ ] **【强制】图片已提取到 extracted/images/ 目录**
