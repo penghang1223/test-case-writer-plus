@@ -53,6 +53,7 @@ cp "你的需求文档.docx" input/prd/
 ```
 为 "input/prd/你的需求文档.docx" 生成测试用例
 ```
+<img width="2970" height="1557" alt="image" src="https://github.com/user-attachments/assets/6b2b1463-bc6b-47f4-98ce-bfd0fee3e14c" />
 
 AI 将自动完成：
 1. 数据提取（Word → Markdown + JSON）
@@ -67,6 +68,7 @@ AI 将自动完成：
 
 - **飞书文档链接**：`https://xxx.feishu.cn/docx/xxx`
 - **飞书Wiki链接**：`https://xxx.feishu.cn/wiki/xxx`
+<img width="1729" height="1570" alt="image" src="https://github.com/user-attachments/assets/03617135-fbf4-40f2-a397-f85c80a1a35d" />
 
 AI 会自动通过飞书开放平台 API 拉取文档内容并生成测试用例。
 
