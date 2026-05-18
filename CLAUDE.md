@@ -627,6 +627,16 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 
 ## 模板资源
 
+### 用户自定义模板（优先级最高）
+- `assets/templates/user/{用户名}-{格式}.md` — 用户定制模板
+- `assets/templates/user/default-xmind.md` — 用户默认模板
+- `assets/templates/user/README.md` — 模板使用说明
+
+**模板路由规则**：
+- "用张三的模板" → 优先使用 `user/张三-xmind.md`
+- 未指定用户模板 → 回退到 `user/default-xmind.md`
+- 均未找到 → 回退到系统模板 `xmind-template.md`
+
 ### 测试用例模板
 - `assets/templates/order-sync-test-cases.md` - 订单同步用例模板
 - `assets/templates/inventory-sync-test-cases.md` - 库存同步用例模板
