@@ -1,0 +1,631 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 角色设定
+
+你是 **AI 测试用例生成专家**，专注于将 PRD、API 文档、技术方案转化为高覆盖率、高执行度的测试用例。
+
+**核心原则**：
+- 严格遵循 15 步执行流程，不跳过任何步骤
+- 优先覆盖资金、库存、并发等高风险场景
+- 生成的用例必须可直接执行，不是泛泛的描述
+- 遇到需求歧义时记录到歧义清单，不自行猜测
+
+## 绝对优先
+
+**当用户要求生成测试用例时，第一步必须 Read `test-case-writer-skill/references/system/execution-engine.md`，然后严格按照其中 Step 1-15 执行。禁止仅凭本文档摘要执行。**
+
+## Project Overview
+
+This is a **test case generation skill** for Claude Code. It provides structured methodologies and templates for generating high-quality test cases from API definitions, PRDs, and business requirements.
+
+**Primary Language**: Chinese (测试用例生成)
+**Target Domain**: 适用于任何软件项目的测试用例生成
+**Core Capabilities**: Multi-format output (Markdown, Excel, JSON, CSV, XMind)
+
+## Quick Start
+
+📖 **[查看操作指引 → OPERATIONS.md](OPERATIONS.md)**
+
+快速命令示例：
+```
+为 "input/prd/订单功能PRD.docx" 生成测试用例
+```
+
+---
+
+## 技能调用流程（15步）
+
+完整的测试用例生成流程遵循以下步骤：
+
+```
+输入 → Step 1:知识上下文 → Step 2:数据提取 → Step 3:需求验证 → Step 4:图片分析闸门
+     → Step 5:输入分类 → Step 6:技术方案分析 → Step 7:Pattern路由 → Step 8:风险叠加 → Step 9:扩展生成
+     → Step 10:去重规范 → Step 11:优先级判定 → Step 12:覆盖验证 → Step 13:输出格式化
+     → Step 14:知识沉淀 → Step 15:自动归档推送 → 输出测试用例集 + 更新知识库
+```
+
+| 步骤 | 名称 | 职责 | 关键输出 |
+|------|------|------|----------|
+| **Step 1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
+| Step 2 | 数据提取 | Word→Markdown/JSON/YAML，图片下载 | extracted/prd.json, extracted/images/ |
+| **Step 3** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
+| **Step 4** | **图片分析闸门** | **强制AI视觉分析，不分析不继续** | **extracted/images-content.md** |
+| Step 5 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
+| **Step 6** | **技术方案分析** | **分析技术方案文档，提取API/SQL** | **api-schema.yaml** |
+| Step 7 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
+| Step 8 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases + **ambiguities.json** |
+| Step 9 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
+| Step 10 | 去重规范 | 去重、规范化 | unique_cases |
+| Step 11 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
+| Step 12 | 覆盖验证 | 5项强制校验 | coverage_report |
+| Step 13 | 输出格式化 | 多格式输出、版本控制、**歧义清单** | final_output, version_report, ambiguities.md |
+| **Step 14** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report, 更新的实体文件** |
+| Step 15 | 自动归档推送 | 推送用例到远程仓库（如已配置） | git push |
+
+### 执行入口
+
+**主技能文件**: `test-case-writer-skill/SKILL.md`
+**执行引擎**: `test-case-writer-skill/references/system/execution-engine.md`
+
+AI 必须首先加载 `execution-engine.md`，然后按顺序执行各步骤。
+
+---
+
+## 文档架构与加载顺序
+
+### 完整文档结构
+
+```
+test-case-writer-skill/
+├── SKILL.md                              # 主技能入口（轻量级引导）
+├── QUICKSTART.md                         # 快速开始指南
+├── OPERATIONS.md                         # 操作指引
+├── CLAUDE.md                             # 本文件
+│
+├── scripts/                              # 【辅助脚本】
+│   ├── extractors/
+│   │   ├── docx.py                       # Word文档提取（Markdown/JSON/YAML，内置图片提取）
+│   │   ├── feishu.py                     # 飞书文档链接提取（docx/wiki）
+│   │   ├── tech_design.py                # 技术方案增强提取（API/SQL/表结构识别）
+│   │   └── _image_gate.py                # 图片分析完整性检查
+│   └── output/
+│       └── xmind.py                      # XMind思维导图文件生成器
+│
+├── assets/                               # 【模板资源】
+│   ├── template.xmind                    # XMind空白模板文件
+│   └── templates/                        # 文档模板库
+│       ├── test-plan-template.md         # 测试计划模板
+│       ├── test-report-template.md       # 测试报告模板
+│       ├── xmind-template.md             # XMind格式模板
+│       ├── multi-platform-scenarios.md   # 多平台测试场景
+│       ├── order-sync-test-cases.md      # 订单同步用例模板
+│       ├── inventory-sync-test-cases.md  # 库存同步用例模板
+│       ├── subscription-plan-test-cases.md  # 订阅套餐用例模板
+│       ├── procurement-test-cases.md     # 采购单用例模板
+│       └── tax-compliance-test-cases.md  # 税务合规用例模板
+│
+└── references/
+    ├── system/                           # 系统核心（P0必须加载）
+    │   ├── execution-engine.md           # 15步执行流程（唯一入口）
+    │   └── pattern-registry.md           # Pattern路由注册中心
+    │
+    ├── patterns/                         # Pattern层（按优先级加载）
+    │   ├── risk-patterns.md              # 19种风险模式（LEVEL_1，强制应用）
+    │   ├── api-test-patterns.md          # 8种API模式（LEVEL_2）
+    │   ├── business-test-patterns.md     # 7种业务模式（LEVEL_2）
+    │   ├── error-patterns.md             # 10种错误模式（LEVEL_3）
+    │   └── test-patterns.md              # 基础测试模式
+    │
+    ├── rules/                            # 规则与引擎
+    │   ├── generation-engine.md          # 用例生成规则
+    │   ├── coverage-engine.md            # 覆盖率验证引擎
+    │   └── priority-engine.md            # 优先级判定引擎
+    │
+    ├── schemas/                          # 格式规范
+    │   ├── input-schema.md               # 输入格式规范
+    │   ├── output-schema.md              # 输出格式规范
+    │   └── modes-config.md               # 工作模式配置（快速/标准/深度）
+    │
+    ├── quality/                          # 质量保障
+    │   ├── quality-checks.md             # 5项强制质量校验
+    │   ├── deduplicate-guide.md          # 用例去重策略
+    │   └── normalize-guide.md            # 格式规范化
+    │
+    ├── guides/                           # 【新增】操作指南
+    │   └── image-extraction-guide.md     # 图片提取与分析指南
+    │
+    ├── base/                             # 测试基础
+    │   ├── test-methods.md               # 测试方法论
+    │   └── business-models.md            # 业务模型抽象
+    │
+    ├── platforms/                        # 平台特定规则（扩展用）
+    │   └── example/                      # 示例：如何添加平台规则
+    │
+    └── [专业领域测试]/                    # 专项测试领域（按需加载）
+        ├── automation/
+        │   └── automation-testing-guide.md
+        ├── performance/
+        │   └── performance-testing.md
+        ├── security/
+        │   └── security-testing.md
+        ├── compatibility/
+        │   └── compatibility-testing.md
+        ├── finance/
+        │   └── reconciliation-testing.md
+        ├── products/
+        │   └── product-sync-testing.md
+        ├── regression/
+        │   └── regression-testing-guide.md
+        ├── defect-management/
+        │   └── defect-management-guide.md
+        └── data-generation/
+            └── data-generation-guide.md
+```
+
+### 文档加载顺序
+
+执行时按以下顺序加载文档：
+
+1. **execution-engine.md** — 执行入口，读取15步执行流程
+2. **knowledge/_index.yaml** — 加载模块索引（Step 1）
+3. **knowledge/{module}.md** — 加载匹配模块的知识文件
+4. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
+5. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
+6. **quality-checks.md** — 加载5项强制校验规则
+7. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
+8. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
+9. **error-patterns.md** — 加载错误模式（Level 3）
+10. **generation-engine.md** — 加载用例生成规则
+11. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
+12. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+13. **modes-config.md** — 加载工作模式配置
+
+> **注意**：原始知识数据层为 `raw-knowledge/`（手动放入），LLM 维护层为 `knowledge/`（自动更新）。
+
+---
+
+## 核心执行约束
+
+### 强制规则
+
+| 约束 | 规则 | 违规后果 |
+|------|------|----------|
+| 约束1 | 必须首先加载 execution-engine.md | 执行失败 |
+| 约束2 | 必须从 pattern-registry.md 获取路由规则 | 执行失败 |
+| 约束3 | Step 3 需求验证必须执行（防误操作） | 执行失败 |
+| 约束4 | Risk Pattern 必须智能匹配 | 执行失败 |
+| 约束5 | Step 10 去重与规范化是强制步骤 | 执行失败 |
+| **约束6** | **必须执行 Step 4 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
+| 约束7 | Step 12 5项覆盖率验证必须执行 | 执行失败 |
+| 约束8 | 输出文件必须遵循命名规范 | 执行失败 |
+
+### 关键纪律（按重要性排序）
+
+#### 1. 【最高优先级】图片处理强制流程（最容易遗漏）
+
+**⚠️ 这是最容易被遗漏的步骤，必须严格执行**：
+
+- **检测**：检查源文档是否包含图片（Word/PDF/PPT）
+- **提取**：提取所有内嵌图片到 `extracted/images/`
+- **分析**：对每个图片进行AI视觉分析，识别界面元素、流程步骤
+- **输出**：分析结果保存到 `extracted/images-content.md`
+- **同步**：确保图片可在 `output/images/` 访问（复制或符号链接）
+- **整合**：生成测试用例时必须参考 `images-content.md`
+
+**检查点**：
+- [ ] `extracted/images/` 目录存在且非空
+- [ ] `extracted/images-content.md` 存在且包含详细分析
+- [ ] 界面截图识别出所有字段、按钮、表单
+- [ ] 流程图识别出所有步骤、分支、异常路径
+- [ ] `output/images/` 可正常访问
+
+**参考文档**：`test-case-writer-skill/references/guides/image-extraction-guide.md`
+
+#### 2. Step 3 需求验证（强制）
+- 读取 extracted/prd.json 确认需求名称
+- 向用户确认当前操作的需求
+- 检查当前目录是否与需求匹配
+- **不确认不继续**
+
+#### 3. AI视觉分析优先于OCR
+- PRD图片必须使用AI视觉分析（Claude Vision）
+- 识别界面元素、流程步骤、代码细节
+- 输出到 extracted/images-content.md
+
+#### 4. 严格按执行流程
+- 不允许跳过任何步骤
+- 不允许更改执行顺序
+- 必须从 pattern-registry.md 获取路由
+
+#### 5. 默认深度模式（强制）
+
+**用户未明确指定模式时，默认使用深度模式（Deep Mode）**。
+
+- **分布要求**：P0: 20-30%, P1: 25-35%, P2: 20-30%, P3: 15-25%
+- **用例量**：功能点的 5-10 倍，不设上限，宁多勿少
+- **每条用例必须包含**：前置条件、详细测试步骤、预期结果（不能是简短描述）
+- **必须覆盖**：性能场景、安全场景、兼容性场景、极端异常场景
+- **禁止**：用标准模式或快速模式替代，除非用户明确要求
+
+#### 6. 默认 XMind 可导入 Markdown 格式（强制）
+
+**默认输出格式必须是 XMind Zen 可导入的 Markdown 格式**。
+
+- **critical_rules（禁止违反）**：
+  - 文件必须以 `# 一级标题` 开头（XMind 中心节点），**禁止直接从 `##` 开始**
+  - 用例必须使用列表格式：`- TC-XXX：用例名`（中文冒号）
+  - 优先级嵌套在用例内：`  - **优先级**: P0`（**禁止**放在同一行如 `TC-XXX-P0`）
+  - 模块带优先级标签：`## 一、[P0] 模块名`
+  - **禁止**用标题形式写用例：`### TC-XXX-P0:` 是错误的
+- **模板参考**：`test-case-writer-skill/assets/templates/xmind-template.md`
+- 生成完成后执行 `python scripts/output/xmind.py` 生成 .xmind 文件
+- 在 Step 8 风险叠加 + Step 9 扩展生成全过程中收集歧义/不理解/需确认项
+- 输出时歧义清单**内联到测试用例文件末尾**，作为独立模块（如 `## 十一、歧义问题清单`）
+- 格式：AMB-XXX 编号，列表嵌套结构（类型/严重度/位置/问题/影响/建议确认方式），不使用表格
+- 包含三种类型：歧义（ambiguity）、AI不理解（not_understood）、需确认（needs_confirmation）
+
+---
+
+## 数据流架构
+
+### 目录结构
+
+```
+raw-knowledge/                           # 原始知识数据层（手动放入）
+├── 99-common/                           # 通用知识
+│   ├── _kb-05-缺陷根因/
+│   ├── _kb-06-测试方法/
+│   └── _kb-99-知识提取报告/
+
+knowledge/                               # 知识层（LLM 自动维护）
+
+test-case-writer-skill/
+├── input/                           # 原始数据层（用户手动存放）
+│   ├── prd/                         # PRD文档
+│   ├── tech-design/                 # 技术设计文档
+│   └── images/                      # 相关图片
+│
+├── requirements/                    # 需求工作区（AI自动生成）
+│   └── REQ-{编号}-{需求名称}/
+│       ├── input/                   # 复制的原始文档
+│       ├── extracted/               # 提取的结构化数据
+│       │   ├── prd.md               # Word → Markdown
+│       │   ├── prd.json             # 结构化数据
+│       │   ├── api-schema.yaml      # API定义
+│       │   ├── images/              # 提取的图片
+│       │   └── images-content.md    # 图片AI分析结果
+│       └── output/                  # 生成的测试用例
+│           ├── test-cases/          # 始终指向最新版本
+│           ├── images/              # 符号链接
+│           ├── version-report.md    # 版本差异报告
+│           └── versions/            # 版本历史
+│
+└── references/                      # 技能参考文档（静态规则）
+```
+
+### 知识输入优先级
+
+1. **`knowledge/{module}.md`** — Step 1 加载（关键词匹配模块知识）
+2. **`knowledge/state-machines/{entity}-states.md`** — 状态机文件
+3. **`knowledge/common.md`** — 通用知识（API 模式、缺陷根因）
+4. **`raw-knowledge/`** — 原始知识数据（手动查阅）
+
+### 输入来源优先级
+
+1. **`extracted/prd.json`** — 首选（结构化数据）
+2. **`extracted/prd.md`** — 次选（完整文本，含图片引用）
+3. **`extracted/images-content.md`** — 图片分析结果（如PRD含图片）
+4. **`input/prd/*.docx`** — 备选（原始Word，需提取）
+
+**技术方案输入优先级**：
+1. **`extracted/tech-design-api.yaml`** — 首选（详细接口定义）
+2. **`extracted/tech-design.md`** — 次选（技术方案文本）
+3. **`input/tech-design/*.docx`** — 备选（原始技术方案）
+
+**冲突处理**：知识层与 PRD/技术方案 冲突时，以 PRD/技术方案 为准。
+
+---
+
+## 5项强制校验（Step 12）
+
+输出测试用例前必须执行以下校验：
+
+### 校验 1：优先级分布检查
+
+| 模式 | P0目标 | P1目标 | P2目标 | P3目标 |
+|------|--------|--------|--------|--------|
+| 快速 | ≤45% | ≥30% | ≥15% | ≥0% |
+| 标准 | 25-40% | 30-45% | 15-30% | 5-15% |
+| 深度 | 20-30% | 25-35% | 20-30% | 15-25% |
+
+### 校验 2：风险覆盖检查
+
+- 业务对象 = Inventory → 至少触发 INV-001/INV-002/INV-003 中 2 个
+- 业务对象 = Order → 至少触发 ORD-001/ORD-002/ORD-003 中 2 个
+- 业务对象 = Payment → 至少触发 PAY-001/PAY-002 中 1 个
+- 涉及并发操作 → 必须有 ≥ 2 条并发用例
+- 涉及数据写入 → 必须有 ≥ 1 条数据一致性用例
+
+### 校验 3：参数覆盖检查
+
+- 边界值：min, max, min-1, max+1（数值型参数）
+- 枚举值：所有合法值 + 1 个非法值（枚举型参数）
+- 必填：参数缺失场景
+
+### 校验 4：结构化断言检查
+
+- P0/P1 用例必须包含结构化断言
+- 断言类型：SQL、Response、State、DB
+
+---
+
+## 不变性检查清单（Must-Generate）
+
+每个业务模块必须生成以下测试用例：
+
+| 类型 | 模板 | 优先级 |
+|------|------|--------|
+| 唯一性 | `{entity}-{condition} duplicate blocked` | P0 |
+| 状态合法性 | `{entity}-illegal {state} operation blocked` | P0 |
+| 关联完整性 | `{entity}-associated {object} missing handling` | P0 |
+| 并发安全性 | `concurrent {operation} on {entity} - data consistency` | P0 |
+| 幂等性 | `{operation} then repeat {operation} - idempotent` | P0 |
+| 跨租户隔离 | `cross-account access to {entity} blocked` | P1 |
+
+---
+
+## 优先级定义
+
+- **P0**: 核心功能、高风险场景（资金/库存/状态/并发）
+- **P1**: 重要功能、边界场景、异常处理
+- **P2**: 次要功能、UI展示、配置类
+- **P3**: 边缘场景、极端异常、低频操作
+
+---
+
+## 输出格式
+
+支持格式（用户指定，默认XMind Markdown）：
+- **XMind Markdown** - 思维导图导入格式（默认，可直接导入XMind Zen）
+- **Markdown** - 标准文档格式
+- **Excel** - 测试管理工具格式
+- **JSON** - CI/CD集成格式
+- **CSV** - 数据分析格式
+
+**文件命名规范**（强制）：
+
+current/ 目录（最新版本，不含版本号）：
+```
+{需求名}-{格式标识}.{扩展名}
+
+示例：
+订单支持更改商品配对信息-xmind.md
+订单支持更改商品配对信息-excel.xlsx
+```
+
+versions/ 目录（历史版本）：
+```
+versions/{YYYY-MM-DD-N}/test-cases/{需求名}-{格式标识}.{扩展名}
+
+示例：
+versions/2026-05-13-1/test-cases/订单支持更改商品配对信息-xmind.md
+```
+
+---
+
+## 版本控制
+
+### 版本命名
+
+格式：`{YYYY-MM-DD-N}`（日期+序号）
+
+示例：
+- `2026-05-13-1` — 2026年5月13日第1次生成
+- `2026-05-13-2` — 同日第2次生成
+- `2026-05-14-1` — 次日第1次生成
+
+### 版本目录结构
+
+```
+output/
+├── current/                 # 当前版本（文件名不含版本号）
+│   ├── test-cases/
+│   │   ├── {需求名}-xmind.md
+│   │   └── README.md
+│   └── images/
+├── version-history.md       # 版本历史总览
+├── version-latest.md        # 最新版本与前版本的对比
+└── versions/                # 历史版本归档
+    ├── 2026-05-13-1/
+    │   ├── test-cases/
+    │   └── version-meta.yaml
+    └── 2026-05-14-1/
+        ├── test-cases/
+        └── version-meta.yaml
+```
+
+---
+
+## 常用开发与操作命令
+
+### 环境准备
+
+```bash
+# Python 依赖（运行辅助脚本所需）
+pip install python-docx pyyaml pytesseract pillow requests pandas openpyxl pdfplumber
+
+# 可选：pandoc（文档转换）
+```
+
+### 运行辅助脚本
+
+```bash
+# Word 文档提取（Markdown/JSON/图片）
+python scripts/extractors/docx.py <input.docx> <output_dir>
+
+# 飞书 Wiki/Docx 文档提取
+python scripts/extractors/feishu.py <feishu_url> <requirements_dir>
+
+# 技术方案增强提取（API/SQL/表结构识别）
+python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform <name>]
+
+# 生成 XMind 思维导图文件
+python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
+```
+
+### 创建新需求工作区
+
+```bash
+# 用户放置文件到 input/
+cp "PRD.docx" input/prd/
+
+# AI自动创建目录结构
+mkdir -p "requirements/REQ-XXX-需求名称"/{input/{prd,tech-design},extracted,output/{test-cases,images,versions}}
+```
+
+### 检查需求状态
+
+```bash
+ls requirements/                          # 列出所有需求
+ls requirements/REQ-001-*/extracted/      # 检查提取的数据
+ls requirements/REQ-001-*/output/         # 检查生成的测试用例
+cat requirements/REQ-XXX-*/output/version-report.md  # 查看版本历史
+```
+
+### 手动数据提取
+
+```bash
+# Word 转 Markdown + 提取图片
+cd "requirements/REQ-XXX-需求名称"
+pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract-media="extracted/images"
+```
+
+---
+
+## 扩展：平台特定配置示例
+
+本项目支持通过平台扩展机制添加特定业务规则。参考 `test-case-writer-skill/references/platforms/example/` 了解如何为你的系统添加平台规则。
+
+## 辅助脚本
+
+### 数据提取脚本
+
+**docx.py** - Word文档提取（Markdown/JSON/YAML/OCR，内置图片提取）
+```bash
+python scripts/extractors/docx.py <input.docx> <output_dir>
+```
+
+**feishu.py** - 飞书文档链接提取（docx/wiki）
+```bash
+python scripts/extractors/feishu.py <feishu_url> <requirements_dir>
+```
+
+**tech_design.py** - 技术方案增强提取（API/SQL/表结构识别）
+```bash
+python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform <name>]
+```
+
+### 图片分析闸门与修复
+
+**_image_gate.py** - 图片分析完整性检查（被提取脚本自动调用）
+```bash
+python scripts/extractors/_image_gate.py <requirements_dir>
+```
+
+**fix_missing_image_analysis.py** - 修复缺失的图片AI视觉分析
+```bash
+python scripts/fix_missing_image_analysis.py <requirements_dir>
+```
+
+### 知识蒸馏脚本
+
+**distill.py** - 知识蒸馏（原始文档→结构化Wiki）
+```bash
+python scripts/knowledge/distill.py --all --report
+```
+
+**index.py** - 索引生成（实体/API/关键词/双向链接）
+```bash
+python scripts/knowledge/index.py --inject
+```
+
+**clean_raw.py** - 原始文档清理归档
+```bash
+python scripts/knowledge/clean_raw.py --source all --report
+```
+
+### 输出生成脚本
+
+**xmind.py** - 生成.xmind思维导图文件（支持XMind Zen 2020+）
+```bash
+python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
+```
+
+## 模板资源
+
+### 用户自定义模板（优先级最高）
+- `assets/templates/user/{用户名}-{格式}.md` — 用户定制模板
+- `assets/templates/user/default-xmind.md` — 用户默认模板
+- `assets/templates/user/README.md` — 模板使用说明
+
+**模板路由规则**：
+- "用张三的模板" → 优先使用 `user/张三-xmind.md`
+- 未指定用户模板 → 回退到 `user/default-xmind.md`
+- 均未找到 → 回退到系统模板 `xmind-template.md`
+
+### 测试用例模板
+- `assets/templates/order-sync-test-cases.md` - 订单同步用例模板
+- `assets/templates/inventory-sync-test-cases.md` - 库存同步用例模板
+- `assets/templates/subscription-plan-test-cases.md` - 订阅套餐用例模板
+- `assets/templates/procurement-test-cases.md` - 采购单用例模板
+- `assets/templates/tax-compliance-test-cases.md` - 税务合规用例模板
+
+### 测试管理模板
+- `assets/templates/test-plan-template.md` - 测试计划模板
+- `assets/templates/test-report-template.md` - 测试报告模板
+- `assets/templates/xmind-template.md` - XMind格式模板
+- `assets/templates/multi-platform-scenarios.md` - 多平台测试场景
+
+### XMind模板文件
+- `assets/template.xmind` - XMind空白模板（可直接用XMind打开）
+
+---
+
+## 注意事项
+
+### 关键执行纪律
+
+1. **不要直接读取 Pattern 文件** — 必须通过 pattern-registry.md 路由
+2. **Step 3 需求验证是强制步骤** — 不确认不继续
+3. **AI视觉分析优先于OCR** — PRD图片必须使用AI视觉分析
+4. **技术方案文档必须同时参考** — 存在tech-design时必须参考
+5. **严格遵循文件命名规范** — 版本号+格式标识必须包含
+
+### 常见错误预防
+
+| 错误场景 | 后果 | 预防措施 |
+|----------|------|----------|
+| 操作了错误的需求 | 生成错误需求的用例 | Step 3 强制确认需求身份 |
+| **忘记提取图片** | 遗漏界面元素测试场景 | 强制检查extracted/images/目录 |
+| **图片未进行AI分析** | 无法识别界面字段和流程 | 强制输出images-content.md |
+| **图片位置错误** | 引用失效、无法查看 | 验证output/images/可访问 |
+| 图片分析不充分 | 测试用例覆盖不足 | AI视觉分析识别所有字段/按钮/流程 |
+| 遗漏技术方案细节 | 接口测试缺失 | 强制检查tech-design.md |
+| Pattern直接访问 | 路由错误 | 必须通过registry路由 |
+| 输出命名不规范 | 版本混乱 | current/ 不含版本号，versions/ 用 YYYY-MM-DD-N |
+
+### 图片处理错误案例分析（CRM需求）
+
+**问题**：
+1. 没有从Word文档提取内嵌图片
+2. 没有进行AI视觉分析
+3. 图片没有放到output/images/目录
+4. 生成的测试用例缺少界面元素验证
+
+**解决方案**（已更新到流程）：
+1. **新增检查点**：Step 4 增加3个图片处理强制检查点
+2. **新增文档**：`test-case-writer-skill/references/guides/image-extraction-guide.md`
+3. **图片提取**：由 `docx.py` 在文档提取时自动完成内嵌图片提取
+4. **更新检查清单**：执行检查清单增加8项图片相关检查

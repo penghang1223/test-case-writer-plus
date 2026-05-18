@@ -1,0 +1,21 @@
+.claude/settings.local.json
+__pycache__/
+*.pyc
+*.pyo
+
+# Sensitive tokens
+feishu_user_token.json
+test-case-writer-skill/feishu_user_token.json
+test-case-writer-skill/auth_url.txt
+
+# Working directories (content not tracked)
+input/
+knowledge/
+raw-knowledge/
+requirements/
+
+# Generated/IDE files
+.obsidian/
+*.xmind
+.env
+*.log
