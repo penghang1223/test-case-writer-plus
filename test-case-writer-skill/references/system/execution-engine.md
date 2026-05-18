@@ -2250,7 +2250,7 @@ auto_push_scope:
 
 | 失败场景 | 处理方式 |
 |----------|----------|
-| 无 meiyunji-new remote | 跳过推送，提示用户手动配置 |
+| 无远程仓库配置 | 跳过推送，提示用户手动配置 |
 | 无变更 | 正常结束，不提交空 commit |
 | pull 冲突 | 优先保留本地新生成的用例，自动合并后推送 |
 | push 被拒 | 重试一次，仍失败则提示用户手动处理 |
@@ -2258,7 +2258,7 @@ auto_push_scope:
 ### 成功确认
 
 推送完成后必须确认：
-- [ ] `git log meiyunji-new/main --oneline -1` 显示最新 commit
+- [ ] `git log origin/main --oneline -1` 显示最新 commit
 - [ ] commit 信息包含本次 REQ 名称
 
 ---
