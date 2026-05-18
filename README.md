@@ -1,181 +1,195 @@
-# Test Case Generator
+# test-case-writer-plus
 
-> AI-powered test case generator: transform PRDs, API specs, and technical designs into high-coverage, executable test suites.
-
----
-
-## Why This Project Exists
-
-This project demonstrates a **production-grade approach to AI-assisted QA**. Rather than manually writing test cases from requirements documents, this system:
-
-- Parses PRDs from Word/PDF/Feishu into structured data
-- Applies a pattern-matching engine (19 risk patterns, 8 API patterns, 7 business patterns, 10 error patterns)
-- Generates test cases with mandatory quality gates (5 checks)
-- Supports 5 output formats (XMind, Markdown, Excel, JSON, CSV)
-- Maintains version history with diff reports
-
-**Designed as a portfolio piece** — shows how to build an automated, pattern-driven test generation pipeline using AI agents.
+> 基于 AI 的测试用例自动生成引擎
 
 ---
 
-## Architecture
+## 简介
 
-```
-PRD/Word/PDF/Images  ──►  Extractors  ──►  Structured Data  ──►  Pattern Engine  ──►  Test Cases
-                           (docx.py,        (prd.json,           (46 patterns        (XMind/
-                            feishu.py,       api-schema.yaml)     across 4 levels)     Markdown/
-                            tech_design.py)                                                              Excel/JSON/CSV)
-```
+**test-case-writer-plus** 是一个测试用例自动生成系统。它能够从 PRD 需求文档、技术方案中自动提取结构化数据，并基于风险模式、API 模式、业务模式智能生成高质量、可执行的测试用例。
 
-**15-Step Pipeline:**
-```
-Step 1: Knowledge Context  → Step 2: Data Extraction  → Step 3: Requirement Validation  → Step 4: Image Analysis Gate
-     → Step 5: Input Classification  → Step 6: Tech Design Analysis  → Step 7: Pattern Routing  → Step 8: Risk Overlay  → Step 9: Expansion
-     → Step 10: Deduplication  → Step 11: Priority Assignment  → Step 12: Coverage Validation  → Step 13: Output Formatting
-     → Step 14: Knowledge Distillation  → Step 15: Auto Archive & Push
-```
+核心目标：将测试用例编写时间从 **1-2 天** 缩短至 **30 分钟以内**。
 
 ---
 
-## Core Capabilities
+## 核心能力
 
-| Capability | Description |
-|---|---|
-| **Smart Document Extraction** | Word/Feishu/PDF/images → Markdown/JSON |
-| **AI Visual Analysis** | Auto-identify UI elements, flowcharts, tables from screenshots |
-| **Pattern-Driven Generation** | 19 risk + 8 API + 7 business + 10 error patterns = 46 pattern rules |
-| **Mandatory Quality Gates** | 5 automatic checks (priority/risk/parameter/assertion/image coverage) |
-| **Multi-Format Output** | Markdown, XMind, Excel, JSON, CSV |
-| **Version Isolation** | Auto-generate new versions on PRD changes with diff reports |
-| **Deep Mode by Default** | No upper limit on test cases — full coverage of normal + abnormal + boundary + state transitions |
+| 能力 | 说明 |
+|------|------|
+| **智能文档提取** | 支持 Word/飞书文档/PDF/图片自动提取为 Markdown/JSON |
+| **图片 AI 分析** | 自动识别 PRD 截图中的界面元素、流程图、表格 |
+| **Pattern 驱动生成** | 基于 19 种风险模式 + API/业务模式智能生成用例 |
+| **强制质量校验** | 5 项自动校验（优先级/风险覆盖/参数/断言/图片覆盖） |
+| **多格式输出** | Markdown、XMind、Excel、JSON、CSV |
+| **版本隔离** | PRD 更新时自动生成新版本，保留历史差异报告 |
+| **飞书机器人集成** | 通过 cc-connect 直接在飞书中触发用例生成 |
+| **深度模式默认** | 用例不设上限，正向+异常+边界+状态流转+平台差异全场景覆盖 |
 
 ---
 
-## Quick Start
+## 快速开始
 
-### 1. Prepare Dependencies
+### 方式一：通过 Claude Code 本地生成
+
+#### 1. 环境准备
 
 ```bash
-pip install python-docx pyyaml pytesseract pillow requests pandas openpyxl pdfplumber
-# Optional: pandoc (document conversion)
+# Python 依赖
+pip install python-docx pyyaml pytesseract pillow
+
+# 可选：pandoc（文档转换）
 ```
 
-### 2. Place Your PRD
+#### 2. 放入 PRD 文档
 
 ```bash
-cp "your-prd.docx" input/prd/
+cp "你的需求文档.docx" input/prd/
 ```
 
-### 3. Generate Test Cases
+#### 3. 生成测试用例
 
-In Claude Code:
+在 Claude Code 中执行：
+
 ```
-为 "input/prd/your-prd.docx" 生成测试用例
+为 "input/prd/你的需求文档.docx" 生成测试用例
 ```
 
-AI automatically completes:
-1. Data extraction (Word → Markdown + JSON)
-2. Image analysis (AI vision identifies UI elements, flow steps)
-3. Case generation (15-step execution pipeline)
-4. Quality validation (5 mandatory checks)
-5. Multi-format output (default: XMind Markdown)
+AI 将自动完成：
+1. 数据提取（Word → Markdown + JSON）
+2. 图片分析（AI 视觉识别界面元素、流程步骤）
+3. 用例生成（11 步执行流程）
+4. 质量校验（5 项强制检查）
+5. 多格式输出（默认 XMind Markdown）
+
+### 方式二：通过飞书机器人
+
+直接发送以下链接到 cc-connect 飞书机器人即可触发完整的用例生成流程：
+
+- **飞书文档链接**：`https://xxx.feishu.cn/docx/xxx`
+- **飞书Wiki链接**：`https://xxx.feishu.cn/wiki/xxx`
+
+AI 会自动通过飞书开放平台 API 拉取文档内容并生成测试用例。
 
 ---
 
-## Project Structure
+## 目录结构
 
 ```
-test-case-generator/
-├── input/                               # Raw documents (PRD, tech design, images) [git-ignored]
+test-case-writer-plus/
+├── input/                               # 原始文档（PRD、技术方案、图片）（仅保留目录结构，不纳入版本控制）
 │   ├── prd/
 │   ├── tech-design/
 │   └── images/
-├── requirements/                        # Requirement workspaces (AI-generated) [git-ignored]
-├── knowledge/                           # Knowledge base (AI-maintained) [git-ignored]
-├── raw-knowledge/                       # Raw knowledge (manually added) [git-ignored]
-│   └── 99-common/
-│       └── _kb-XX-*/
-├── scripts/                             # Utility scripts
+├── requirements/                        # 需求工作区（仅保留目录结构，不纳入版本控制）
+├── knowledge/                           # 知识库（仅保留目录结构，不纳入版本控制）
+├── raw-knowledge/                       # 原始知识库（仅保留目录结构，不纳入版本控制）
+│   └── REQ-XXX-需求名称/
+│       ├── input/                       # 复制的原始文档
+│       ├── extracted/                   # 提取的结构化数据
+│       │   ├── prd.md
+│       │   ├── prd.json
+│       │   ├── images/
+│       │   └── images-content.md
+│       └── output/                      # 生成的测试用例
+│           ├── test-cases/
+│           ├── images/
+│           ├── version-report.md
+│           └── versions/
+├── scripts/                             # 项目辅助脚本
 │   ├── extractors/
-│   │   ├── docx.py                      # Word → Markdown/JSON/YAML
-│   │   ├── feishu.py                    # Feishu doc → Markdown/JSON
-│   │   ├── tech_design.py               # Tech design → API/SQL extraction
-│   │   └── _image_gate.py               # Image analysis completeness check
-│   └── output/
-│       └── xmind.py                     # Generate .xmind mindmap files
+│   │   ├── docx.py
+│   │   ├── feishu.py
+│   │   ├── tech_design.py
+│   │   └── _image_gate.py
+│   ├── output/
+│   │   └── xmind.py
+│   └── auto_push.py
+├── TUTORIAL.md                          # 标准操作手册
+├── OPERATIONS.md                        # 操作指引
+├── CLAUDE.md                            # AI 开发指南
+├── README.md                            # 项目说明
 │
-└── test-case-writer-skill/              # Skill core
-    ├── SKILL.md                         # AI execution entry point
-    ├── QUICKSTART.md                    # Quick start guide
-    ├── OPERATIONS.md                    # Operation guide
-    ├── assets/
-    │   ├── template.xmind               # Blank XMind template
-    │   └── templates/                   # Test case templates
-    │       ├── xmind-template.md        # XMind importable Markdown
-    │       ├── multi-platform-scenarios.md
-    │       ├── test-plan-template.md
-    │       └── test-report-template.md
-    └── references/                      # Reference documentation
-        ├── system/                      # Execution engine, pattern registry
-        ├── patterns/                    # Risk/API/Business/Error patterns
-        ├── rules/                       # Generation/coverage/priority engines
-        ├── schemas/                     # Input/output format specs
-        ├── quality/                     # Quality checks, dedup, normalize
-        ├── platforms/
-        │   └── example/                 # Example: how to add platform rules
-        ├── guides/                      # Image extraction guide
-        └── [specialized-domains]/       # Performance, security, finance, etc.
+└── test-case-writer-skill/               # Skill 核心目录
+    ├── SKILL.md                         # AI 执行入口
+    ├── QUICKSTART.md                    # 快速开始指南
+    ├── scripts/                         # Skill 内部脚本
+    ├── assets/                          # 模板资源
+    │   └── templates/
+    └── references/                      # 技能参考文档
+        ├── system/                      # 执行引擎、Pattern 路由
+        ├── patterns/                    # 风险/API/业务模式
+        ├── rules/                       # 生成/覆盖/优先级引擎
+        ├── schemas/                     # 格式规范
+        ├── quality/                     # 5 项强制校验
+        ├── guides/                      # 操作指南
+        ├── platforms/upseller/          # UpSeller 平台规则
+        ├── knowledge/                   # 业务知识库
+        └── ...                          # 其他专业领域
 ```
 
 ---
 
-## Work Modes
+## 文档索引
 
-| Mode | Cases | Coverage | Use Case |
-|------|-------|----------|----------|
-| Quick | ≤ 30 | Core features + critical anomalies | Urgent release, smoke test |
-| Standard | 30-80 | All features + main anomalies | Version iteration, regression |
-| **Deep (default)** | No limit | Normal + abnormal + boundary + state transitions + platform diffs | Major release, new feature |
-
----
-
-## Extending with Your Own Platform Rules
-
-This system supports **platform-specific extensions**. To add rules for your own platform:
-
-1. Create a directory under `test-case-writer-skill/references/platforms/<your-platform>/`
-2. Add rule files (e.g., `platform-rules.md`, `business-scenarios.md`)
-3. The pattern registry will auto-load them when keywords match
-
-See `test-case-writer-skill/references/platforms/example/` for a worked example.
+| 文档 | 说明 |
+|------|------|
+| [TUTORIAL.md](TUTORIAL.md) | 标准操作手册（推荐先看） |
+| [OPERATIONS.md](OPERATIONS.md) | 快速操作指引 |
+| [SKILL.md](test-case-writer-skill/SKILL.md) | AI 执行入口 |
+| [CLAUDE.md](CLAUDE.md) | AI 开发参考 |
 
 ---
 
-## Key Design Decisions
+## 生成格式说明
 
-### Why Patterns Instead of Prompt Templates?
+默认输出 **XMind Markdown** 格式，可指定其他格式：
 
-Prompt-based approaches are brittle and hard to maintain. A pattern registry:
-- Makes each rule independently testable
-- Allows conflict resolution (when patterns overlap)
-- Supports composability (risk + API + business patterns combine)
-- Is auditable — reviewers can see exactly which rules apply
+```
+生成测试用例，输出 Markdown 格式
+生成测试用例，输出 Excel 格式
+生成测试用例，输出 JSON 格式
+```
 
-### Why 5 Output Formats?
+### XMind 格式
 
-Different teams need different formats: test leads review Markdown, QA management uses Excel, CI/CD pipelines consume JSON, and data analysts prefer CSV.
-
-### Why No Test Case Limit?
-
-In deep mode, there's no upper limit. Better to generate 200 cases and delete irrelevant ones than to miss a critical edge case.
+- **Markdown 格式**：可直接导入 XMind，包含模块 → 子分组 → 用例 → 详细信息的层级结构
+- **.xmind 文件**：可直接用 XMind Zen / XMind 2020+ 打开，所有用例节点默认折叠，便于浏览
 
 ---
 
-## Documentation
+## 工作模式
 
-| Document | Description |
-|---|---|
-| [TUTORIAL.md](TUTORIAL.md) | Standard operating manual |
-| [OPERATIONS.md](OPERATIONS.md) | Quick operation guide |
-| [SKILL.md](test-case-writer-skill/SKILL.md) | AI execution entry point |
-| [CLAUDE.md](CLAUDE.md) | AI development reference |
+系统支持三种工作模式，**默认使用深度模式**：
+
+| 模式 | 用例数量 | 覆盖范围 | 适用场景 |
+|------|----------|----------|----------|
+| 快速模式 | ≤ 30 条 | 核心功能 + 关键异常 | 紧急上线、冒烟测试 |
+| 标准模式 | 30-80 条 | 全部功能 + 主要异常 | 版本迭代、回归测试 |
+| **深度模式（默认）** | 不设上限 | 正向+异常+边界+状态流转+平台差异全场景覆盖 | 重大发布、新功能全面测试 |
+
+---
+
+## 通过 cc-connect 飞书机器人触发
+
+直接发送以下格式到飞书 cc-connect 机器人：
+
+```
+为以下飞书文档生成测试用例：[飞书文档链接]
+
+【执行要求】
+1. 先读取 test-case-writer-skill/references/system/execution-engine.md，严格按 15 步流程执行
+2. 输出格式为 XMind Markdown
+3. 用例数量不设上限，宁多勿少，全场景覆盖
+4. 用例中不显示优先级标签（P0/P1/P2/P3 不在用例中出现）
+5. 需求目录名必须严格从飞书文档 metadata.title 提取
+6. 生成完成后执行 auto_push.py 推送到远程仓库
+```
+
+详细说明参见 [cc-connect-prompt.md](cc-connect-prompt.md)
+
+---
+
+## 维护信息
+
+- **主要维护者**: 彭航
+- **最后更新**: 2026-05-18
