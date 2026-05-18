@@ -31,10 +31,10 @@
 
 ### 1.1 背景
 
-在企业业务系统（如ERP、CRM、电商平台等）的测试工作中，测试团队面临以下挑战：
+在企业级业务系统的测试工作中，测试团队面临以下挑战：
 
 **业务复杂度**
-- 系统涵盖订单、库存、采购、促销、物流、财务等多个核心业务模块
+- 系统涵盖用户管理、权限控制、审批流程、数据同步、报表分析等多个核心业务模块
 - 业务流程涉及多端对接（Web、移动端、第三方API等）
 - 业务规则频繁变更，测试用例维护成本高
 
@@ -328,12 +328,12 @@ LEVEL_3 (P1): error-patterns.md            # 错误模式，始终应用
 只需把文档放入`input/`目录，AI会自动执行提取：
 
 ```
-用户：为 "input/prd/订单创建功能PRD.docx" 生成测试用例
+用户：为 "input/prd/用户管理功能PRD.docx" 生成测试用例
 ```
 
 AI自动执行：
-1. 读取 `input/prd/订单创建功能PRD.docx`
-2. 生成目录名：`requirements/REQ-XXX-订单创建功能/`
+1. 读取 `input/prd/用户管理功能PRD.docx`
+2. 生成目录名：`requirements/REQ-XXX-用户管理功能/`
 3. 复制文档到 `requirements/REQ-XXX/input/prd/`
 4. 执行提取生成 `extracted/prd.md` 和 `extracted/prd.json`
 
@@ -342,13 +342,13 @@ AI自动执行：
 ```bash
 # PRD文档提取
 python scripts/extractors/docx.py \
-  "requirements/REQ-001-订单功能/input/prd/订单功能PRD.docx" \
-  "requirements/REQ-001-订单功能/extracted/"
+  "requirements/REQ-001-用户管理功能/input/prd/用户管理功能PRD.docx" \
+  "requirements/REQ-001-用户管理功能/extracted/"
 
 # 技术方案增强提取
 python scripts/extractors/tech_design.py \
-  "requirements/REQ-001-订单功能/input/tech-design/接口设计.docx" \
-  "requirements/REQ-001-订单功能/extracted/tech-design/"
+  "requirements/REQ-001-用户管理功能/input/tech-design/接口设计.docx" \
+  "requirements/REQ-001-用户管理功能/extracted/tech-design/"
 ```
 
 #### 5.2.3 提取输出检查
@@ -356,7 +356,7 @@ python scripts/extractors/tech_design.py \
 提取完成后，检查以下文件：
 
 ```bash
-ls requirements/REQ-XXX-订单功能/extracted/
+ls requirements/REQ-XXX-用户管理功能/extracted/
 # 应有：
 # - prd/prd.md            PRD文本内容
 # - prd/prd.json          结构化数据
@@ -378,14 +378,14 @@ ls requirements/REQ-XXX-订单功能/extracted/
 数据提取完成后，执行测试用例生成：
 
 ```
-用户：为 requirements/REQ-001-订单功能 生成测试用例
+用户：为 requirements/REQ-001-用户管理功能 生成测试用例
 ```
 
 AI自动执行：
 1. 加载 `execution-engine.md` 获取15步流程
 2. 加载 `pattern-registry.md` 获取Pattern路由规则
 3. 读取 `extracted/prd.json` 和 `tech-design.json`
-4. 识别业务对象（Order/Inventory/Payment等）
+4. 识别业务对象（Entity/Resource/Data等）
 5. 检测技术方案中的API定义
 6. 分类为 Hybrid（PRD+技术方案）
 7. 匹配并应用所有Pattern
@@ -419,7 +419,7 @@ AI自动执行：
 python scripts/output/xmind.py \
   "requirements/REQ-XXX/output/test-cases/用例.md" \
   "requirements/REQ-XXX/output/test-cases/用例.xmind" \
-  --title "订单功能测试用例集"
+  --title "用户管理功能测试用例集"
 ```
 
 ### 5.7 Step 14: 知识沉淀（可选）
@@ -432,7 +432,7 @@ python scripts/output/xmind.py \
 |------|----------|----------|
 | 业务实体 | 新识别的实体、字段、状态机 | `knowledge/{module}.md` |
 | API模式 | 新接口路径、参数模式、响应格式 | `knowledge/common.md` |
-| 数据样本 | 订单号格式、枚举值 | `knowledge/{module}.md` |
+| 数据样本 | 编号格式、枚举值 | `knowledge/{module}.md` |
 | 缺陷根因 | 测试中发现的缺陷分析 | `knowledge/common.md` |
 
 ---
@@ -462,7 +462,7 @@ cat requirements/REQ-XXX-用户注册功能/output/test-cases/用户注册功能
 ### 场景2：已有需求目录（直接生成）
 
 ```
-用户：为 requirements/REQ-003-库存同步功能 生成测试用例
+用户：为 requirements/REQ-003-数据同步功能 生成测试用例
 ```
 
 AI检查 `extracted/prd.json`：
@@ -472,7 +472,7 @@ AI检查 `extracted/prd.json`：
 ### 场景3：PRD更新（版本管理）
 
 ```
-用户：为 "input/prd/库存同步功能PRD-v2.docx" 重新生成测试用例
+用户：为 "input/prd/数据同步功能PRD-v2.docx" 重新生成测试用例
 ```
 
 AI执行：
@@ -486,7 +486,7 @@ AI执行：
 
 ```
 用户：为 "input/prd/简单功能PRD.docx" 生成测试用例，使用快速模式
-用户：为 "input/prd/支付系统PRD.docx" 生成测试用例，使用深度模式
+用户：为 "input/prd/审批流程PRD.docx" 生成测试用例，使用深度模式
 ```
 
 **工作模式**：
@@ -569,7 +569,7 @@ patterns:
 python scripts/output/xmind.py \
   "requirements/REQ-XXX/output/test-cases/用例.md" \
   "requirements/REQ-XXX/output/test-cases/用例.xmind" \
-  --title "订单功能测试用例集"
+  --title "用户管理功能测试用例集"
 ```
 
 **生成的.xmind文件包含**：
@@ -594,21 +594,21 @@ python scripts/output/xmind.py \
 **知识库结构**：
 ```
 raw-knowledge/                    # 原始知识数据层（手动放入）
-├── 01-product/                   # 产品模块原始数据
-├── 02-order/                     # 订单模块原始数据
-├── 03-procurement/               # 采购模块原始数据
-├── 04-inventory/                 # 库存模块原始数据
-├── 05-customer-service/          # 客服模块原始数据
-├── 06-data/                      # 数据模块原始数据
-├── 07-finance/                   # 财务模块原始数据
+├── 01-user/                      # 用户模块原始数据
+├── 02-permission/                # 权限模块原始数据
+├── 03-approval/                  # 审批模块原始数据
+├── 04-data/                      # 数据模块原始数据
+├── 05-notification/              # 通知模块原始数据
+├── 06-report/                    # 报表模块原始数据
+├── 07-config/                    # 配置模块原始数据
 └── 99-common/                    # 通用知识
 
 knowledge/                        # LLM维护的知识层
 ├── _index.yaml                   # 模块索引
-├── product.md                    # 产品模块知识
-├── order.md                      # 订单模块知识
-├── procurement.md                # 采购模块知识
-├── inventory.md                  # 库存模块知识
+├── user.md                       # 用户模块知识
+├── permission.md                 # 权限模块知识
+├── approval.md                   # 审批模块知识
+├── data.md                       # 数据模块知识
 ├── common.md                     # 通用知识
 └── state-machines/               # 状态机文件
 ```
@@ -691,8 +691,8 @@ cat requirements/REQ-XXX/output/version-report.md
 REQ-{编号}-{简短描述}
 
 示例：
-REQ-001-订单支持更改商品配对信息
-REQ-002-库存同步功能
+REQ-001-用户支持更改关联信息
+REQ-002-数据同步功能
 REQ-010-用户注册与登录
 ```
 
@@ -790,13 +790,13 @@ python scripts/output/xmind.py --help
 ## 接口列表
 | 接口 | 功能描述 |
 |------|----------|
-| 创建订单 | 创建订单草稿 |
+| 创建实体 | 创建实体记录 |
 
 ## 请求示例
-{"orderNo": "xxx"}
+{"entityNo": "xxx"}
 
 ## 数据库设计
-CREATE TABLE t_order (...)
+CREATE TABLE t_entity (...)
 ```
 
 ### C. 相关文档索引
@@ -825,8 +825,8 @@ CREATE TABLE t_order (...)
 |------|------|------|
 | 测试计划模板 | assets/templates/test-plan-template.md | 标准测试计划格式 |
 | 测试报告模板 | assets/templates/test-report-template.md | 测试报告格式 |
-| 订单同步用例 | assets/templates/order-sync-test-cases.md | 订单同步用例模板 |
-| 库存同步用例 | assets/templates/inventory-sync-test-cases.md | 库存同步用例模板 |
+| 用户管理用例 | assets/templates/user-management-test-cases.md | 用户管理用例模板 |
+| 数据同步用例 | assets/templates/data-sync-test-cases.md | 数据同步用例模板 |
 
 ---
 

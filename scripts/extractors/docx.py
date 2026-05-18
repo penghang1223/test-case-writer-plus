@@ -12,7 +12,7 @@ DOCX文档提取工具 - 提取Word文档内容为结构化Markdown和JSON
     python docx.py <input.docx> <output_dir> [--mode=prd|tech-design]
 
 示例:
-    python docx.py input/prd/需求文档.docx requirements/REQ-001-订单功能/extracted
+    python docx.py input/prd/需求文档.docx requirements/REQ-001-[占位]功能/extracted
     python docx.py input/tech-design/技术方案.docx extracted/ --mode=tech-design
 """
 
@@ -70,7 +70,7 @@ class ContentExtractor:
             r'JSON', r'request', r'response',
             r'参数', r'parameter',
             r'CREATE TABLE', r'SQL',
-            r'三方仓', r'推送'
+            r'[占位]', r'推送'
         ]
 
         text_content = []
@@ -794,10 +794,10 @@ def generate_path_from_name(name: str, description: str = "") -> str:
     entity_mapping = {
         '采购单': 'procure',
         '采购': 'procure',
-        '订单': 'order',
+        '[占位]': 'order',
         '入库单': 'inbound',
         '出库单': 'outbound',
-        '库存': 'inventory',
+        '[占位]': 'inventory',
         '商品': 'product',
         '用户': 'user',
         '箱子': 'box',

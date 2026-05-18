@@ -15,7 +15,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-MEMORY_DIR = Path("C:/Users/admin/.claude/projects/C--Users-admin-Desktop-test-case-writer-plus/memory")
+MEMORY_DIR = Path(__file__).parent.parent.parent.parent / "memory"
 LOG_FILE = MEMORY_DIR / "file_changes_log.md"
 
 def log_change(file_path: str, summary: str, actor: str = "USER"):

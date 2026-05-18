@@ -53,9 +53,9 @@
 
 | 用例 | 执行频率 | 稳定性 | 重复性 | 复杂度 | ROI | 总分 |
 |------|---------|--------|--------|--------|-----|------|
-| 订单创建 | 5 | 4 | 5 | 3 | 4 | 21 |
-| 库存扣减 | 5 | 5 | 5 | 4 | 5 | 24 |
-| 商品同步 | 4 | 3 | 4 | 5 | 3 | 19 |
+| 用户创建 | 5 | 4 | 5 | 3 | 4 | 21 |
+| 数据修改 | 5 | 5 | 5 | 4 | 5 | 24 |
+| 报表生成 | 4 | 3 | 4 | 5 | 3 | 19 |
 
 #### 步骤 2：设计脚本结构
 
@@ -69,9 +69,9 @@ from selenium.webdriver.common.by import By
 
 # 2. 测试数据
 test_data = {
-    "sku_id": "SKU-0001-0001",
-    "quantity": 10,
-    "expected_result": "订单创建成功"
+    "user_id": "USR-001",
+    "role": "admin",
+    "expected_result": "用户创建成功"
 }
 
 # 3. 测试前置操作
@@ -193,10 +193,10 @@ def teardown():
 **测试数据文件（test_data.csv）**：
 
 ```csv
-sku_id,quantity,expected_result
-SKU-0001-0001,10,订单创建成功
-SKU-0001-0001,1000,库存不足
-SKU-INVALID,10,SKU 不存在
+user_id,role,expected_result
+USR-001,admin,用户创建成功
+USR-002,,角色不能为空
+,admin,用户编号不能为空
 ```
 
 **测试脚本**：
@@ -225,11 +225,11 @@ def test_create_order(data):
 
 **测试数据文件（test_data.xlsx）**：
 
-| sku_id | quantity | expected_result |
-|--------|----------|-----------------|
-| SKU-0001-0001 | 10 | 订单创建成功 |
-| SKU-0001-0001 | 1000 | 库存不足 |
-| SKU-INVALID | 10 | SKU 不存在 |
+| user_id | role | expected_result |
+|---------|------|-----------------|
+| USR-001 | admin | 用户创建成功 |
+| USR-002 | | 角色不能为空 |
+| | admin | 用户编号不能为空 |
 
 **测试脚本**：
 
@@ -264,19 +264,19 @@ def test_create_order(data):
 ```json
 [
   {
-    "sku_id": "SKU-0001-0001",
-    "quantity": 10,
-    "expected_result": "订单创建成功"
+    "user_id": "USR-0001",
+    "role": "admin",
+    "expected_result": "用户创建成功"
   },
   {
-    "sku_id": "SKU-0001-0001",
-    "quantity": 1000,
-    "expected_result": "库存不足"
+    "user_id": "USR-0001",
+    "role": "admin",
+    "expected_result": "用户已存在"
   },
   {
-    "sku_id": "SKU-INVALID",
-    "quantity": 10,
-    "expected_result": "SKU 不存在"
+    "user_id": "",
+    "role": "admin",
+    "expected_result": "用户编号不能为空"
   }
 ]
 ```
@@ -306,10 +306,10 @@ def test_create_order(data):
 ```yaml
 - sku_id: "SKU-0001-0001"
   quantity: 10
-  expected_result: "订单创建成功"
+  expected_result: "[占位]创建成功"
 - sku_id: "SKU-0001-0001"
   quantity: 1000
-  expected_result: "库存不足"
+  expected_result: "[占位]不足"
 - sku_id: "SKU-INVALID"
   quantity: 10
   expected_result: "SKU 不存在"
@@ -410,7 +410,7 @@ class LoginPage(BasePage):
         self.click(self.LOGIN_BUTTON)
 
 # pages/order_page.py
-class OrderPage(BasePage):
+class Ord[占位]age(BasePage):
     SKU_ID_INPUT = (By.ID, "sku_id")
     QUANTITY_INPUT = (By.ID, "quantity")
     SUBMIT_BUTTON = (By.ID, "submit")

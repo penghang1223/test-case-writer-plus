@@ -53,8 +53,8 @@ KB_CORE_DIRS = [
 
 # 业务关键词映射（用于从PRD标题自动匹配知识库文件）
 KB_KEYWORDS = {
-    "order": ["订单", "Order", "order"],
-    "inventory": ["库存", "Inventory", "inventory", "同步", "sync"],
+    "order": ["[占位]", "Order", "order"],
+    "inventory": ["[占位]", "Inventory", "inventory", "同步", "sync"],
     "product": ["产品", "Product", "product", "SKU", "sku", "商品"],
     "promotion": ["促销", "Promotion", "promotion", "活动", "coupon", "优惠券"],
     "procurement": ["采购", "Procurement", "procurement", "采购单", "供应商"],

@@ -11,26 +11,26 @@
 ```yaml
 priority_check:
   rule: "统计 P0/P1/P2/P3 占比"
-  
+
   targets_by_mode:
     quick:
       P0: "≤ 45%"
       P1: "≥ 30%"
       P2: "≥ 15%"
       P3: "≥ 0%"
-      
+
     standard:
       P0: "25% ~ 40%"
       P1: "30% ~ 45%"
       P2: "15% ~ 30%"
       P3: "5% ~ 15%"
-      
+
     deep:
       P0: "20% ~ 30%"
       P1: "25% ~ 35%"
       P2: "20% ~ 30%"
       P3: "15% ~ 25%"
-      
+
   on_fail: |
     若 P0 超限：按 边界场景 → UI展示 → 低频异常 → 极端场景 顺序降级
     若 P0 不足：检查是否遗漏核心正向流程或关键异常
@@ -42,16 +42,49 @@ priority_check:
 
 ```yaml
 risk_coverage_check:
-  rule: "识别输入中的业务对象，确认对应 Risk Pattern 已触发"
-  
-  mandatory_patterns:
-    - "业务对象 = Inventory → 至少触发 INV-001/INV-002/INV-003 中 2 个"
-    - "业务对象 = Order → 至少触发 ORD-001/ORD-002/ORD-003 中 2 个"
-    - "业务对象 = Payment → 至少触发 PAY-001/PAY-002 中 1 个"
-    - "业务对象 = PurchaseOrder → 至少触发 PO-001/PO-002 中 1 个"
-    - "涉及并发操作 → 必须有 ≥ 2 条并发用例"
-    - "涉及数据写入 → 必须有 ≥ 1 条数据一致性用例"
-    
+  rule: "识别输入中的实体特征，确认对应 Risk Pattern 已触发"
+
+  # 根据实体特征自动匹配风险模式
+  mandatory_by_feature:
+    # 有状态流转的实体
+    stateful_entity:
+      detected_by: "状态/阶段/生命周期/审批/生效/失效/激活"
+      required_patterns: ["STATE-001", "STATE-003"]
+      min_cases_each: 2
+
+    # 有数值型字段的实体
+    numeric_entity:
+      detected_by: "金额/数量/余额/配额/计数器/限额/精度"
+      required_patterns: ["BOUNDARY-001", "CONCUR-002"]
+      min_cases_each: 2
+
+    # 有唯一性约束的实体
+    unique_entity:
+      detected_by: "唯一/不重复/编号/编码/主键"
+      required_patterns: ["CONCUR-003", "REL-001"]
+      min_cases_each: 2
+
+    # 涉及外部调用的操作
+    external_call_operation:
+      detected_by: "第三方/外部/API/集成/对接/同步"
+      required_patterns: ["REL-002", "DATA-001"]
+      min_cases_each: 2
+
+    # 多用户/多租户系统
+    multi_tenant_system:
+      detected_by: "权限/角色/租户/账号/组织/部门"
+      required_patterns: ["SEC-001"]
+      min_cases_each: 2
+
+    # 通用强制规则
+    concurrency_detected:
+      detected_by: "同时/并发/多人操作"
+      min_concurrency_cases: 2
+
+    data_write_detected:
+      detected_by: "写入/保存/创建/更新/删除/同步"
+      min_consistency_cases: 1
+
   on_fail: "补充缺失的风险用例后再输出"
 ```
 
@@ -62,13 +95,13 @@ risk_coverage_check:
 ```yaml
 parameter_coverage_check:
   rule: "每个有数值/枚举/长度约束的参数必须覆盖"
-  
+
   mandatory:
     - "边界值：min, max, min-1, max+1（数值型参数）"
     - "枚举值：所有合法值 + 1 个非法值（枚举型参数）"
-    - "精度：小数位支持精度验证（金额/数量参数）"
     - "必填：参数缺失场景"
-    
+    - "类型：错误类型值场景"
+
   on_fail: "补充参数用例后再输出"
 ```
 
@@ -79,20 +112,20 @@ parameter_coverage_check:
 ```yaml
 structured_assertion_check:
   rule: "P0/P1 用例必须包含结构化断言"
-  
+
   required: "每条 P0/P1 用例的预期结果中至少包含 1 条 type+query+expected 结构的断言"
-  
-  assertion_types: 
+
+  assertion_types:
     - "SQL: 数据库状态验证"
     - "Response: 接口响应验证"
     - "State: 业务状态验证"
     - "DB: 数据一致性验证"
-    
+
   example:
     type: "SQL"
-    query: "SELECT status FROM t_order WHERE id = {orderId}"
-    expected: "status = 'CONFIRMED'"
-    
+    query: "SELECT status FROM {table_name} WHERE id = {entityId}"
+    expected: "status = '{expected_state}'"
+
   on_fail: "将自然语言预期转换为结构化断言后再输出"
 ```
 
@@ -128,13 +161,12 @@ image_analysis_coverage_check:
 ```yaml
 execution_flow:
   step_1: "统计 P0/P1/P2/P3 数量，计算占比"
-  step_2: "对比各模式目标范围，标记超限/不足"
-  step_3: "检查业务对象对应 Risk Pattern 覆盖"
-  step_4: "检查参数覆盖完整性"
-  step_5: "检查 P0/P1 用例断言结构"
-  step_6: "检查图片分析覆盖完整性"
-  step_7: "生成质量校验报告"
-  
+  step_2: "识别实体特征，匹配风险模式覆盖"
+  step_3: "检查参数覆盖完整性"
+  step_4: "检查 P0/P1 用例断言结构"
+  step_5: "检查图片分析覆盖完整性"
+  step_6: "生成质量校验报告"
+
   on_check_fail:
     action: "返回执行引擎补充用例"
     max_retry: 3
@@ -147,7 +179,7 @@ execution_flow:
 ```yaml
 quality_report:
   status: "PASS | FAIL"
-  
+
   priority_check:
     status: "PASS | FAIL"
     distribution:
@@ -156,17 +188,18 @@ quality_report:
       P2: "X% (目标: Y%-Z%)"
       P3: "X% (目标: Y%-Z%)"
     issues: []
-    
+
   risk_check:
     status: "PASS | FAIL"
+    detected_entity_features: []
     covered_patterns: []
     missing_patterns: []
-    
+
   parameter_check:
     status: "PASS | FAIL"
     covered_params: []
     missing_params: []
-    
+
   assertion_check:
     status: "PASS | FAIL"
     cases_without_assertion: []

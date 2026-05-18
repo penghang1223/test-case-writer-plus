@@ -75,7 +75,7 @@ pattern_selector:
         
   # 规则3: 有业务规则约束
   business_patterns:
-    condition: "接口有业务规则（库存、金额、状态等）"
+    condition: "接口有业务规则（权限、状态、数值约束等）"
     patterns:
       - name: "BusinessRules"
         priority: "P0"
@@ -93,12 +93,12 @@ pattern_selector:
         
   # 规则5: 涉及资源竞争或状态变更
   concurrency_patterns:
-    condition: "接口涉及库存扣减、订单创建、支付等"
+    condition: "接口涉及数据创建、记录编辑、状态变更等"
     patterns:
       - name: "Concurrency"
         priority: "P0"
         min_cases: 3
-        coverage: ["并发创建", "并发修改", "并发扣减"]
+        coverage: ["并发创建", "并发修改", "并发扣减配额"]
         
       - name: "Idempotency"
         priority: "P0"
@@ -134,7 +134,7 @@ decision_flow:
     description: "分析接口特征"
     action:
       - "识别参数类型（数值/字符串/枚举/对象）"
-      - "识别业务规则（库存/金额/状态）"
+      - "识别业务规则（权限/状态/数值约束）"
       - "识别权限需求（是否需要登录/鉴权）"
       - "识别并发风险（是否涉及资源竞争）"
       - "识别外部依赖（是否涉及外部系统）"
@@ -271,7 +271,7 @@ pattern_spec:
 
 ### 2.3 BusinessRules（业务规则模式）
 
-**触发条件**：接口有业务规则（库存、金额、状态等）
+**触发条件**：接口有业务规则（权限、状态、数值约束等）
 
 ```yaml
 pattern_spec:
@@ -285,9 +285,9 @@ pattern_spec:
       condition: "识别前置条件"
       action: "违反前置条件"
       examples:
-        - 未登录下单
-        - 商品未上架下单
-        - 用户未实名支付
+        - 未登录提交数据
+        - 数据未审核时提交
+        - 用户未完成实名认证
       expected: "400 Bad Request 或 401 Unauthorized"
       min_cases: 1 per precondition
       
@@ -295,9 +295,9 @@ pattern_spec:
       condition: "识别业务状态约束"
       action: "在不允许的状态下操作"
       examples:
-        - 已取消订单支付
-        - 已发货订单修改
-        - 已退款订单再次退款
+        - 已驳回的数据再次审批
+        - 已发布的数据修改
+        - 已完成的记录再次提交
       expected: "400 Bad Request"
       min_cases: 1 per state
       
@@ -305,9 +305,9 @@ pattern_spec:
       condition: "识别业务约束"
       action: "违反业务约束"
       examples:
-        - 库存不足下单
-        - 金额超限支付
-        - 重复创建订单
+        - 配额不足时申请
+        - 数据量超限提交
+        - 重复创建记录
       expected: "400 Bad Request"
       min_cases: 1 per constraint
       
@@ -348,8 +348,8 @@ pattern_spec:
       condition: "资源有用户归属"
       action: "用户A操作用户B的资源"
       examples:
-        - 用户A查看用户B的订单
-        - 用户A修改用户B的地址
+        - 用户A查看用户B的数据记录
+        - 用户A修改用户B的配置
       expected: "403 Forbidden"
       min_cases: 1
       
@@ -401,25 +401,25 @@ pattern_spec:
       min_cases: 1
       
     concurrent_deduct:
-      condition: "接口涉及库存/余额扣减"
-      action: "并发扣减（请求数 > 库存数）"
+      condition: "接口涉及配额/余额扣减"
+      action: "并发扣减（请求数 > 配额数）"
       concurrent_users: 20
-      stock: 10
-      expected: "只有10个成功，无超卖"
+      quota: 10
+      expected: "只有10个成功，无超配额"
       min_cases: 1
       
   # 生成规则
   generation_rules:
     - "涉及资源创建：必须生成并发创建用例"
     - "涉及资源修改：必须生成并发修改用例"
-    - "涉及库存/余额：必须生成并发扣减用例"
+    - "涉及配额/余额：必须生成并发扣减用例"
 ```
 
 ---
 
 ### 2.6 Idempotency（幂等性模式）
 
-**触发条件**：需要保证幂等性的接口（支付、扣款等）
+**触发条件**：需要保证幂等性的接口（提交、状态变更等）
 
 ```yaml
 pattern_spec:
@@ -466,16 +466,16 @@ pattern_spec:
       condition: "操作涉及多张表"
       action: "验证跨表数据一致性"
       examples:
-        - 订单创建 → 订单表 + 订单明细表
-        - 库存扣减 → 库存表 + 库存流水表
+        - 记录创建 → 主表 + 明细表
+        - 数据更新 → 数据表 + 变更流水表
       min_cases: 1
       
     cross_system_consistency:
       condition: "操作涉及外部系统"
       action: "验证跨系统数据一致性"
       examples:
-        - 平台订单 → ERP订单
-        - 支付成功 → 订单状态
+        - 源系统数据 → 目标系统数据
+        - 操作成功 → 状态更新
       min_cases: 1
       
     sync_failure:
@@ -517,8 +517,8 @@ pattern_spec:
       condition: "识别非法状态转换"
       action: "尝试非法转换"
       examples:
-        - 待支付 → 已发货（跳过已支付）
-        - 已完成 → 待支付（回退）
+        - 草稿 → 已发布（跳过审批）
+        - 已归档 → 草稿（回退）
       expected: "400 Bad Request 或 403 Forbidden"
       min_cases: 2
       
@@ -526,8 +526,8 @@ pattern_spec:
       condition: "状态可能回滚"
       action: "验证状态回滚"
       examples:
-        - 已支付 → 已取消（退款）
-        - 已发货 → 已取消（召回）
+        - 已审批 → 已驳回（撤回）
+        - 已发布 → 已下架
       min_cases: 1
       
     concurrent_transition:
@@ -552,8 +552,8 @@ pattern_spec:
 
 ```yaml
 mandatory_combinations:
-  # 组合1: 订单创建接口
-  order_create:
+  # 组合1: 数据记录创建接口
+  record_create:
     patterns:
       - ParameterValidation
       - BoundaryValue
@@ -563,8 +563,8 @@ mandatory_combinations:
       - DataConsistency
     min_cases: 15
     
-  # 组合2: 库存扣减接口
-  inventory_deduct:
+  # 组合2: 数据更新接口
+  record_update:
     patterns:
       - ParameterValidation
       - BoundaryValue
@@ -573,8 +573,8 @@ mandatory_combinations:
       - DataConsistency
     min_cases: 12
     
-  # 组合3: 支付接口
-  payment:
+  # 组合3: 状态变更接口
+  status_change:
     patterns:
       - ParameterValidation
       - BoundaryValue
@@ -593,8 +593,8 @@ mandatory_combinations:
 high_risk_combinations:
   # 组合: 并发 + 数据一致性
   concurrency_data_consistency:
-    condition: "并发扣减 + 跨系统同步"
-    example: "并发下单 → 库存扣减 → 平台同步"
+    condition: "并发更新 + 跨系统同步"
+    example: "并发创建 → 数据更新 → 目标系统同步"
     min_cases: 5
     
   # 组合: 状态机 + 并发
@@ -632,7 +632,7 @@ min_cases_by_interface_type:
     patterns: [Authorization, BusinessRules]
     min_cases: 6
     
-  # 高风险接口（支付/库存）
+  # 高风险接口（支付/配额/核心数据）
   high_risk:
     patterns: [ParameterValidation, BoundaryValue, BusinessRules, Authorization, Concurrency, Idempotency, DataConsistency]
     min_cases: 20

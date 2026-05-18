@@ -12,19 +12,19 @@
 
 ```bash
 # 用户操作：复制文档到input目录
-cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
+cp "XX功能优化PRD.docx" test-case-writer-skill/input/prd/
 ```
 
 **步骤2**：告诉AI生成测试用例
 
 ```
-为 "input/prd/订单功能PRD.docx" 生成测试用例
+为 "input/prd/XX功能优化PRD.docx" 生成测试用例
 ```
 
 **AI自动完成**：
-1. 创建需求目录 `requirements/REQ-XXX-订单功能/`
+1. 创建需求目录 `requirements/REQ-XXX-XX功能优化/`
 2. 提取数据（Word → Markdown/JSON）
-3. 执行9步生成流程
+3. 执行15步生成流程
 4. 输出测试用例到 `output/test-cases/`
 
 ---
@@ -34,7 +34,7 @@ cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
 如果需求目录已存在：
 
 ```
-为 "requirements/REQ-001-订单支持更改商品配对信息" 重新生成测试用例
+为 "requirements/REQ-001-用户管理功能优化" 重新生成测试用例
 ```
 
 ---
@@ -42,7 +42,7 @@ cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
 ### 方式3：指定输出格式
 
 ```
-为 "input/prd/订单功能PRD.docx" 生成测试用例，输出 XMind 格式
+为 "input/prd/XX功能优化PRD.docx" 生成测试用例，输出 XMind 格式
 ```
 
 ---
@@ -84,7 +84,7 @@ cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
 - **默认 → 深度模式**（确保最全面覆盖）
 - 用户显式说"快速模式" → 快速模式（功能点 ≤ 3，时间紧迫）
 - 用户显式说"标准模式" → 标准模式（功能点 4-8，常规迭代）
-- 涉及支付/库存/状态流转 → 建议深度模式（即使功能点少）
+- 涉及核心资金流转/状态机/并发操作 → 建议深度模式（即使功能点少）
 
 ---
 
@@ -94,23 +94,23 @@ cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
 
 ```bash
 # 基础生成
-为 "input/prd/订单功能PRD.docx" 生成测试用例
+为 "input/prd/XX功能优化PRD.docx" 生成测试用例
 
 # 指定模式
-为 "input/prd/订单功能PRD.docx" 生成测试用例，使用深度模式
+为 "input/prd/XX功能优化PRD.docx" 生成测试用例，使用深度模式
 
 # 指定格式
-为 "input/prd/订单功能PRD.docx" 生成测试用例，输出Excel格式
+为 "input/prd/XX功能优化PRD.docx" 生成测试用例，输出Excel格式
 
 # 指定目录（已存在的需求）
-为 "requirements/REQ-001-订单功能" 重新生成测试用例
+为 "requirements/REQ-001-XX功能优化" 重新生成测试用例
 ```
 
 ### PRD更新后重新生成
 
 ```bash
 # PRD已更新，重新生成（自动创建新版本）
-为 "input/prd/订单功能PRD.docx" 重新生成测试用例（已更新PRD）
+为 "input/prd/XX功能优化PRD.docx" 重新生成测试用例（已更新PRD）
 ```
 
 ### 批量生成
@@ -165,8 +165,8 @@ test-case-writer-skill/
 ```
 
 **示例**：
-- `订单支持更改商品配对信息-v2.0-xmind.md`
-- `库存同步功能-v1.1-excel.xlsx`
+- `用户管理功能优化-v2.0-xmind.md`
+- `数据同步功能-v1.1-excel.xlsx`
 
 **当前版本**：`output/test-cases/` 只保留最新版本
 **历史版本**：`output/versions/` 归档所有历史版本
@@ -195,7 +195,7 @@ ls requirements/REQ-XXX-*/output/versions/
 
 ## 质量校验机制
 
-系统自动执行4项强制校验：
+系统自动执行5项强制校验：
 
 | 校验项 | 说明 | 失败处理 |
 |--------|------|----------|
@@ -203,6 +203,7 @@ ls requirements/REQ-XXX-*/output/versions/
 | **风险覆盖** | 业务对象触发Risk Pattern | 补充风险用例 |
 | **参数覆盖** | 边界值/枚举/必填全覆盖 | 补充参数用例 |
 | **断言检查** | P0/P1用例有结构化断言 | 转换自然语言断言 |
+| **状态覆盖** | 状态机所有转换路径被覆盖 | 补充状态转换用例 |
 
 ---
 
@@ -228,9 +229,9 @@ ls requirements/REQ-001-*/output/versions/
 
 ### Q3: 如何导出为Excel？
 
-**A**: 
+**A**:
 ```
-为 "input/prd/订单功能PRD.docx" 生成测试用例，输出Excel格式
+为 "input/prd/XX功能优化PRD.docx" 生成测试用例，输出Excel格式
 ```
 
 或使用转换脚本：
@@ -273,7 +274,7 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 ```
 
 ### 3. 多人协作
-- 不同需求独立目录：REQ-001-订单、REQ-002-库存
+- 不同需求独立目录：REQ-001-用户管理、REQ-002-审批流程
 - 各自管理版本历史
 - 通过version-report追踪变更
 
@@ -283,11 +284,11 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 
 | 操作 | 命令示例 |
 |------|----------|
-| 基础生成 | `为 "input/prd/订单PRD.docx" 生成测试用例` |
-| 深度模式 | `为 "input/prd/订单PRD.docx" 生成测试用例，使用深度模式` |
-| 指定格式 | `为 "input/prd/订单PRD.docx" 生成测试用例，输出XMind格式` |
-| 重新生成 | `为 "requirements/REQ-001-订单" 重新生成测试用例` |
-| PRD更新 | `为 "input/prd/订单PRD.docx" 重新生成测试用例（已更新）` |
+| 基础生成 | `为 "input/prd/XX功能PRD.docx" 生成测试用例` |
+| 深度模式 | `为 "input/prd/XX功能PRD.docx" 生成测试用例，使用深度模式` |
+| 指定格式 | `为 "input/prd/XX功能PRD.docx" 生成测试用例，输出XMind格式` |
+| 重新生成 | `为 "requirements/REQ-001-XX功能" 重新生成测试用例` |
+| PRD更新 | `为 "input/prd/XX功能PRD.docx" 重新生成测试用例（已更新）` |
 | 批量生成 | `把 input/prd/ 目录下的所有PRD生成测试用例` |
 
 ---
@@ -295,20 +296,21 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 ## 系统架构（了解原理）
 
 ```
-输入 → Step0:数据提取 → Step1:输入分类 → Step2:Pattern路由
-     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
-     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化 → 输出
+输入 → Step 1:知识上下文 → Step 2:数据提取 → Step 3:需求验证 → Step 4:图片分析闸门
+     → Step 5:输入分类 → Step 6:技术方案分析 → Step 7:Pattern路由 → Step 8:风险叠加 → Step 9:扩展生成
+     → Step 10:去重规范 → Step 11:优先级判定 → Step 12:覆盖验证 → Step 13:输出格式化
+     → Step 14:知识沉淀 → Step 15:自动归档推送 → 输出
 ```
 
 **核心文件**：
-- `execution-engine.md` — 9步执行流程
+- `execution-engine.md` — 15步执行流程
 - `pattern-registry.md` — Pattern注册中心
-- `quality-checks.md` — 4项强制校验
+- `quality-checks.md` — 5项强制校验
 
 ---
 
-**文档版本**: v1.1  
-**最后更新**: 2026-05-09
+**文档版本**: v2.0
+**最后更新**: 2026-05-18
 
 ---
 
@@ -326,15 +328,16 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 
 ```bash
 # 将文档放入对应模块目录
-cp "美客多产品需求.docx" raw-knowledge/01-product/
-cp "订单技术方案.docx" raw-knowledge/02-order/
+cp "XX业务需求.docx" raw-knowledge/01-product/
+cp "XX技术方案.docx" raw-knowledge/02-tech/
 ```
 
 **步骤 2**：触发知识层更新
 
 ```
 /update-knowledge product          # 更新产品模块知识
-/update-knowledge order            # 更新订单模块知识
+/update-knowledge tech             # 更新技术模块知识
+/update-knowledge workflow         # 更新工作流模块知识
 /update-knowledge all              # 更新所有模块知识
 ```
 
@@ -350,19 +353,19 @@ cp "订单技术方案.docx" raw-knowledge/02-order/
 ## 知识层更新报告 - product 模块
 
 ### 新增
-- [PROD-ML-002] 美客多产品支持箱唛信息（来源：美客多产品需求.docx）
+- [PROD-XX-002] XX功能支持扩展属性配置（来源：XX业务需求.docx）
 
 ### 变更
-- 产品状态机：新增"审核中→已驳回"状态转换（来源：订单技术方案.docx）
+- 实体状态机：新增"待审核→已驳回"状态转换（来源：XX技术方案.docx）
 
 ### 废弃
-- ~~[PROD-OLD-001] 旧版批量编辑规则~~（DEPRECATED: 2026-05-09 由 美客多产品需求.docx 废弃）
+- ~~[PROD-OLD-001] 旧版批量编辑规则~~（DEPRECATED: 2026-05-18 由 XX业务需求.docx 废弃）
 
 ### 统计
 - 新增规则: 2 条
 - 变更规则: 1 条
 - 废弃规则: 1 条
-- 更新时间: 2026-05-09
+- 更新时间: 2026-05-18
 ```
 
 ### 支持的模块
@@ -370,10 +373,10 @@ cp "订单技术方案.docx" raw-knowledge/02-order/
 | 模块命令 | 对应目录 | 知识文件 |
 |----------|----------|----------|
 | `/update-knowledge product` | raw-knowledge/01-product/ | knowledge/product.md |
-| `/update-knowledge order` | raw-knowledge/02-order/ | knowledge/order.md |
-| `/update-knowledge procurement` | raw-knowledge/03-procurement/ | knowledge/procurement.md |
-| `/update-knowledge inventory` | raw-knowledge/04-inventory/ | knowledge/inventory.md |
-| `/update-knowledge customer-service` | raw-knowledge/05-customer-service/ | knowledge/customer-service.md |
+| `/update-knowledge tech` | raw-knowledge/02-tech/ | knowledge/tech.md |
+| `/update-knowledge workflow` | raw-knowledge/03-workflow/ | knowledge/workflow.md |
+| `/update-knowledge data-sync` | raw-knowledge/04-data-sync/ | knowledge/data-sync.md |
+| `/update-knowledge user` | raw-knowledge/05-user/ | knowledge/user.md |
 | `/update-knowledge data` | raw-knowledge/06-data/ | knowledge/data.md |
 | `/update-knowledge finance` | raw-knowledge/07-finance/ | knowledge/finance.md |
 | `/update-knowledge all` | 所有目录 | 所有知识文件 |

@@ -79,8 +79,8 @@ knowledge_context_injection:
       - 实体定义、状态机引用、业务规则、缺陷根因
       - API 列表、模块间交互、平台差异
     example: |
-      PRD 涉及"产品"、"美客多" → 加载 product.md + state-machines/product-states.md
-      PRD 涉及"订单"、"配对" → 加载 order.md + state-machines/order-states.md
+      PRD 涉及"用户"、"角色" → 加载 user.md + state-machines/user-states.md
+      PRD 涉及"审批"、"状态流转" → 加载 approval.md + state-machines/approval-states.md
 
   step_4_chain_related:
     action: "加载关联模块知识（从模块间交互部分获取）"
@@ -126,7 +126,7 @@ conflict_resolution:
 - **.docx** - Word文档（pandoc + python-docx）
 - **.pdf** - PDF文档（pdfplumber + pytesseract OCR）
 - **.xlsx** - Excel表格（pandas + openpyxl）
-- **.pptx** - PowerPoint（markitdown + python-pptx）
+- **.pptx** - Pow[占位]oint（markitdown + python-pptx）
 - **.png/.jpg/.jpeg** - 图片（pytesseract OCR）
 - **飞书文档链接** - docx/wiki（`scripts/extractors/feishu.py`，通过飞书开放平台 API 拉取）
 
@@ -167,10 +167,10 @@ feishu_link_processing:
     examples:
       - "飞书标题: '多平台拆合单功能测试点文档' → REQ-027-多平台拆合单功能"
       - "飞书标题: 'ML User Product批量编辑' → REQ-008-ML User Product批量编辑"
-      - "飞书标题: '采购单支持箱唛信息' → REQ-005-采购单支持箱唛信息"
+      - "飞书标题: '审批流程优化' → REQ-005-审批流程优化"
     anti_pattern:
-      - "错误：用户说'测一下库存同步'，但文档标题是'拆合单功能' → 目录名用了'库存同步' ❌"
-      - "错误：AI 自行概括为'多平台订单测试' → 未使用文档原标题 ❌"
+      - "错误：用户说'测一下数据同步'，但文档标题是'拆合单功能' → 目录名用了'数据同步' ❌"
+      - "错误：AI 自行概括为'多平台功能测试' → 未使用文档原标题 ❌"
       - "错误：AI 凭记忆给 REQ-018，但实际已有 REQ-018 → 序号重复 ❌"
       - "错误：同一文档两个链接（wiki+docx）生成了两个不同 REQ 目录 → 未做去重 ❌"
 
@@ -202,7 +202,7 @@ feishu_link_processing:
       on_mismatch: "删除错误目录，使用 metadata.title 重新创建正确目录，重新提取"
       examples:
         - "metadata.title='多平台拆合单功能测试点文档' → 目录名必须包含'拆合单'关键词"
-        - "metadata.title='采购单支持箱唛信息' → 目录名必须包含'采购单'或'箱唛'关键词"
+        - "metadata.title='审批流程优化' → 目录名必须包含'审批流程'关键词"
     on_fail: "删除错误位置的文件，重新执行 step_4"
 
   step_5_5_handle_image_warning:
@@ -230,7 +230,7 @@ feishu_link_processing:
   - 禁止调用 `feishu_oauth_auth.py`（旧版 user_access_token 获取脚本，新流程不需要）
 
 **关键纪律**：
-- **禁止**在项目根目录（`test-case-writer-plus/`）创建 `extracted/`
+- **禁止**在项目根目录创建 `extracted/`
 - **禁止**在 skill 目录（`test-case-writer-skill/`）创建 `extracted/`
 - 必须通过 `requirements_dir` 参数指定目标目录，不允许省略
 - 如果目录已存在（如重复提取同一需求），复用已有目录，升级版本号
@@ -868,13 +868,13 @@ input_classifier:
 ```yaml
 business_object_identifier:
   extract_rules:
-    - "识别关键词：订单(Order)、库存(Inventory)、支付(Payment)、用户(User)"
-    - "识别操作类型：创建、修改、删除、查询、扣减、同步"
+    - "识别关键词：实体(Entity)、用户(User)、资源(Resource)、数据(Data)"
+    - "识别操作类型：创建、修改、删除、查询、调整、同步"
     - "识别业务场景：并发、状态流转、跨系统、跨表"
 
   output:
-    - "business_objects: [Order, Inventory, Payment, ...]"
-    - "operations: [create, update, deduct, sync, ...]"
+    - "business_objects: [Entity, Resource, ...]"
+    - "operations: [create, update, sync, ...]"
     - "scenarios: [concurrency, state_machine, data_consistency, ...]"
 ```
 
@@ -916,7 +916,7 @@ analysis_steps:
     action: "检测API相关内容"
     detection_rules:
       json_code_blocks:
-        indicators: ["\"erpNo\"", "\"trackingNo\"", "\"skuList\"", "\"boxList\""]
+        indicators: ["\"[占位]No\"", "\"trackingNo\"", "\"skuList\"", "\"boxList\""]
         type: "API_REQUEST/RESPONSE"
 
       sql_definitions:
@@ -1075,20 +1075,20 @@ knowledge_defect_driven:
     input: "knowledge_context.entities.{entity}.risk_level + related_entities"
     output: "applicable_rc_list"
 
-  example_order:
-    entity: "Order"
+  example_entity:
+    entity: "Entity"
     applicable_rc: ["RC-001", "RC-006", "RC-008"]
     generated_cases:
-      RC-001: "边界值 → 订单字段最大长度、最大数量"
+      RC-001: "边界值 → 实体字段最大长度、最大数量"
       RC-006: "状态流转 → 二次编辑、非法状态转换"
-      RC-008: "并发幂等 → 重复提交编辑、并发修改同一订单"
+      RC-008: "并发幂等 → 重复提交编辑、并发修改同一实体"
 
-  example_inventory:
-    entity: "Inventory"
+  example_resource:
+    entity: "Resource"
     applicable_rc: ["RC-001", "RC-003", "RC-008"]
     generated_cases:
-      RC-001: "边界值 → 库存数量为0、最大库存"
-      RC-003: "第三方依赖 → 三方仓同步超时、失败"
+      RC-001: "边界值 → 计数器为0、最大值"
+      RC-003: "第三方依赖 → 外部服务超时、失败"
       RC-008: "并发幂等 → 并发扣减、重复扣减"
 
   enforcement:
@@ -1209,20 +1209,20 @@ knowledge_driven_generation:
     example:
       rule: "ORDER-EDIT-001: 开票后禁止编辑"
       generated:
-        - "已开票订单编辑 → 应拦截"
-        - "未开票订单编辑 → 应允许"
+        - "实体状态变更编辑 → 应拦截终态后的编辑操作"
+        - "实体正常流转 → 应允许合法状态转换"
 
   api_pattern_expansion:
     action: "使用知识库中的 API 模式生成接口测试用例"
     input: "knowledge.api_patterns.{module}"
     output: "接口测试用例"
     example:
-      api: "/api/order/detail (GET)"
+      api: "/api/entity/detail (GET)"
       generated:
-        - "正常请求 → 返回订单详情"
-        - "orderId 为空 → 参数校验"
-        - "orderId 不存在 → 404"
-        - "无权限订单 → 403"
+        - "正常请求 → 返回实体详情"
+        - "entityId 为空 → 参数校验"
+        - "entityId 不存在 → 404"
+        - "无权限实体 → 403"
 
   ambiguity_from_generation:
     rule: "生成用例时发现 PRD 未覆盖的场景 → 追加到 ambiguities.json"
@@ -1280,13 +1280,16 @@ normalize_rules:
 ### P0 强制判定规则
 ```yaml
 p0_rules:
-  - "涉及资金（支付/退款/金额）"
-  - "涉及库存（扣减/预占/回滚）"
-  - "涉及状态流转（订单/物流/支付状态）"
+  - "涉及核心业务流程（创建/提交/主流程）"
+  - "涉及资金/金额/财务相关操作"
+  - "涉及数据写入/修改/删除"
+  - "涉及状态流转（状态机/审批/生效/失效）"
   - "涉及不可逆操作（删除/清空）"
   - "涉及权限控制（登录/鉴权/越权）"
   - "涉及并发（并发创建/修改/扣减）"
   - "涉及数据一致性（跨表/跨系统）"
+  - "涉及外部系统同步/数据推送"
+  - "涉及重复请求/幂等性"
 ```
 
 ### 优先级分布要求
@@ -1421,7 +1424,7 @@ version_control:
     structure:
       current/:               # 【当前版本】固定目录名，始终指向最新
         test-cases/          # 测试用例文件（不含版本号，简化使用）
-          {需求名}-{格式标识}.{扩展名}   # 示例: 订单功能-xmind.md
+          {需求名}-{格式标识}.{扩展名}   # 示例: XX功能-xmind.md
           README.md          # 当前版本说明
         images/              # 图片符号链接
 
@@ -1535,28 +1538,28 @@ output_formats:
 
 | 元素 | 格式 | 示例 |
 |------|------|------|
-| 需求名 | 中文需求名 | `订单支持更改商品配对信息` |
+| 需求名 | 中文需求名 | `审批流程优化` |
 | 格式标识 | xmind/excel/json/csv | `xmind` |
 | 扩展名 | .md/.xlsx/.json/.xmind | `.md` |
 
 **正确示例（current/ 目录）**：
 ```
-订单支持更改商品配对信息-xmind.md
-库存同步功能-excel.xlsx
-支付接口测试-json.json
+XX功能优化-xmind.md
+数据同步-excel.xlsx
+用户管理-json.json
 ```
 
 **versions/ 目录中的文件（保留版本号）**：
 ```
-versions/2025-04-10-1/test-cases/订单支持更改商品配对信息-xmind.md
-versions/2025-04-10-2/test-cases/订单支持更改商品配对信息-xmind.md
+versions/2025-04-10-1/test-cases/XX功能优化-xmind.md
+versions/2025-04-10-2/test-cases/XX功能优化-xmind.md
 ```
 
 **禁止的命名**（会导致混乱）：
 ```
-❌ 订单支持更改商品配对信息-v3.1-xmind.md     (current/ 中不需要版本号)
-❌ 订单支持更改商品配对信息-XMind格式.md       (主观描述)
-❌ 补充测试用例-API数据库库存.md              (无法关联需求)
+❌ XX功能优化-v3.1-xmind.md     (current/ 中不需要版本号)
+❌ XX功能优化-XMind格式.md       (主观描述)
+❌ 补充测试用例-API数据库.md              (无法关联需求)
 ❌ test-cases-final.md                        (无需求名)
 ```
 
@@ -1628,7 +1631,7 @@ execution_log:
     [动作]
       1. 解析URL → wiki类型, token=xxx
       2. 获取tenant_access_token ✓
-      3. 查询文档元数据 → 标题="库存同步诊断", 字数=3520
+      3. 查询文档元数据 → 标题="审批流程优化", 字数=3520
       4. 获取所有blocks → 共87个block
       5. 渲染Markdown → 3520字符 ✓
       6. 提取图片 → 发现7张图片
@@ -1795,9 +1798,9 @@ knowledge_base_context_injection:
 
   step_3_chain_load:
     action: "加载关联实体（related_entities 链式展开，最多2层）"
-    example: "Order.related_entities = [Inventory, Product] → 同时加载 Inventory, Product"
+    example: "Entity.related_entities = [Resource, Config] → 同时加载 Resource, Config"
     max_depth: 2
-    purpose: "确保跨实体业务规则（如订单-库存联动）被完整覆盖"
+    purpose: "确保跨实体业务规则（如实体A-实体B联动）被完整覆盖"
 
   step_4_load_api_patterns:
     action: "读取 API 模式文件"
@@ -1861,7 +1864,7 @@ on_demand_loading:
       priority: "P0"
       
     product_sync:
-      keywords: ["商品同步", "SKU映射", "变种", "多平台同步", "图片上传", "SKU配对"]
+      keywords: ["数据同步", "实体映射", "变种记录", "多系统同步", "附件上传", "记录配对"]
       document: "references/products/product-sync-testing.md"
       priority: "P0"
       
@@ -1992,8 +1995,8 @@ knowledge_extraction:
   data_samples:
     source: "测试用例中的测试数据"
     extract_fields:
-      - SKU 编码格式
-      - 订单号格式
+      - 实体编号格式
+      - 业务单号格式
       - 典型测试数据值
       - 边界值样本
     output: "knowledge/{module}.md"
@@ -2072,42 +2075,41 @@ description: 规则描述
 
 ```yaml
 知识驱动 Pattern 优化:
-  场景: 从知识库识别到 Order 实体
+  场景: 从知识库识别到某实体具有状态流转特征
   动作:
-    - 自动触发 Order Risk Pattern
-    - 自动触发 Inventory Risk Pattern（如有关联）
-    - 自动应用订单状态机测试
-    - 自动应用库存扣减测试
-  
-  场景: 从知识库识别到 promotion 接口
+    - 自动触发 State Risk Pattern
+    - 自动触发关联实体 Risk Pattern（如有关联）
+    - 自动应用状态机测试
+
+  场景: 从知识库识别到某接口涉及外部系统
   动作:
-    - 自动识别为 TK 促销活动
-    - 自动应用时间边界测试
-    - 自动应用自动延续测试
+    - 自动识别为集成接口
+    - 自动应用外部依赖异常测试
+    - 自动应用数据一致性测试
 ```
 
 ### 使用知识库提升生成质量
 
 ```yaml
 场景1_字段类型识别:
-  输入: "skuId 字段"
-  知识库: sku-formats.md
-  提升: 自动生成合法的 SKU 测试数据
+  输入: "entityId 字段"
+  知识库: entity-formats.md
+  提升: 自动生成合法的测试数据
 
 场景2_状态机生成:
-  输入: "订单状态流转"
-  知识库: order.md 中的状态机定义
+  输入: "实体状态流转"
+  知识库: entity.md 中的状态机定义
   提升: 自动生成完整的状态流转用例
 
 场景3_API 模式识别:
-  输入: "/api/order/edit-relation"
-  知识库: upseller-apis.md
-  提升: 自动识别为编辑配对接口，触发关联测试
+  输入: "/api/entity/update"
+  知识库: system-apis.md
+  提升: 自动识别为更新接口，触发状态一致性测试
 
 场景4_业务规则应用:
-  输入: "库存扣减"
-  知识库: inventory.md 中的扣减规则
-  提升: 自动生成并发扣减、幂等性测试
+  输入: "资源配额调整"
+  知识库: resource.md 中的调整规则
+  提升: 自动生成并发调整、幂等性测试
 ```
 
 ### 提取报告模板
@@ -2125,20 +2127,20 @@ description: 规则描述
 
 | 实体 | 操作 | 变更内容 |
 |------|------|----------|
-| Order | 更新 | 新增字段 xxx |
-| Promotion | 新增 | 创建新实体文件 |
+| Entity | 更新 | 新增字段 xxx |
+| Resource | 新增 | 创建新实体文件 |
 
 ## API 模式更新
 
 | 模块 | 新增接口 | 模式识别 |
 |------|----------|----------|
-| 订单 | /api/order/xxx | 编辑类接口 |
+| 实体管理 | /api/entity/xxx | 更新类接口 |
 
 ## 数据样本更新
 
 | 类型 | 新增样本数 |
 |------|-----------|
-| SKU 编码 | 5 个 |
+| 实体编号 | 5 个 |
 
 ## 文件变更清单
 

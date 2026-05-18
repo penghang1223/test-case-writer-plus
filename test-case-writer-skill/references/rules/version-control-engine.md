@@ -196,8 +196,8 @@ generate_test_cases --output=current/test-cases/
 
 ## 新增用例
 
-1. TC-XXX-045: 性能测试-并发创建订单
-2. TC-XXX-046: 边界值-最大库存数量
+1. TC-XXX-045: 性能测试-并发创建记录
+2. TC-XXX-046: 边界值-最大配额数量
 3. TC-XXX-047: 异常测试-网络超时
 
 ## 修改用例
@@ -224,15 +224,15 @@ generate_test_cases --output=current/test-cases/
 **正确示例**：
 ```
 current/test-cases/
-├── 订单支持更改商品配对信息-xmind.md
-├── 订单支持更改商品配对信息-excel.xlsx
-├── 订单支持更改商品配对信息-json.json
+├── 数据管理功能优化-xmind.md
+├── 数据管理功能优化-excel.xlsx
+├── 数据管理功能优化-json.json
 └── README.md
 ```
 
 **README.md 模板**：
 ```markdown
-# 订单支持更改商品配对信息 - 测试用例
+# 数据管理功能优化 - 测试用例
 
 ## 当前版本 (2025-04-13-1)
 
@@ -251,8 +251,8 @@ current/test-cases/
 
 ### 输出文件
 
-- **XMind格式**: [订单支持更改商品配对信息-xmind.md](订单支持更改商品配对信息-xmind.md)
-- **Excel格式**: [订单支持更改商品配对信息-excel.xlsx](订单支持更改商品配对信息-excel.xlsx)
+- **XMind格式**: [数据管理功能优化-xmind.md](数据管理功能优化-xmind.md)
+- **Excel格式**: [数据管理功能优化-excel.xlsx](数据管理功能优化-excel.xlsx)
 
 ---
 
@@ -270,7 +270,7 @@ current/test-cases/
 ```
 versions/2025-04-10-1/
 ├── test-cases/
-│   ├── 订单支持更改商品配对信息-xmind.md
+│   ├── 数据管理功能优化-xmind.md
 │   └── README.md
 ├── extracted/                    # 源数据快照
 │   ├── prd.md
@@ -284,7 +284,7 @@ versions/2025-04-10-1/
 version: "2025-04-10-1"
 date: "2025-04-10"
 time: "15:30:00"
-source_prd: "订单功能PRD.docx"
+source_prd: "[占位]功能PRD.docx"
 source_tech_design: "接口设计.docx"
 total_cases: 38
 priority_distribution:
@@ -304,7 +304,7 @@ engine_version: "9步流程 v2.1"
 ```bash
 # 直接查看 current/ 目录
 cat requirements/REQ-001/output/current/test-cases/README.md
-cat requirements/REQ-001/output/current/test-cases/订单功能-xmind.md
+cat requirements/REQ-001/output/current/test-cases/[占位]功能-xmind.md
 ```
 
 ### 场景 2：查看历史版本
@@ -315,7 +315,7 @@ cat requirements/REQ-001/output/version-history.md
 
 # 查看具体版本
 ls requirements/REQ-001/output/versions/2025-04-10-1/
-cat requirements/REQ-001/output/versions/2025-04-10-1/test-cases/订单功能-xmind.md
+cat requirements/REQ-001/output/versions/2025-04-10-1/test-cases/[占位]功能-xmind.md
 ```
 
 ### 场景 3：对比版本差异
@@ -325,8 +325,8 @@ cat requirements/REQ-001/output/versions/2025-04-10-1/test-cases/订单功能-xm
 cat requirements/REQ-001/output/version-latest.md
 
 # 手动对比两个版本
-diff versions/2025-04-10-1/test-cases/订单功能-xmind.md \
-     versions/2025-04-10-2/test-cases/订单功能-xmind.md
+diff versions/2025-04-10-1/test-cases/[占位]功能-xmind.md \
+     versions/2025-04-10-2/test-cases/[占位]功能-xmind.md
 ```
 
 ### 场景 4：回滚到历史版本
@@ -360,7 +360,7 @@ requirements/*/output/versions/
 # 提交当前版本
 git add requirements/REQ-001/output/current/test-cases/
 git add requirements/REQ-001/output/version-history.md
-git commit -m "测试用例: 订单功能 v2025-04-13-1，新增3个性能测试用例"
+git commit -m "测试用例: [占位]功能 v2025-04-13-1，新增3个性能测试用例"
 ```
 
 ---

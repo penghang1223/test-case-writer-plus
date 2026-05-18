@@ -1,21 +1,36 @@
 #!/usr/bin/env python3
-"""Upload test case Markdown to a Feishu online document."""
+"""Upload test case Markdown to a Feishu online document.
 
+Usage:
+    python upload_doc.py --app-id "cli_xxx" --app-secret "xxx" --doc-id "xxx" --file "path/to/file.md"
+"""
+
+import argparse
 import json
 import re
+import sys
 import time
 import urllib.request
 
-APP_ID = "cli_a96ac47492215bc0"
-APP_SECRET = "1II7wYM9bszBRuIg1pCdkdXyKrlbBHmS"
+APP_ID = ""
+APP_SECRET = ""
 FEISHU_API = "https://open.feishu.cn/open-apis"
-DOC_ID = "RMUFdnxwqorQHnxTsTtcUiwincb"
-MD_FILE = r"C:\Users\admin\Desktop\test-case-writer-plus\requirements\REQ-TEMP-库存同步AI诊断\output\current\test-cases\库存同步AI诊断-xmind.md"
+DOC_ID = ""
+MD_FILE = ""
 
 
-def get_token():
+def parse_args():
+    parser = argparse.ArgumentParser(description="Upload test case Markdown to Feishu doc")
+    parser.add_argument("--app-id", required=True, help="Feishu App ID")
+    parser.add_argument("--app-secret", required=True, help="Feishu App Secret")
+    parser.add_argument("--doc-id", required=True, help="Feishu Doc ID")
+    parser.add_argument("--file", required=True, help="Path to Markdown file")
+    return parser.parse_args()
+
+
+def get_token(app_id, app_secret):
     url = f"{FEISHU_API}/auth/v3/tenant_access_token/internal"
-    data = json.dumps({"app_id": APP_ID, "app_secret": APP_SECRET}).encode()
+    data = json.dumps({"app_id": app_id, "app_secret": app_secret}).encode()
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode())["tenant_access_token"]
@@ -172,11 +187,13 @@ def parse_markdown_to_blocks(md_content):
 
 
 def main():
+    args = parse_args()
+
     print("Getting token...")
-    token = get_token()
+    token = get_token(args.app_id, args.app_secret)
 
     # Read markdown file
-    with open(MD_FILE, "r", encoding="utf-8") as f:
+    with open(args.file, "r", encoding="utf-8") as f:
         md_content = f.read()
 
     print(f"Parsing markdown ({len(md_content)} chars, {len(md_content.splitlines())} lines)...")
@@ -185,7 +202,7 @@ def main():
 
     # Delete existing blocks
     print("Fetching existing blocks...")
-    url = f"{FEISHU_API}/docx/v1/documents/{DOC_ID}/blocks?page_size=500"
+    url = f"{FEISHU_API}/docx/v1/documents/{args.doc_id}/blocks?page_size=500"
     result = feishu_get(url, token)
     existing = result.get("data", {}).get("items", [])
     print(f"Found {len(existing)} existing blocks")
@@ -193,10 +210,10 @@ def main():
     deleted = 0
     for block in reversed(existing):
         bid = block["block_id"]
-        if bid == DOC_ID:
+        if bid == args.doc_id:
             continue
         try:
-            del_url = f"{FEISHU_API}/docx/v1/documents/{DOC_ID}/blocks/{bid}"
+            del_url = f"{FEISHU_API}/docx/v1/documents/{args.doc_id}/blocks/{bid}"
             feishu_delete(del_url, token)
             deleted += 1
             if deleted % 30 == 0:
@@ -209,11 +226,11 @@ def main():
     print(f"Creating {len(blocks)} new blocks...")
     batch_size = 30
     created = 0
-    parent_id = DOC_ID
+    parent_id = args.doc_id
 
     for start in range(0, len(blocks), batch_size):
         batch = blocks[start:start + batch_size]
-        create_url = f"{FEISHU_API}/docx/v1/documents/{DOC_ID}/blocks/{parent_id}/children"
+        create_url = f"{FEISHU_API}/docx/v1/documents/{args.doc_id}/blocks/{parent_id}/children"
         payload = {"children": batch, "index": -1}
 
         try:

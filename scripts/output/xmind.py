@@ -168,7 +168,7 @@ class XMindZenGenerator:
 
         metadata = {
             "creator": {
-                "name": "test-case-writer-plus",
+                "name": "test-case-generator",
                 "version": "1.0"
             }
         }

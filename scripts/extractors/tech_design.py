@@ -439,7 +439,7 @@ class TechDesignExtractor:
     def _infer_api_from_json(self, json_obj: Dict):
         """从JSON对象推断API结构"""
         # 检测是否为请求/响应结构
-        request_indicators = ['erpNo', 'trackingNo', 'warehouse', 'skuList', 'boxList']
+        request_indicators = ['[占位]No', 'trackingNo', 'warehouse', 'skuList', 'boxList']
         response_indicators = ['code', 'message', 'data', 'requestId']
 
         has_request = any(k in json_obj for k in request_indicators)

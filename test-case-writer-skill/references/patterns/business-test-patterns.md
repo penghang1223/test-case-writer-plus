@@ -2,40 +2,16 @@
 
 ---
 
-## ⚠️ Pattern 访问控制声明
-
-```yaml
-PATTERN_ACCESS_CONTROL:
-  warning: |
-    🔥 DO NOT USE THIS FILE DIRECTLY
-    
-    - This file is a DATA SOURCE only
-    - AI MUST NOT read this file directly
-    - AI MUST access patterns ONLY through pattern-registry.md
-    - Direct access will cause EXECUTION FAILURE
-    
-  correct_flow:
-    step_1: "execution-engine.md → pattern-registry.md"
-    step_2: "pattern-registry.md → priority loading"
-    step_3: "pattern-registry.md → this file (business-test-patterns.md)"
-    
-  file_type: "DATA_SOURCE (not executable)"
-  access_method: "VIA pattern-registry.md ONLY"
-```
-
----
-
 ## 概览
 
 本文档定义业务测试的**决策引擎**，从"模式库"升级为"决策系统"。
 
-**⚠️ 核心目标**：
-- ❌ 不讲"有什么模式"
-- ✅ 回答"什么时候用 + 用多少 + 怎么组合"
+**核心目标**：
+- 回答"什么时候用 + 用多少 + 怎么组合"
 
 ---
 
-## 🔥 核心转变
+## 核心转变
 
 **从**：测试模式库（知识汇总）
 **到**：测试模式决策引擎（决策+生成+输出）
@@ -80,7 +56,7 @@ pattern_selector:
       - name: "Concurrency"
         priority: "P0"
         min_cases: 4
-        coverage: ["并发创建", "并发修改", "并发扣减", "竞态条件"]
+        coverage: ["并发创建", "并发修改", "并发更新配额", "竞态条件"]
         
   # 规则4: 涉及关联对象或跨系统
   consistency_patterns:
@@ -91,23 +67,23 @@ pattern_selector:
         min_cases: 4
         coverage: ["跨对象一致性", "跨系统一致性", "同步失败处理"]
         
-  # 规则5: 涉及平台同步
+  # 规则5: 涉及外部系统同步
   integration_patterns:
-    condition: "业务涉及平台同步（Shopee/Amazon/Lazada）"
+    condition: "业务涉及外部系统同步"
     patterns:
       - name: "IntegrationSync"
         priority: "P0"
         min_cases: 5
-        coverage: ["平台数据同步", "同步冲突处理", "同步失败重试"]
+        coverage: ["外部系统数据同步", "同步冲突处理", "同步失败重试"]
         
   # 规则6: 有数值/金额参数
   boundary_patterns:
-    condition: "业务涉及金额、库存、数量等数值"
+    condition: "业务涉及金额、配额、数量等数值"
     patterns:
       - name: "BoundaryValue"
         priority: "P1"
         min_cases: 4
-        coverage: ["数值边界", "金额精度", "库存边界"]
+        coverage: ["数值边界", "金额精度", "配额边界"]
 ```
 
 ---
@@ -119,11 +95,11 @@ decision_flow:
   step_1_business_analysis:
     description: "分析业务特征"
     action:
-      - "识别业务对象类型（Order/Inventory/Refund/Payment）"
+      - "识别业务对象类型（数据记录/审批单/配置项）"
       - "识别是否有状态流转"
       - "识别是否涉及并发操作"
       - "识别是否涉及关联对象"
-      - "识别是否涉及平台同步"
+      - "识别是否涉及外部系统同步"
       
   step_2_pattern_selection:
     description: "选择测试模式"
@@ -188,8 +164,8 @@ pattern_spec:
       condition: "流程可能中断"
       action: "在关键环节中断流程"
       examples:
-        - 支付失败
-        - 库存不足
+        - 提交失败
+        - 数据校验不通过
         - 网络超时
       min_cases: 1
       
@@ -197,9 +173,9 @@ pattern_spec:
       condition: "异常后需要恢复"
       action: "验证异常后的恢复机制"
       examples:
-        - 支付失败后重新支付
+        - 提交失败后重新提交
         - 同步失败后重试
-        - 订单取消后库存恢复
+        - 记录撤回后恢复编辑
       min_cases: 1
       
   # 生成规则
@@ -225,14 +201,14 @@ pattern_spec:
     legal_transitions:
       condition: "识别所有合法状态转换"
       action: "验证每个合法转换"
-      min_cases: "状态数 × 2"
+      min_cases: "状态数 x 2"
       
     illegal_transitions:
       condition: "识别非法状态转换"
       action: "尝试非法转换"
       examples:
-        - 待支付 → 已发货（跳过已支付）
-        - 已完成 → 待支付（回退）
+        - 草稿 → 已发布（跳过审批）
+        - 已归档 → 草稿（回退）
       expected: "拒绝转换，返回错误"
       min_cases: 2
       
@@ -240,8 +216,8 @@ pattern_spec:
       condition: "状态可能回滚"
       action: "验证状态回滚"
       examples:
-        - 已支付 → 已取消（退款）
-        - 已发货 → 已取消（召回）
+        - 已审批 → 已驳回（撤回）
+        - 已发布 → 已下架
       min_cases: 2
       
     concurrent_transitions:
@@ -286,20 +262,20 @@ pattern_spec:
       expected: "数据无丢失，无覆盖"
       min_cases: 1
       
-    concurrent_deduct:
-      condition: "业务涉及库存/余额扣减"
-      action: "并发扣减（请求数 > 库存数）"
+    concurrent_quota:
+      condition: "业务涉及配额/余额扣减"
+      action: "并发扣减（请求数 > 配额数）"
       concurrent_users: 20
-      stock: 10
-      expected: "只有10个成功，无超卖"
+      quota: 10
+      expected: "只有10个成功，无超配额"
       min_cases: 1
       
     race_condition:
       condition: "业务有竞态条件"
       action: "模拟竞态条件"
       examples:
-        - 同时支付和取消
-        - 同时发货和退款
+        - 同时提交和撤回
+        - 同时审批和驳回
       expected: "数据一致，无死锁"
       min_cases: 1
       
@@ -307,7 +283,7 @@ pattern_spec:
   generation_rules:
     - "涉及资源创建：必须生成并发创建用例"
     - "涉及资源修改：必须生成并发修改用例"
-    - "涉及库存/余额：必须生成并发扣减用例"
+    - "涉及配额/余额：必须生成并发扣减用例"
     - "必须生成竞态条件用例"
 ```
 
@@ -329,24 +305,24 @@ pattern_spec:
       condition: "业务涉及关联对象"
       action: "验证跨对象数据一致性"
       examples:
-        - 订单创建 → 库存扣减
-        - 订单取消 → 库存恢复
-        - 退款成功 → 订单状态更新
+        - 记录创建 → 关联数据更新
+        - 记录删除 → 关联数据清理
+        - 状态变更 → 关联状态更新
       min_cases: 2
       
     cross_system_consistency:
       condition: "业务涉及外部系统"
       action: "验证跨系统数据一致性"
       examples:
-        - 平台订单 → ERP订单
-        - 支付成功 → 订单状态
+        - 源系统数据 → 目标系统数据
+        - 操作成功 → 状态更新
       min_cases: 1
       
     sync_failure:
       condition: "同步可能失败"
       action: "模拟同步失败"
       examples:
-        - 平台API超时
+        - 外部API超时
         - 消息队列丢失
       expected: "数据最终一致或回滚"
       min_cases: 1
@@ -360,9 +336,9 @@ pattern_spec:
 
 ---
 
-### 2.6 IntegrationSync（平台同步模式）
+### 2.6 IntegrationSync（外部系统同步模式）
 
-**触发条件**：业务涉及平台同步（Shopee/Amazon/Lazada）
+**触发条件**：业务涉及外部系统同步
 
 ```yaml
 pattern_spec:
@@ -372,20 +348,20 @@ pattern_spec:
   
   # 测试维度映射
   test_dimensions:
-    platform_sync:
-      condition: "业务涉及平台数据同步"
-      action: "验证平台同步逻辑"
+    system_sync:
+      condition: "业务涉及外部系统数据同步"
+      action: "验证同步逻辑"
       examples:
-        - Shopee订单 → ERP订单
-        - ERP库存 → Shopee库存
+        - 本地数据 → 外部系统数据
+        - 外部系统数据 → 本地数据
       min_cases: 2
       
     sync_conflict:
       condition: "同步可能冲突"
       action: "模拟同步冲突"
       examples:
-        - 平台和ERP同时修改
-        - 多平台同时修改
+        - 本地和外部系统同时修改
+        - 多外部系统同时修改
       expected: "冲突检测和处理正确"
       min_cases: 1
       
@@ -393,7 +369,7 @@ pattern_spec:
       condition: "同步可能失败"
       action: "模拟同步失败并重试"
       examples:
-        - 平台API超时 → 重试
+        - 外部API超时 → 重试
         - 网络错误 → 重试
       expected: "重试成功或告警"
       min_cases: 1
@@ -406,7 +382,7 @@ pattern_spec:
       
   # 生成规则
   generation_rules:
-    - "必须验证平台同步逻辑"
+    - "必须验证外部系统同步逻辑"
     - "必须验证同步冲突处理"
     - "必须验证同步失败重试"
     - "必须验证同步超时处理"
@@ -416,7 +392,7 @@ pattern_spec:
 
 ### 2.7 BoundaryValue（边界测试模式）
 
-**触发条件**：业务涉及金额、库存、数量等数值
+**触发条件**：业务涉及金额、配额、数量等数值
 
 ```yaml
 pattern_spec:
@@ -445,20 +421,20 @@ pattern_spec:
         - 汇率转换精度
       min_cases: 1
       
-    inventory_boundary:
-      condition: "业务涉及库存"
-      action: "测试库存边界"
+    quota_boundary:
+      condition: "业务涉及配额"
+      action: "测试配额边界"
       examples:
-        - 库存 = 0
-        - 库存 = 1
-        - 库存不足
+        - 配额 = 0
+        - 配额 = 1
+        - 配额不足
       min_cases: 1
       
   # 生成规则
   generation_rules:
     - "必须测试数值边界"
     - "涉及金额：必须测试精度"
-    - "涉及库存：必须测试库存边界"
+    - "涉及配额：必须测试配额边界"
 ```
 
 ---
@@ -469,8 +445,8 @@ pattern_spec:
 
 ```yaml
 mandatory_combinations:
-  # 组合1: 订单业务
-  order:
+  # 组合1: 数据记录业务
+  data_record:
     patterns:
       - HappyPath
       - ExceptionHandling
@@ -479,8 +455,8 @@ mandatory_combinations:
       - DataConsistency
     min_cases: 20
     
-  # 组合2: 库存业务
-  inventory:
+  # 组合2: 配额管理业务
+  quota_management:
     patterns:
       - HappyPath
       - ExceptionHandling
@@ -489,8 +465,8 @@ mandatory_combinations:
       - BoundaryValue
     min_cases: 15
     
-  # 组合3: 退款业务
-  refund:
+  # 组合3: 审批退款业务
+  approval_refund:
     patterns:
       - HappyPath
       - ExceptionHandling
@@ -498,8 +474,8 @@ mandatory_combinations:
       - DataConsistency
     min_cases: 12
     
-  # 组合4: 平台同步业务
-  platform_sync:
+  # 组合4: 外部系统同步业务
+  system_sync:
     patterns:
       - HappyPath
       - ExceptionHandling
@@ -517,19 +493,19 @@ high_risk_combinations:
   # 组合: 状态机 + 并发
   state_machine_concurrency:
     condition: "状态变更 + 并发操作"
-    example: "并发发货和取消"
+    example: "并发审批和驳回"
     min_cases: 3
     
   # 组合: 数据一致性 + 并发
   data_consistency_concurrency:
     condition: "并发操作 + 跨系统同步"
-    example: "并发下单 → 库存扣减 → 平台同步"
+    example: "并发创建 → 数据更新 → 外部系统同步"
     min_cases: 5
     
   # 组合: 状态机 + 数据一致性
   state_machine_data_consistency:
     condition: "状态变更 + 关联数据更新"
-    example: "订单状态变更 → 库存状态同步"
+    example: "记录状态变更 → 关联状态同步"
     min_cases: 3
 ```
 
@@ -539,8 +515,8 @@ high_risk_combinations:
 
 ```yaml
 business_object_mapping:
-  # 订单对象
-  Order:
+  # 数据记录对象
+  DataRecord:
     must_patterns:
       - HappyPath
       - ExceptionHandling
@@ -549,8 +525,8 @@ business_object_mapping:
       - DataConsistency
     min_cases: 20
     
-  # 库存对象
-  Inventory:
+  # 配额管理对象
+  Quota:
     must_patterns:
       - HappyPath
       - ExceptionHandling
@@ -559,8 +535,8 @@ business_object_mapping:
       - BoundaryValue
     min_cases: 15
     
-  # 退款对象
-  Refund:
+  # 审批对象
+  Approval:
     must_patterns:
       - HappyPath
       - ExceptionHandling
@@ -578,8 +554,8 @@ business_object_mapping:
       - BoundaryValue
     min_cases: 15
     
-  # 平台店铺对象
-  Shop:
+  # 外部系统配置对象
+  SystemConfig:
     must_patterns:
       - HappyPath
       - ExceptionHandling
@@ -610,7 +586,7 @@ min_cases_by_complexity:
     patterns: [HappyPath, ExceptionHandling, StateMachine, Concurrency, DataConsistency]
     min_cases: 20
     
-  # 高风险业务（支付/库存）
+  # 高风险业务（支付/核心数据）
   high_risk:
     patterns: [HappyPath, ExceptionHandling, StateMachine, Concurrency, DataConsistency, BoundaryValue]
     min_cases: 25

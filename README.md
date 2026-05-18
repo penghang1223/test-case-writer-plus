@@ -29,10 +29,10 @@ PRD/Word/PDF/Images  ──►  Extractors  ──►  Structured Data  ──�
 
 **15-Step Pipeline:**
 ```
-Step 1:知识上下文 → Step 2:数据提取 → Step 3:需求验证 → Step 4:图片分析闸门
-     → Step 5:输入分类 → Step 6:技术方案分析 → Step 7:Pattern路由 → Step 8:风险叠加 → Step 9:扩展生成
-     → Step 10:去重规范 → Step 11:优先级判定 → Step 12:覆盖验证 → Step 13:输出格式化
-     → Step 14:知识沉淀 → Step 15:自动归档推送
+Step 1: Knowledge Context  → Step 2: Data Extraction  → Step 3: Requirement Validation  → Step 4: Image Analysis Gate
+     → Step 5: Input Classification  → Step 6: Tech Design Analysis  → Step 7: Pattern Routing  → Step 8: Risk Overlay  → Step 9: Expansion
+     → Step 10: Deduplication  → Step 11: Priority Assignment  → Step 12: Coverage Validation  → Step 13: Output Formatting
+     → Step 14: Knowledge Distillation  → Step 15: Auto Archive & Push
 ```
 
 ---
@@ -104,20 +104,16 @@ test-case-generator/
 │   └── output/
 │       └── xmind.py                     # Generate .xmind mindmap files
 │
-└── test-case-writer-skill/               # Skill core
+└── test-case-writer-skill/              # Skill core
     ├── SKILL.md                         # AI execution entry point
     ├── QUICKSTART.md                    # Quick start guide
+    ├── OPERATIONS.md                    # Operation guide
     ├── assets/
     │   ├── template.xmind               # Blank XMind template
     │   └── templates/                   # Test case templates
     │       ├── xmind-template.md        # XMind importable Markdown
-    │       ├── order-sync-test-cases.md # Order sync template
-    │       ├── inventory-sync-test-cases.md
     │       ├── multi-platform-scenarios.md
-    │       ├── procurement-test-cases.md
-    │       ├── subscription-plan-test-cases.md
-    │       ├── tax-compliance-test-cases.md
-    │       └── test-plan-template.md
+    │       ├── test-plan-template.md
     │       └── test-report-template.md
     └── references/                      # Reference documentation
         ├── system/                      # Execution engine, pattern registry
@@ -151,7 +147,7 @@ This system supports **platform-specific extensions**. To add rules for your own
 2. Add rule files (e.g., `platform-rules.md`, `business-scenarios.md`)
 3. The pattern registry will auto-load them when keywords match
 
-See `references/platforms/example/` for a worked example.
+See `test-case-writer-skill/references/platforms/example/` for a worked example.
 
 ---
 

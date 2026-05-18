@@ -547,16 +547,16 @@ exception_spec:
   
   # 触发判定
   trigger_conditions:
-    - "业务规则: 库存检查"
+    - "业务规则: 配额检查"
     - "业务规则: 状态检查"
     - "业务规则: 时间检查"
     - "业务规则: 金额检查"
     
   # 测试维度映射
   test_dimensions:
-    inventory_insufficient:
-      condition: "业务规则: 库存检查"
-      action: "库存不足时操作"
+    quota_insufficient:
+      condition: "业务规则: 配额检查"
+      action: "配额不足时操作"
       expected: "400 Bad Request"
       min_cases: 1
       
@@ -564,8 +564,8 @@ exception_spec:
       condition: "业务规则: 状态检查"
       action: "在错误状态下操作"
       examples:
-        - 已取消订单支付
-        - 已发货订单修改
+        - 已驳回的数据再次审批
+        - 已发布的记录修改
       expected: "400 Bad Request"
       min_cases: 1
       
@@ -573,8 +573,8 @@ exception_spec:
       condition: "业务规则: 时间检查"
       action: "在错误时间操作"
       examples:
-        - 订单超时后支付
-        - 活动时间外下单
+        - 记录超时后提交
+        - 活动时间外提交数据
       expected: "400 Bad Request"
       min_cases: 1
       
@@ -716,7 +716,7 @@ high_risk_combinations:
   # 组合: 业务规则违反 + 数据一致性
   business_consistency:
     condition: "业务规则违反 + 涉及关联数据"
-    example: "库存不足下单 → 库存不应扣减"
+    example: "配额不足提交 → 配额不应扣减"
     min_cases: 2
 ```
 

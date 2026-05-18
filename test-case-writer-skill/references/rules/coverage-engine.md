@@ -78,15 +78,15 @@ on_validation_failure:
 
 **示例**：
 ```
-功能：创建订单（P0 核心功能）
+功能：创建数据记录（P0 核心功能）
 
 验证过程：
-✓ 正常用例：有（创建订单_正常流程_创建成功）
-✓ 异常用例：有（创建订单_库存不足_创建失败）
-✓ 边界用例：有（创建订单_数量边界值_创建成功）
-✓ 并发场景：有（创建订单_并发创建_无超卖）
-✓ 重复操作：有（创建订单_重复提交_幂等性验证）
-✓ 数据一致性：有（创建订单_库存扣减一致性_正确扣减）
+✓ 正常用例：有（创建记录_正常流程_创建成功）
+✓ 异常用例：有（创建记录_配额不足_创建失败）
+✓ 边界用例：有（创建记录_数量边界值_创建成功）
+✓ 并发场景：有（创建记录_并发创建_无超配额）
+✓ 重复操作：有（创建记录_重复提交_幂等性验证）
+✓ 数据一致性：有（创建记录_配额扣减一致性_正确扣减）
 
 结果：验证通过
 ```
@@ -219,37 +219,37 @@ on_validation_failure:
 对于复杂业务逻辑，需进行路径分析：
 
 ```
-function createOrder(userId, items, paymentMethod):
+function createRecord(userId, data, approvalMethod):
   if not validateUser(userId):
     return Error("用户未登录")
   
-  if not checkInventory(items):
-    return Error("库存不足")
+  if not checkQuota(data):
+    return Error("配额不足")
   
-  order = createOrderRecord(userId, items)
+  record = createRecordEntry(userId, data)
   
-  if paymentMethod == "alipay":
-    result = processAlipay(order)
-  elif paymentMethod == "wechat":
-    result = processWechatPay(order)
+  if approvalMethod == "auto":
+    result = processAutoApproval(record)
+  elif approvalMethod == "manual":
+    result = processManualApproval(record)
   else:
-    return Error("不支持的支付方式")
+    return Error("不支持的审批方式")
   
   if result.success:
-    updateInventory(items)
-    return Success(order)
+    updateQuota(data)
+    return Success(record)
   else:
-    cancelOrder(order)
-    return Error("支付失败")
+    rejectRecord(record)
+    return Error("审批失败")
 ```
 
 **需要覆盖的路径**：
 1. 用户未登录 → 返回错误
-2. 库存不足 → 返回错误
-3. 支付宝支付成功 → 更新库存 → 返回成功
-4. 微信支付成功 → 更新库存 → 返回成功
-5. 支付失败 → 取消订单 → 返回错误
-6. 不支持的支付方式 → 返回错误
+2. 配额不足 → 返回错误
+3. 自动审批成功 → 更新配额 → 返回成功
+4. 人工审批成功 → 更新配额 → 返回成功
+5. 审批失败 → 驳回记录 → 返回错误
+6. 不支持的审批方式 → 返回错误
 
 **至少 6 条用例覆盖主要路径**
 
@@ -310,7 +310,7 @@ validation_report:
       consistency_case: "N/A"
       status: "PASS"
       
-    - function: "创建订单"
+    - function: "创建[占位]"
       priority: "P0"
       normal_case: "TC-ORD-001"
       exception_case: "TC-ORD-002"

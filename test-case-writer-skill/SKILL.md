@@ -55,7 +55,7 @@ step_2_data_extraction:
     - ".docx - Word文档（pandoc + python-docx）"
     - ".pdf - PDF文档（pdfplumber + pytesseract OCR）"
     - ".xlsx - Excel表格（pandas + openpyxl）"
-    - ".pptx - PowerPoint（markitdown + python-pptx）"
+    - ".pptx - Pow[占位]oint（markitdown + python-pptx）"
     - ".png/.jpg/.jpeg - 图片（pytesseract OCR）"
     - "飞书文档链接 - docx/wiki（feishu.py）"
 
@@ -360,11 +360,7 @@ ai_vision_analysis:
 | [test-report-template.md](assets/templates/test-report-template.md) | 测试报告模板 |
 | [xmind-template.md](assets/templates/xmind-template.md) | XMind格式模板 |
 | [multi-platform-scenarios.md](assets/templates/multi-platform-scenarios.md) | 多平台测试场景 |
-| [order-sync-test-cases.md](assets/templates/order-sync-test-cases.md) | 订单同步用例模板 |
-| [inventory-sync-test-cases.md](assets/templates/inventory-sync-test-cases.md) | 库存同步用例模板 |
-| [subscription-plan-test-cases.md](assets/templates/subscription-plan-test-cases.md) | 订阅套餐用例模板 |
-| [procurement-test-cases.md](assets/templates/procurement-test-cases.md) | 采购单用例模板 |
-| [tax-compliance-test-cases.md](assets/templates/tax-compliance-test-cases.md) | 税务合规用例模板 |
+| [default-xmind.md](assets/templates/user/default-xmind.md) | 用户默认模板 |
 | template.xmind | XMind空白模板文件（二进制） |
 
 ### 专项测试领域（按需加载）
@@ -375,13 +371,13 @@ ai_vision_analysis:
 |------|------|-----------|
 | [performance-testing.md](references/performance/performance-testing.md) | 性能测试策略（大数据量/高并发/响应时间） | "性能"、"并发"、"大数据量"、"响应时间"、"压力测试" |
 | [security-testing.md](references/security/security-testing.md) | 安全测试（认证/加密/SQL注入/XSS/权限） | "安全"、"SQL注入"、"XSS"、"权限"、"加密"、"越权" |
-| [reconciliation-testing.md](references/finance/reconciliation-testing.md) | 财务对账测试（平台对账/金额计算/汇率/退款） | "对账"、"财务"、"汇率"、"手续费"、"结算"、"佣金" |
-| [product-sync-testing.md](references/products/product-sync-testing.md) | 商品同步测试（SKU映射/变种/图片/多平台） | "商品同步"、"SKU映射"、"变种"、"多平台同步"、"图片上传" |
 | [regression-testing-guide.md](references/regression/regression-testing-guide.md) | 回归测试策略（冒烟测试/用例选择） | "回归"、"冒烟测试"、"影响分析"、"历史缺陷" |
 | [automation-testing-guide.md](references/automation/automation-testing-guide.md) | 自动化测试转化（脚本转化/数据驱动） | "自动化"、"脚本转化"、"数据驱动"、"页面对象"、"CI/CD" |
 | [data-generation-guide.md](references/data-generation/data-generation-guide.md) | 测试数据生成（数据规则/脱敏/组合策略） | "测试数据"、"数据生成"、"数据脱敏"、"正交实验" |
 | [defect-management-guide.md](references/defect-management/defect-management-guide.md) | 缺陷管理规范（分级标准/跟踪流程/统计） | "缺陷管理"、"缺陷报告"、"缺陷分级"、"缺陷跟踪" |
 | [compatibility-testing.md](references/compatibility/compatibility-testing.md) | 兼容性测试（浏览器/分辨率/移动端/操作系统） | "兼容性"、"浏览器"、"移动端"、"分辨率"、"操作系统" |
+
+> **注意**：部分领域扩展包（如电商/[占位]/财务）位于 `references/domain-packs/`，不默认加载，需在 pattern-registry.md 中显式注册。
 
 ---
 
@@ -446,9 +442,10 @@ demand_verification_mandatory:
 | 深度 | 20-30% | 25-35% | 20-30% | 15-25% |
 
 ### 校验 2：风险覆盖检查
-- 业务对象 = Inventory → 至少触发 INV-001/INV-002/INV-003 中 2 个
-- 业务对象 = Order → 至少触发 ORD-001/ORD-002/ORD-003 中 2 个
-- 业务对象 = Payment → 至少触发 PAY-001/PAY-002 中 1 个
+- 有状态流转的实体 → 至少触发 STATE-001、STATE-003 中 2 个
+- 有数值型字段的实体 → 至少触发 BOUNDARY-001、CONCUR-002 中 2 个
+- 涉及并发操作 → 必须有 ≥ 2 条并发用例
+- 涉及数据写入 → 必须有 ≥ 1 条数据一致性用例
 
 ### 校验 3：参数覆盖检查
 - 边界值：min, max, min-1, max+1（数值型参数）
@@ -473,15 +470,15 @@ demand_verification_mandatory:
 
 **用户输入**：
 ```
-为 "input/prd/订单功能PRD.docx" 生成测试用例
+为 "input/prd/XX功能PRD.docx" 生成测试用例
 ```
 
 **AI自动执行**：
 
 ```yaml
 auto_setup:
-  - 读取源文档: "input/prd/订单功能PRD.docx"
-  - 生成目录名: "REQ-003-订单功能"
+  - 读取源文档: "input/prd/XX功能PRD.docx"
+  - 生成目录名: "REQ-003-XX功能"
   - 创建目录结构
 
 data_extraction:
@@ -492,7 +489,7 @@ data_extraction:
 test_generation:
   - 读取 "extracted/prd.json"
   - 执行 15-step 测试用例生成流程
-  - 输出到: "output/current/test-cases/订单功能-测试用例.md"
+  - 输出到: "output/current/test-cases/XX功能-测试用例.md"
 ```
 
 ---
