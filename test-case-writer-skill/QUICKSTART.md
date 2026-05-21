@@ -47,7 +47,7 @@ AI 自动完成：
 1. 创建需求目录 `requirements/REQ-003-订单功能/`
 2. 复制文档到需求目录 `input/`
 3. 数据提取（Word → Markdown/JSON/YAML）到 `extracted/`
-4. 执行 9 步测试用例生成流程
+4. 执行 15 步测试用例生成流程
 5. 输出到 `output/current/test-cases/`
 
 **输出位置**：

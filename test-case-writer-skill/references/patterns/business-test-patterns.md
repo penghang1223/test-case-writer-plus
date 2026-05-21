@@ -108,6 +108,24 @@ pattern_selector:
         priority: "P1"
         min_cases: 4
         coverage: ["数值边界", "金额精度", "库存边界"]
+
+  # 规则7: 有UI界面的功能（附加层）
+  ui_verification_patterns:
+    condition: "PRD/图片描述了页面、列表、表单、弹窗"
+    patterns:
+      - name: "UIComponentVerification"
+        priority: "P2"
+        min_cases: 3
+        coverage: ["字段展示", "按钮文案", "标签/图标", "空态兜底"]
+      - name: "CombinationMatrix"
+        priority: "P1"
+        min_cases: 3
+        coverage: ["所有排列组合", "联动禁用/隐藏", "保存时字段清理"]
+      - name: "InteractionFlow"
+        priority: "P1"
+        min_cases: 3
+        coverage: ["展开/收起", "按钮状态变化", "弹窗确认", "表单缓存"]
+    note: "附加层，在功能用例之后追加，详见 ui-test-patterns.md"
 ```
 
 ---

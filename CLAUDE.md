@@ -59,7 +59,7 @@ This is a **test case generation skill** for Claude Code, specializing in cross-
 | Step 9 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
 | Step 10 | 去重规范 | 去重、规范化 | unique_cases |
 | Step 11 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
-| Step 12 | 覆盖验证 | 5项强制校验 | coverage_report |
+| Step 12 | 覆盖验证 | 6项强制校验 | coverage_report |
 | Step 13 | 输出格式化 | 多格式输出、版本控制、**歧义清单** | final_output, version_report, ambiguities.md |
 | **Step 14** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report, 更新的实体文件** |
 | **Step 15** | **自动归档推送** | **推送用例到远程仓库** | **git push** |
@@ -109,13 +109,14 @@ test-case-writer-skill/
 │
 └── references/
     ├── system/                           # 系统核心（P0必须加载）
-    │   ├── execution-engine.md           # 15步执行流程（唯一入口）
+    │   ├── execution-engine.md           # 15步执行流程路由表（唯一入口，含子文件）
     │   └── pattern-registry.md           # Pattern路由注册中心
     │
     ├── patterns/                         # Pattern层（按优先级加载）
     │   ├── risk-patterns.md              # 19种风险模式（LEVEL_1，强制应用）
     │   ├── api-test-patterns.md          # 8种API模式（LEVEL_2）
     │   ├── business-test-patterns.md     # 7种业务模式（LEVEL_2）
+    │   ├── ui-test-patterns.md           # 3种UI验证模式（LEVEL_2.5，附加层）
     │   ├── error-patterns.md             # 10种错误模式（LEVEL_3）
     │   └── test-patterns.md              # 基础测试模式
     │
@@ -130,7 +131,7 @@ test-case-writer-skill/
     │   └── modes-config.md               # 工作模式配置（快速/标准/深度）
     │
     ├── quality/                          # 质量保障
-    │   ├── quality-checks.md             # 5项强制质量校验
+    │   ├── quality-checks.md             # 6项强制质量校验
     │   ├── deduplicate-guide.md          # 用例去重策略
     │   └── normalize-guide.md            # 格式规范化
     │
@@ -187,21 +188,26 @@ test-case-writer-skill/
 
 执行时按以下顺序加载文档：
 
-1. **execution-engine.md** — 执行入口，读取15步执行流程
-2. **knowledge/_index.yaml** — 加载模块索引（Step 1）
-3. **knowledge/{module}.md** — 加载匹配模块的知识文件
-4. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
-5. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
-6. **quality-checks.md** — 加载5项强制校验规则
-7. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
-8. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
-9. **error-patterns.md** — 加载错误模式（Level 3）
-10. **generation-engine.md** — 加载用例生成规则
-11. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
-12. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
-13. **modes-config.md** — 加载工作模式配置
+1. **execution-engine.md** — 执行入口，15步流程路由表，按需加载子文件
+2. **references/knowledge/** — 加载技能内置基线知识（L3：平台规则、通用方法论）
+3. **knowledge/_index.yaml** — 加载模块索引（Step 1）
+4. **knowledge/{module}.md** — 加载匹配模块的知识文件（L2：蒸馏知识）
+5. **knowledge/state-machines/{entity}-states.md** — 加载状态机文件
+6. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
+7. **quality-checks.md** — 加载6项强制校验规则
+8. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
+9. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
+9a. **ui-test-patterns.md** — PRD含UI组件时强制加载（Level 2.5，附加层）
+10. **error-patterns.md** — 加载错误模式（Level 3）
+11. **generation-engine.md** — 加载用例生成规则
+12. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
+13. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+14. **modes-config.md** — 加载工作模式配置
 
-> **注意**：原始知识数据层为 `raw-knowledge/`（手动放入），LLM 维护层为 `knowledge/`（自动更新）。旧 `knowledgebase/` 已移除。
+> **三层知识职责**：
+> - **L1 `raw-knowledge/`**：原始资料层（手动放入，不随技能分发）。**禁止**存放已蒸馏内容（如 `_kb-*`、API模式库），这些应迁移到 `knowledge/`。
+> - **L2 `knowledge/`**：蒸馏知识层（LLM 自动维护），包含模块知识、状态机、实体定义、API模式。Step 1 通过 `_index.yaml` 关键词匹配加载。
+> - **L3 `references/knowledge/`**：技能基线层（静态只读，随技能分发），包含平台通用规则、通用测试方法论。最先加载，可被 L2 覆盖。
 
 ---
 
@@ -217,7 +223,7 @@ test-case-writer-skill/
 | 约束4 | Risk Pattern 必须智能匹配 | 执行失败 |
 | 约束5 | Step 10 去重与规范化是强制步骤 | 执行失败 |
 | **约束6** | **飞书Bot触发时必须执行 Step 4 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
-| 约束7 | Step 12 5项覆盖率验证必须执行 | 执行失败 |
+| 约束7 | Step 12 6项覆盖率验证必须执行 | 执行失败 |
 | 约束8 | 输出文件必须遵循命名规范 | 执行失败 |
 | **约束9** | **Step 15 自动归档推送必须执行** | **用例生成后自动推送到 meiyunji-new** |
 
@@ -275,7 +281,7 @@ test-case-writer-skill/
 
 **用户未明确指定模式时，默认使用深度模式（Deep Mode）**。
 
-- **来源**：`execution-engine.md` Step 11 `distribution.deep`（第 1307 行）
+- **来源**：[generation-flow.md](test-case-writer-skill/references/system/generation-flow.md) Step 11 `distribution.deep`
 - **分布要求**：P0: 20-30%, P1: 25-35%, P2: 20-30%, P3: 15-25%
 - **用例量**：功能点的 5-10 倍，不设上限，宁多勿少
 - **每条用例必须包含**：前置条件、详细测试步骤、预期结果（不能是简短描述）
@@ -286,7 +292,7 @@ test-case-writer-skill/
 
 **默认输出格式必须是 XMind Zen 可导入的 Markdown 格式**。
 
-- **来源**：`execution-engine.md` Step 13 `output_formats.xmind_markdown`（第 1473 行），标记 `default: true`
+- **来源**：[output-version-flow.md](test-case-writer-skill/references/system/output-version-flow.md) Step 13 `output_formats.xmind_markdown`，标记 `default: true`
 - **critical_rules（禁止违反）**：
   - 文件必须以 `# 一级标题` 开头（XMind 中心节点），**禁止直接从 `##` 开始**
   - 用例必须使用列表格式：`- TC-XXX：用例名`（中文冒号）
@@ -305,68 +311,93 @@ test-case-writer-skill/
 
 ## 数据流架构
 
+### 三层知识目录职责
+
+| 层级 | 目录 | 职责 | 维护者 | 格式 | 随技能分发 |
+|------|------|------|--------|------|------------|
+| **L1 原始资料** | `raw-knowledge/` | 只放原始资料（PRD/会议纪要/数据导出），**禁止**放蒸馏内容如 `_kb-*` | 用户手动放入 | 任意 | **不**（建议 gitignore） |
+| **L2 蒸馏知识** | `knowledge/` | 从 raw-knowledge 蒸馏后的可加载知识（模块知识、状态机、实体定义、API模式） | Claude Code 自动维护 | Markdown | 是 |
+| **L3 技能基线** | `test-case-writer-skill/references/knowledge/` | 技能内置基线（平台规则、通用方法论、业务约束） | 技能版本更新 | Markdown 只读 | 是 |
+
+**禁止越界**：`raw-knowledge/` 中已出现的 `_kb-*`、`.obsidian`、已整理的 API 模式库等属于 L2，应逐步迁移到 `knowledge/`。
+
 ### 目录结构
 
 ```
-raw-knowledge/                           # 原始知识数据层（手动放入）
-├── 01-product/                          # 产品模块原始数据
-├── 02-order/                            # 订单模块原始数据
-├── 03-procurement/                      # 采购模块原始数据
-├── 04-inventory/                        # 库存模块原始数据
-├── 05-customer-service/                 # 客服模块原始数据
-├── 06-data/                             # 数据模块原始数据
-├── 07-finance/                          # 财务模块原始数据
-└── 99-common/                           # 通用知识
+raw-knowledge/                           # 【L1】原始资料层（手动放入，不蒸馏）
+├── 01-product/                          # 产品模块原始资料
+├── 02-order/                            # 订单模块原始资料
+├── 03-procurement/                      # 采购模块原始资料
+├── 04-inventory/                        # 库存模块原始资料
+├── 05-customer-service/                 # 客服模块原始资料
+├── 06-data/                             # 数据模块原始资料
+├── 07-finance/                          # 财务模块原始资料
+└── 99-common/                           # 通用原始资料
+    # 禁止在此创建 _kb-* 等蒸馏目录
 
-knowledge/                               # 知识层（LLM 自动维护）
-├── _index.yaml                          # 模块索引
+knowledge/                               # 【L2】蒸馏知识层（LLM 自动维护）
+├── _index.yaml                          # 模块索引（Step 1 关键词路由）
+├── MOC.md                               # 知识图谱导航
 ├── product.md                           # 产品模块知识
 ├── order.md                             # 订单模块知识
 ├── procurement.md                       # 采购模块知识
 ├── inventory.md                         # 库存模块知识
-├── state-machines/                      # 状态机文件
-└── common.md                            # 通用知识
+├── promotion.md                         # 促销模块知识
+├── customer-service.md                  # 客服模块知识
+├── data.md                              # 数据模块知识
+├── finance.md                           # 财务模块知识
+├── common.md                            # 通用知识（缺陷根因、API规范）
+├── business-entities/                   # 业务实体定义
+│   ├── order.md
+│   ├── inventory.md
+│   └── ...
+├── api-patterns/                        # API接口模式库
+│   └── upseller-apis.md
+├── data-samples/                        # 测试数据样本
+│   └── sku-formats.md
+└── state-machines/                      # 状态机文件
+    ├── order-states.md
+    ├── inventory-states.md
+    └── ...
 
 test-case-writer-skill/
-├── input/                           # 原始数据层（用户手动存放）
-│   ├── prd/                         # PRD文档
-│   ├── tech-design/                 # 技术设计文档
-│   └── images/                      # 相关图片
+├── input/                               # 需求输入（单次任务）
+│   ├── prd/
+│   ├── tech-design/
+│   └── images/
 │
-├── requirements/                    # 需求工作区（AI自动生成）
+├── requirements/                        # 需求工作区（AI自动生成）
 │   └── REQ-{编号}-{需求名称}/
-│       ├── input/                   # 复制的原始文档
-│       ├── extracted/               # 提取的结构化数据
-│       │   ├── prd.md               # Word → Markdown
-│       │   ├── prd.json             # 结构化数据
-│       │   ├── api-schema.yaml      # API定义
-│       │   ├── images/              # 提取的图片
-│       │   └── images-content.md    # 图片AI分析结果
-│       └── output/                  # 生成的测试用例
-│           ├── test-cases/          # 始终指向最新版本
-│           ├── images/              # 符号链接
-│           ├── version-report.md    # 版本差异报告
-│           └── versions/            # 版本历史
+│       ├── input/
+│       ├── extracted/
+│       └── output/
+│           ├── current/test-cases/      # 最新版本
+│           ├── images/
+│           └── versions/                # 历史版本
 │
-├── raw-knowledge/                   # 原始知识数据层（手动放入）
-│   ├── 01-product/                  # 产品模块原始数据
-│   ├── 02-order/                    # 订单模块原始数据
-│   ├── 03-procurement/              # 采购模块原始数据
-│   ├── 04-inventory/                # 库存模块原始数据
-│   ├── 05-customer-service/         # 客服模块原始数据
-│   ├── 06-data/                     # 数据模块原始数据
-│   ├── 07-finance/                  # 财务模块原始数据
-│   └── 99-common/                   # 通用知识原始数据
-│
-└── references/                      # 技能参考文档（静态规则）
+├── references/                          # 【L3】技能参考文档（静态规则）
+│   ├── system/                          # 执行引擎、Pattern注册中心
+│   ├── patterns/                        # 风险/API/业务/错误模式
+│   ├── rules/                           # 生成/覆盖/优先级引擎
+│   ├── schemas/                         # 输入/输出格式规范
+│   ├── quality/                         # 质量校验规则
+│   ├── guides/                          # 操作指南
+│   ├── base/                            # 测试方法论、业务模型抽象
+│   └── knowledge/                       # 【技能内置基线知识】
+│       ├── common.md                    # 通用业务规则与不变性
+│       ├── test-methodology.md          # 标准测试方法论
+│       └── README.md                    # 基线知识说明
 ```
 
-### 知识输入优先级
+### 知识加载优先级（Step 1）
 
-1. **`knowledge/{module}.md`** — Step 1 加载（关键词匹配模块知识）
-2. **`knowledge/state-machines/{entity}-states.md`** — 状态机文件
-3. **`knowledge/common.md`** — 通用知识（API 模式、缺陷根因）
-4. **`raw-knowledge/`** — 原始知识数据（手动查阅）
+1. **`test-case-writer-skill/references/knowledge/`** — L3 技能基线（最先加载，提供通用约束）
+2. **`knowledge/{module}.md`** — L2 蒸馏知识（关键词匹配，提供业务上下文）
+3. **`knowledge/state-machines/{entity}-states.md`** — L2 状态机
+4. **`knowledge/common.md`** — L2 通用知识（API 模式、缺陷根因）
+5. **`raw-knowledge/`** — L1 原始资料（仅在蒸馏知识不足以覆盖时手动查阅）
+
+**冲突处理**：L2 > L3 > L1。即 `knowledge/` 覆盖 `references/knowledge/` 中的基线。
 
 ### 输入来源优先级
 
@@ -384,7 +415,7 @@ test-case-writer-skill/
 
 ---
 
-## 5项强制校验（Step 12）
+## 6项强制校验（Step 12）
 
 输出测试用例前必须执行以下校验：
 
@@ -414,6 +445,20 @@ test-case-writer-skill/
 
 - P0/P1 用例必须包含结构化断言
 - 断言类型：SQL、Response、State、DB
+
+### 校验 5：图片分析覆盖检查
+
+- 提取到的每张图片必须被至少1条测试用例引用
+- PRD图片 → 至少生成UI验证/功能测试用例
+- 技术方案图片 → 至少生成API/数据一致性用例
+
+### 校验 6：UI 元素覆盖检查（新增）
+
+- PRD/图片中出现的每个按钮、标签、字段 → 至少1条UI验证用例
+- PRD描述的配置选项组合 → 覆盖所有排列组合（组合矩阵模式）
+- PRD描述的展开/收起/弹窗/按钮状态变化 → 至少1条交互流程用例
+- PRD描述的空态/未配置态 → 至少1条兜底用例
+- **来源**：`ui-test-patterns.md`（新增Pattern文件）
 
 ---
 
@@ -563,12 +608,13 @@ pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract
 ## 平台特定规则
 
 当关键词指示UpSeller上下文时，参考以下文件：
-- `test-case-writer-skill/references/platforms/upseller/platform-rules.md` - 业务规则和不变性
-- `test-case-writer-skill/references/platforms/upseller/business-scenarios.md` - 平台业务场景
-- `test-case-writer-skill/references/platforms/upseller/vip-subscription.md` - VIP套餐测试
-- `test-case-writer-skill/references/platforms/upseller/procurement.md` - 采购单测试
-- `test-case-writer-skill/references/platforms/upseller/tax-compliance.md` - NF-e/CFDI税务测试
-- `test-case-writer-skill/references/platforms/upseller/faq.md` - 常见问题解答
+
+- `knowledge/common.md` — UpSeller 通用规则与 API 模式（L2 蒸馏知识）
+- `knowledge/product.md` / `knowledge/order.md` / `knowledge/inventory.md` — 业务模块知识
+- `knowledge/business-entities/*.md` — 业务实体定义（字段、状态机）
+- `knowledge/api-patterns/upseller-apis.md` — UpSeller 接口规范
+
+> `references/platforms/upseller/` 目录已移除，所有平台特定知识已迁移到项目根 `knowledge/` 目录，由 LLM 自动维护。
 
 ## 辅助脚本
 

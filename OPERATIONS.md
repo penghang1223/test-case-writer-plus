@@ -24,8 +24,8 @@ cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
 **AI自动完成**：
 1. 创建需求目录 `requirements/REQ-XXX-订单功能/`
 2. 提取数据（Word → Markdown/JSON）
-3. 执行9步生成流程
-4. 输出测试用例到 `output/test-cases/`
+3. 执行15步生成流程
+4. 输出测试用例到 `output/current/test-cases/`
 
 ---
 
@@ -140,13 +140,13 @@ test-case-writer-skill/
 │       │   ├── prd.json             # 结构化数据
 │       │   └── images/              # 提取的图片
 │       └── output/                  # 生成的测试用例
-│           ├── test-cases/          # 【最新版本】
-│           │   ├── README.md
-│           │   └── {需求名}-v{版本}-{格式}.md
+│           ├── current/             # 【最新版本】
+│           │   └── test-cases/
+│           │       ├── README.md
+│           │       └── {需求名}-{格式标识}.{扩展名}
 │           ├── version-report.md    # 版本差异报告
 │           └── versions/            # 【历史版本】
-│               ├── v1.0_20240410/
-│               └── v2.0_20240410/
+│               └── 2024-04-10-1/
 │
 └── test-case-writer-skill/          # 【系统配置】
     ├── references/system/           # 执行引擎
@@ -161,14 +161,14 @@ test-case-writer-skill/
 所有生成的文件遵循统一命名：
 
 ```
-{需求名}-v{版本号}-{格式标识}.{扩展名}
+{需求名}-{格式标识}.{扩展名}
 ```
 
 **示例**：
-- `订单支持更改商品配对信息-v2.0-xmind.md`
-- `库存同步功能-v1.1-excel.xlsx`
+- `订单支持更改商品配对信息-xmind.md`
+- `库存同步功能-excel.xlsx`
 
-**当前版本**：`output/test-cases/` 只保留最新版本
+**当前版本**：`output/current/test-cases/` 只保留最新版本
 **历史版本**：`output/versions/` 归档所有历史版本
 
 ---
@@ -176,13 +176,13 @@ test-case-writer-skill/
 ## 版本控制
 
 ### 首次生成
-- 创建 `v1.0_YYYYMMDD` 版本
-- 输出到 `output/test-cases/`
+- 版本号：`YYYY-MM-DD-N`
+- 输出到 `output/current/test-cases/`
 
 ### PRD更新后重新生成
 - 自动检测变更
-- 生成新版本号（v1.1 或 v2.0）
-- 归档旧版本到 `versions/`
+- 生成新版本号（`YYYY-MM-DD-N`）
+- 归档旧版本到 `output/versions/{YYYY-MM-DD-N}/`
 - 生成 `version-report.md` 差异报告
 
 ### 查看版本历史
@@ -195,7 +195,7 @@ ls requirements/REQ-XXX-*/output/versions/
 
 ## 质量校验机制
 
-系统自动执行4项强制校验：
+系统自动执行6项强制校验：
 
 | 校验项 | 说明 | 失败处理 |
 |--------|------|----------|
@@ -203,6 +203,8 @@ ls requirements/REQ-XXX-*/output/versions/
 | **风险覆盖** | 业务对象触发Risk Pattern | 补充风险用例 |
 | **参数覆盖** | 边界值/枚举/必填全覆盖 | 补充参数用例 |
 | **断言检查** | P0/P1用例有结构化断言 | 转换自然语言断言 |
+| **图片覆盖** | 每张图片被至少1条用例引用 | 补充UI/API用例 |
+| **UI元素覆盖** | 每个按钮/字段/状态变化有验证 | 补充交互用例 |
 
 ---
 
@@ -210,11 +212,11 @@ ls requirements/REQ-XXX-*/output/versions/
 
 ### Q1: 生成的用例在哪里？
 
-**A**: 在 `requirements/REQ-XXX-需求名/output/test-cases/` 目录
+**A**: 在 `requirements/REQ-XXX-需求名/output/current/test-cases/` 目录
 
 ```bash
 # 查看最新版本
-ls requirements/REQ-001-*/output/test-cases/
+ls requirements/REQ-001-*/output/current/test-cases/
 
 # 查看版本历史
 ls requirements/REQ-001-*/output/versions/
@@ -235,7 +237,7 @@ ls requirements/REQ-001-*/output/versions/
 
 或使用转换脚本：
 ```bash
-python scripts/convert_to_excel.py requirements/REQ-XXX-*/output/test-cases/*.md
+python scripts/convert_to_excel.py requirements/REQ-XXX-*/output/current/test-cases/*.md
 ```
 
 ### Q4: P0用例太多/太少怎么办？
@@ -264,7 +266,7 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 # "为 'input/prd/你的PRD.docx' 生成测试用例，使用深度模式"
 
 # 3. 查看结果
-# 文件在 requirements/REQ-XXX-你的需求/output/test-cases/
+# 文件在 requirements/REQ-XXX-你的需求/output/current/test-cases/
 ```
 
 ### 2. PRD迭代流程
@@ -295,15 +297,17 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 ## 系统架构（了解原理）
 
 ```
-输入 → Step0:数据提取 → Step1:输入分类 → Step2:Pattern路由
-     → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
-     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化 → 输出
+输入 → Step1:知识上下文 → Step2:数据提取 → Step3:需求验证 → Step4:图片分析闸门
+     → Step5:输入分类 → Step6:技术方案分析 → Step7:Pattern路由
+     → Step8:风险叠加 → Step9:扩展生成 → Step10:去重规范
+     → Step11:优先级判定 → Step12:覆盖验证 → Step13:输出格式化
+     → Step14:知识沉淀 → Step15:自动归档推送 → 输出
 ```
 
 **核心文件**：
-- `execution-engine.md` — 9步执行流程
+- `execution-engine.md` — 15步执行流程
 - `pattern-registry.md` — Pattern注册中心
-- `quality-checks.md` — 4项强制校验
+- `quality-checks.md` — 6项强制校验
 
 ---
 

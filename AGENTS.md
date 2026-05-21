@@ -21,30 +21,34 @@ This is a **test case generation skill** for Codex, specializing in cross-border
 
 ---
 
-## 技能调用流程（9步 + 验证）
+## 技能调用流程（15步）
 
 完整的测试用例生成流程遵循以下步骤：
 
 ```
-输入 → Step -1:知识上下文 → Step0:数据提取 → Step0.5:需求验证 → Step1:输入分类
-     → Step2:Pattern路由 → Step3:风险叠加 → Step4:扩展生成 → Step5:去重规范
-     → Step6:优先级判定 → Step7:覆盖验证 → Step8:输出格式化 → Step9:知识沉淀
-     → 输出测试用例集 + 更新知识库
+输入 → Step 1:知识上下文 → Step 2:数据提取 → Step 3:需求验证 → Step 4:图片分析闸门
+     → Step 5:输入分类 → Step 6:技术方案分析 → Step 7:Pattern路由 → Step 8:风险叠加 → Step 9:扩展生成
+     → Step 10:去重规范 → Step 11:优先级判定 → Step 12:覆盖验证 → Step 13:输出格式化
+     → Step 14:知识沉淀 → Step 15:自动归档推送 → 输出测试用例集 + 更新知识库
 ```
 
 | 步骤 | 名称 | 职责 | 关键输出 |
 |------|------|------|----------|
-| **Step -1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
-| Step 0 | 数据提取 | Word→Markdown/JSON/YAML，图片AI分析 | extracted/prd.json, images-content.md |
-| **Step 0.5** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
-| Step 1 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
-| Step 2 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
-| Step 3 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases |
-| Step 4 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
-| Step 5 | 去重规范 | 去重、规范化 | unique_cases |
-| Step 6 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
-| Step 7 | 覆盖验证 | 4项强制校验 | coverage_report |
-| Step 8 | 输出格式化 | 多格式输出、版本控制 | final_output, version_report |
+| **Step 1** | **知识上下文** | **加载相关Wiki知识** | **knowledge_context, matched_files** |
+| Step 2 | 数据提取 | Word→Markdown/JSON/YAML，图片下载 | extracted/prd.json, extracted/images/ |
+| **Step 3** | **需求验证** | **确认当前操作需求，防止误操作** | **验证报告** |
+| **Step 4** | **图片分析闸门** | **强制AI视觉分析，不分析不继续** | **extracted/images-content.md** |
+| Step 5 | 输入分类 | 识别业务对象、API、状态机 | business_objects, features |
+| **Step 6** | **技术方案分析** | **分析技术方案文档，提取API/SQL** | **api-schema.yaml** |
+| Step 7 | Pattern路由 | 通过registry匹配Pattern | matched_patterns |
+| Step 8 | 风险叠加 | 应用Risk Pattern生成异常用例 | risk_test_cases + **ambiguities.json** |
+| Step 9 | 扩展生成 | 应用API/Business Pattern | expanded_cases |
+| Step 10 | 去重规范 | 去重、规范化 | unique_cases |
+| Step 11 | 优先级判定 | P0/P1/P2/P3分配 | prioritized_cases |
+| Step 12 | 覆盖验证 | 6项强制校验 | coverage_report |
+| Step 13 | 输出格式化 | 多格式输出、版本控制、**歧义清单** | final_output, version_report, ambiguities.md |
+| **Step 14** | **知识沉淀** | **提取业务实体/API/规则到知识库** | **knowledge_report, 更新的实体文件** |
+| **Step 15** | **自动归档推送** | **推送用例到远程仓库** | **git push** |
 
 ### 执行入口
 
@@ -91,7 +95,7 @@ test-case-writer-skill/
 │
 └── references/
     ├── system/                           # 系统核心（P0必须加载）
-    │   ├── execution-engine.md           # 9步执行流程（唯一入口）
+    │   ├── execution-engine.md           # 15步执行流程路由表（唯一入口，含子文件）
     │   └── pattern-registry.md           # Pattern路由注册中心
     │
     ├── patterns/                         # Pattern层（按优先级加载）
@@ -112,7 +116,7 @@ test-case-writer-skill/
     │   └── modes-config.md               # 工作模式配置（快速/标准/深度）
     │
     ├── quality/                          # 质量保障
-    │   ├── quality-checks.md             # 4项强制质量校验
+    │   ├── quality-checks.md             # 6项强制质量校验
     │   ├── deduplicate-guide.md          # 用例去重策略
     │   └── normalize-guide.md            # 格式规范化
     │
@@ -123,26 +127,11 @@ test-case-writer-skill/
     │   ├── test-methods.md               # 测试方法论
     │   └── business-models.md            # 业务模型抽象
     │
-    ├── platforms/                        # 平台特定规则
-    │   └── upseller/                     # UpSeller平台
-    │       ├── platform-rules.md
-    │       ├── business-scenarios.md
-    │       ├── vip-subscription.md
-    │       ├── procurement.md
-    │       └── tax-compliance.md
-    │
-    ├── knowledge/                        # 知识支撑
-    │   ├── README.md                     # 知识库说明
-    │   ├── common.md                      # 通用知识（含缺陷根因分析）
-    │   ├── business-entities/            # 业务实体定义
-    │   │   ├── index.md                  # 实体索引
-    │   │   ├── order.md                  # 订单实体（字段、状态机）
-    │   │   ├── inventory.md              # 库存实体（类型、流水）
-    │   │   └── promotion.md              # 促销实体（活动、自动续期）
-    │   ├── api-patterns/                 # API接口模式库
-    │   │   └── upseller-apis.md          # UpSeller接口规范
-    │   └── data-samples/                 # 测试数据样本
-    │       └── sku-formats.md            # SKU编码格式
+    ├── knowledge/                        # 【L3】技能内置基线知识（只读，随技能分发）
+    │   ├── README.md                     # 基线知识说明
+    │   ├── common.md                     # 通用业务规则与不变性
+    │   ├── test-methodology.md           # 标准测试方法论
+    │   └── README.md                     # 基线知识说明
     │
     └── [专业领域测试]/                    # 专项测试领域（按需加载）
         ├── automation/
@@ -169,16 +158,26 @@ test-case-writer-skill/
 
 执行时按以下顺序加载文档：
 
-1. **execution-engine.md** — 执行入口，读取9步执行流程
-2. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
-3. **quality-checks.md** — 加载4项强制校验规则
-4. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
-5. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
-6. **error-patterns.md** — 加载错误模式（Level 3）
-7. **generation-engine.md** — 加载用例生成规则
-8. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
-9. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
-10. **modes-config.md** — 加载工作模式配置
+1. **execution-engine.md** — 执行入口，15步流程路由表，按需加载子文件
+2. **references/knowledge/** — 【L3】加载技能内置基线知识（平台规则、通用方法论）
+3. **knowledge/_index.yaml** — 【L2】加载模块索引（Step 1 关键词匹配）
+4. **knowledge/{module}.md** — 【L2】加载匹配模块的蒸馏知识
+5. **pattern-registry.md** — 获取Pattern路由和冲突解决规则
+6. **quality-checks.md** — 加载6项强制校验规则
+7. **risk-patterns.md** — 加载风险模式（Level 1，强制应用）
+8. **api-test-patterns.md** / **business-test-patterns.md** — 按输入类型加载（Level 2）
+9. **error-patterns.md** — 加载错误模式（Level 3）
+10. **generation-engine.md** — 加载用例生成规则
+11. **coverage-engine.md** / **priority-engine.md** — 加载验证和优先级规则
+12. **deduplicate-guide.md** / **normalize-guide.md** — 加载去重和规范化规则
+13. **modes-config.md** — 加载工作模式配置
+
+**三层知识职责**：
+- **L1 `raw-knowledge/`**：原始资料层（手动放入）。**禁止**存放已蒸馏内容（如 `_kb-*` 目录），这些应迁移到 `knowledge/`。
+- **L2 `knowledge/`**：蒸馏知识层（LLM 自动维护），Step 1 通过 `_index.yaml` 加载。
+- **L3 `references/knowledge/`**：技能基线层（静态只读，随技能分发）。
+
+**冲突处理**：L2 > L3。`knowledge/` 中的内容可覆盖 `references/knowledge/` 中的基线。
 
 ---
 
@@ -190,13 +189,13 @@ test-case-writer-skill/
 |------|------|----------|
 | 约束1 | 必须首先加载 execution-engine.md | 执行失败 |
 | 约束2 | 必须从 pattern-registry.md 获取路由规则 | 执行失败 |
-| 约束3 | Step 0.5 需求验证必须执行（防误操作） | 执行失败 |
+| 约束3 | Step 3 需求验证必须执行（防误操作） | 执行失败 |
 | 约束4 | Risk Pattern 必须智能匹配 | 执行失败 |
-| 约束5 | Step 5 去重与规范化是强制步骤 | 执行失败 |
-| **约束6** | **飞书Bot触发时必须执行 Step 0.6 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
-| 约束6 | Step 7 4项覆盖率验证必须执行 | 执行失败 |
-| 约束7 | 输出文件必须遵循命名规范 | 执行失败 |
-| **约束8** | **Step 10 自动归档推送必须执行** | **用例生成后自动推送到 meiyunji-new** |
+| 约束5 | Step 10 去重与规范化是强制步骤 | 执行失败 |
+| **约束6** | **飞书Bot触发时必须执行 Step 4 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
+| 约束7 | Step 12 6项覆盖率验证必须执行 | 执行失败 |
+| 约束8 | 输出文件必须遵循命名规范 | 执行失败 |
+| **约束9** | **Step 15 自动归档推送必须执行** | **用例生成后自动推送到 meiyunji-new** |
 
 ### 关键纪律（按重要性排序）
 
@@ -226,7 +225,7 @@ test-case-writer-skill/
 - 修复命令：`python scripts/fix_missing_image_analysis.py <requirements_dir>`
 - **禁止**设置 `SKIP_IMAGE_GATE=1` 绕过（仅用于调试）
 
-#### 2. Step 0.5 需求验证（强制）
+#### 2. Step 3 需求验证（强制）
 - 读取 extracted/prd.json 确认需求名称
 - 向用户确认当前操作的需求
 - 检查当前目录是否与需求匹配
@@ -242,7 +241,7 @@ test-case-writer-skill/
 - 不允许更改执行顺序
 - 必须从 pattern-registry.md 获取路由
 
-#### 5. Step 10 自动归档推送（强制）
+#### 5. Step 15 自动归档推送（强制）
 - 用例生成完成后**必须**执行 `python scripts/auto_push.py`
 - 确保团队成员可立即从 meiyunji-new 仓库获取最新用例
 - 推送失败时重试一次，仍失败则提示用户手动处理
@@ -255,39 +254,50 @@ test-case-writer-skill/
 ### 目录结构
 
 ```
+# 三层知识目录（与 test-case-writer-skill/ 同级）
+raw-knowledge/                           # 【L1】原始资料层（手动放入）
+├── 01-product/                          # 产品模块原始资料
+├── 02-order/                            # 订单模块原始资料
+├── 03-procurement/                      # 采购模块原始资料
+├── 04-inventory/                        # 库存模块原始资料
+├── 05-customer-service/                 # 客服模块原始资料
+├── 06-data/                             # 数据模块原始资料
+├── 07-finance/                          # 财务模块原始资料
+└── 99-common/                           # 通用原始资料
+    # 禁止在此创建 _kb-* 等蒸馏目录（这些属于 L2）
+
+knowledge/                               # 【L2】蒸馏知识层（LLM自动维护）
+├── _index.yaml                          # 模块索引（Step 1路由）
+├── product.md                           # 产品模块知识
+├── order.md                             # 订单模块知识
+├── procurement.md                       # 采购模块知识
+├── inventory.md                         # 库存模块知识
+├── common.md                            # 通用知识
+└── state-machines/                      # 状态机文件
+
 test-case-writer-skill/
-├── input/                           # 原始数据层（用户手动存放）
-│   ├── prd/                         # PRD文档
-│   ├── tech-design/                 # 技术设计文档
-│   └── images/                      # 相关图片
+├── input/                               # 原始数据层（单次任务）
+│   ├── prd/
+│   ├── tech-design/
+│   └── images/
 │
-├── requirements/                    # 需求工作区（AI自动生成）
+├── requirements/                        # 需求工作区（AI自动生成）
 │   └── REQ-{编号}-{需求名称}/
-│       ├── input/                   # 复制的原始文档
-│       ├── extracted/               # 提取的结构化数据
-│       │   ├── prd.md               # Word → Markdown
-│       │   ├── prd.json             # 结构化数据
-│       │   ├── api-schema.yaml      # API定义
-│       │   ├── images/              # 提取的图片
-│       │   └── images-content.md    # 图片AI分析结果
-│       └── output/                  # 生成的测试用例
-│           ├── test-cases/          # 始终指向最新版本
-│           ├── images/              # 符号链接
-│           ├── version-report.md    # 版本差异报告
-│           └── versions/            # 版本历史
+│       ├── input/
+│       ├── extracted/
+│       └── output/
+│           ├── current/test-cases/      # 最新版本
+│           ├── images/
+│           └── versions/                # 历史版本
 │
-├── raw-knowledge/                   # 原始知识数据层（手动放入）
-│   ├── 01-product/                  # 产品模块原始数据
-│   ├── 02-order/                    # 订单模块原始数据
-│   ├── 03-procurement/              # 采购模块原始数据
-│   ├── 04-inventory/                # 库存模块原始数据
-│   ├── 05-customer-service/         # 客服模块原始数据
-│   ├── 06-data/                     # 数据模块原始数据
-│   ├── 07-finance/                  # 财务模块原始数据
-│   └── 99-common/                   # 通用知识原始数据
-│
-└── references/                      # 技能参考文档（静态规则）
+└── references/                          # 【L3】技能参考文档（静态规则）
+    ├── system/                          # 执行引擎
+    ├── patterns/                        # 测试模式
+    ├── knowledge/                       # 技能内置基线知识
+    └── ...
 ```
+
+**三层职责**：`raw-knowledge/`（L1 原始资料）→ `knowledge/`（L2 蒸馏知识，LLM维护）→ `references/knowledge/`（L3 技能基线，随版本分发）。L2 可覆盖 L3。
 
 ### 输入来源优先级
 
@@ -303,7 +313,7 @@ test-case-writer-skill/
 
 ---
 
-## 4项强制校验（Step 7）
+## 6项强制校验（Step 12）
 
 输出测试用例前必须执行以下校验：
 
@@ -334,6 +344,19 @@ test-case-writer-skill/
 - P0/P1 用例必须包含结构化断言
 - 断言类型：SQL、Response、State、DB
 
+### 校验 5：图片分析覆盖检查
+
+- 提取到的每张图片必须被至少1条测试用例引用
+- PRD图片 → 至少生成UI验证/功能测试用例
+- 技术方案图片 → 至少生成API/数据一致性用例
+
+### 校验 6：UI 元素覆盖检查
+
+- PRD/图片中出现的每个按钮、标签、字段 → 至少1条UI验证用例
+- PRD描述的配置选项组合 → 覆盖所有排列组合
+- PRD描述的展开/收起/弹窗/按钮状态变化 → 至少1条交互流程用例
+- PRD描述的空态/未配置态 → 至少1条兜底用例
+
 ---
 
 ## 不变性检查清单（Must-Generate）
@@ -362,20 +385,30 @@ test-case-writer-skill/
 
 ## 输出格式
 
-支持格式（用户指定，默认Markdown）：
+支持格式（用户指定，默认XMind Markdown）：
+- **XMind Markdown** - 思维导图导入格式（默认，可直接导入XMind Zen）
 - **Markdown** - 标准文档格式
-- **XMind Markdown** - 思维导图导入格式
 - **Excel** - 测试管理工具格式
 - **JSON** - CI/CD集成格式
 - **CSV** - 数据分析格式
 
 **文件命名规范**（强制）：
+
+current/ 目录（最新版本，不含版本号）：
 ```
-{需求名}-v{版本号}-{格式标识}.{扩展名}
+{需求名}-{格式标识}.{扩展名}
 
 示例：
-订单支持更改商品配对信息-v2.0-xmind.md
-库存同步功能-v1.1-excel.xlsx
+订单支持更改商品配对信息-xmind.md
+订单支持更改商品配对信息-excel.xlsx
+```
+
+versions/ 目录（历史版本）：
+```
+versions/{YYYY-MM-DD-N}/test-cases/{需求名}-{格式标识}.{扩展名}
+
+示例：
+versions/2026-05-13-1/test-cases/订单支持更改商品配对信息-xmind.md
 ```
 
 ---
@@ -478,12 +511,13 @@ pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract
 ## 平台特定规则
 
 当关键词指示UpSeller上下文时，参考以下文件：
-- `test-case-writer-skill/references/platforms/upseller/platform-rules.md` - 业务规则和不变性
-- `test-case-writer-skill/references/platforms/upseller/business-scenarios.md` - 平台业务场景
-- `test-case-writer-skill/references/platforms/upseller/vip-subscription.md` - VIP套餐测试
-- `test-case-writer-skill/references/platforms/upseller/procurement.md` - 采购单测试
-- `test-case-writer-skill/references/platforms/upseller/tax-compliance.md` - NF-e/CFDI税务测试
-- `test-case-writer-skill/references/platforms/upseller/faq.md` - 常见问题解答
+
+- `knowledge/common.md` — UpSeller 通用规则与 API 模式（L2 蒸馏知识）
+- `knowledge/product.md` / `knowledge/order.md` / `knowledge/inventory.md` — 业务模块知识
+- `knowledge/business-entities/*.md` — 业务实体定义（字段、状态机）
+- `knowledge/api-patterns/upseller-apis.md` — UpSeller 接口规范
+
+> `references/platforms/upseller/` 目录已移除，所有平台特定知识已迁移到项目根 `knowledge/` 目录，由 LLM 自动维护。
 
 ## 辅助脚本
 
@@ -565,7 +599,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 ### 关键执行纪律
 
 1. **不要直接读取 Pattern 文件** — 必须通过 pattern-registry.md 路由
-2. **Step 0.5 需求验证是强制步骤** — 不确认不继续
+2. **Step 3 需求验证是强制步骤** — 不确认不继续
 3. **AI视觉分析优先于OCR** — PRD图片必须使用AI视觉分析
 4. **技术方案文档必须同时参考** — 存在tech-design时必须参考
 5. **严格遵循文件命名规范** — 版本号+格式标识必须包含
@@ -574,7 +608,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 
 | 错误场景 | 后果 | 预防措施 |
 |----------|------|----------|
-| 操作了错误的需求 | 生成错误需求的用例 | Step 0.5 强制确认需求身份 |
+| 操作了错误的需求 | 生成错误需求的用例 | Step 3 强制确认需求身份 |
 | **忘记提取图片** | 遗漏界面元素测试场景 | 强制检查extracted/images/目录 |
 | **图片未进行AI分析** | 无法识别界面字段和流程 | 强制输出images-content.md |
 | **图片位置错误** | 引用失效、无法查看 | 验证output/images/可访问 |
@@ -714,5 +748,5 @@ python scripts/log_change.py AGENTS.md "修正版本号格式"
 | 2025-04-14 | v2.2 | **补全所有文件引用**：新增tech_design_extractor.py、xmind_generator.py、assets/模板、完整知识库结构、9个专业领域测试目录 |
 | 2025-04-13 | v2.1 | **强化图片处理流程**：新增image-extraction-guide.md、extract_images.py脚本、Step 0增加3个图片处理强制检查点 |
 | 2025-04-13 | v2.0 | 补充完整文档架构，新增rules/、完整schemas/、quality/目录 |
-| 2025-04-10 | v1.1 | 新增Step 0.5需求验证，AI视觉分析作为主方案 |
-| 2025-04-10 | v1.0 | 初始版本，9步执行流程 |
+| 2025-04-10 | v1.1 | 新增Step 3需求验证，AI视觉分析作为主方案 |
+| 2025-04-10 | v1.0 | 初始版本，15步执行流程 |

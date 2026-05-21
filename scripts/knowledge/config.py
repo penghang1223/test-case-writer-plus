@@ -1,28 +1,36 @@
-"""知识蒸馏共享配置"""
+"""知识蒸馏共享配置（已迁移至 common.paths，本文件保留向后兼容）"""
+import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).parent.parent.parent
-KB_ROOT = PROJECT_ROOT / "knowledgebase"
-SKILL_KB_ROOT = PROJECT_ROOT / "test-case-writer-skill" / "references" / "knowledge"
+# 确保 common 包可导入
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from common.paths import (
+    PROJECT_ROOT,
+    KNOWLEDGE_DIR as KB_ROOT,
+    REFERENCES_KNOWLEDGE_DIR as SKILL_KB_ROOT,
+    RAW_KNOWLEDGE_DIR,
+)
 
+# 原始资料目录（L1）
 RAW_DIRS = {
-    "business_knowledge": KB_ROOT / "_raw" / "business_knowledge",
-    "tech_operations": KB_ROOT / "_raw" / "tech_operations",
-    "tech_knowledge": KB_ROOT / "_raw" / "tech_knowledge",
+    "business_knowledge": RAW_KNOWLEDGE_DIR / "99-common" / "08-需求文档",
+    "tech_operations": RAW_KNOWLEDGE_DIR / "99-common" / "09-技术方案",
+    "tech_knowledge": RAW_KNOWLEDGE_DIR / "99-common" / "13-参考资料",
 }
 
-# 原始文档 dump 目录（待迁移）
+# 旧 knowledgebase/ dump 目录（已废弃，仅用于遗留数据检测）
 LEGACY_DUMP_DIRS = [
-    KB_ROOT / "01-UpSeller业务知识库",
-    KB_ROOT / "01-UpSeller业务知识库-备用运营",
-    KB_ROOT / "02-UpSeller技术运营知识库",
+    PROJECT_ROOT / "knowledgebase" / "01-UpSeller业务知识库",
+    PROJECT_ROOT / "knowledgebase" / "01-UpSeller业务知识库-备用运营",
+    PROJECT_ROOT / "knowledgebase" / "02-UpSeller技术运营知识库",
 ]
 
-# 核心知识目录
+# 核心知识目录（L2 knowledge/ 下的子目录）
 CORE_DIRS = [
-    "01-业务实体", "02-API模式", "03-数据样本", "04-平台规则",
-    "05-缺陷根因", "06-测试方法", "07-工程实践",
-    "10-测试资产", "11-业务知识", "12-问题复盘", "13-参考资料",
+    "business-entities", "api-patterns", "data-samples",
+    "defect-root-causes", "test-methods", "engineering",
+    "business", "postmortems", "extraction-reports",
+    "platforms", "state-machines",
 ]
 
 # 业务实体关键词映射

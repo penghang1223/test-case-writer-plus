@@ -130,7 +130,7 @@ def generate_analysis_prompt(req_dir: Path, image_files: list) -> str:
         "",
         "基于 images-content.md 的分析结果，在测试用例文件中补充 UI 验证用例：",
         "",
-        "1. 读取现有测试用例文件（`output/test-cases/*.md`）",
+        "1. 读取现有测试用例文件（`output/current/test-cases/*.md`）",
         "2. 在'UI交互细节'章节中补充用例，覆盖：",
         "   - Tab切换、字段校验、按钮状态",
         "   - 列表筛选/分页/空状态/状态标签颜色",

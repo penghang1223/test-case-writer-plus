@@ -43,6 +43,13 @@ pattern_priority:
     priority: "P1"
     rule: "ALWAYS APPLY"
     
+  # Level 2.5: UI验证模式（高优先级，附加层）
+  level_2_5:
+    source: "ui-test-patterns.md"
+    priority: "P1/P2"
+    rule: "APPLY when PRD has UI components (pages/lists/forms/settings)"
+    note: "附加层，不替代功能Pattern；在功能用例之后追加"
+
   # Level 4: 低优先级
   level_4:
     source: "test-methods.md"
@@ -381,6 +388,53 @@ error_patterns:
       trigger: "接口可能执行时间较长"
       priority: "P1"
       min_cases: 1
+```
+
+---
+
+### 5. UI Patterns（附加层，高优先级）
+
+```yaml
+ui_patterns:
+  source: "references/patterns/ui-test-patterns.md"
+  priority: "LEVEL_2_5"
+  apply_rule: "APPLY when PRD has UI components"
+  note: "附加层：在功能用例之后追加UI验证用例，不替代功能Pattern"
+
+  patterns:
+    UIComponentVerification:
+      name: "UI组件验证"
+      trigger: "PRD/图片描述了页面、列表、表单、弹窗"
+      priority: "P2"
+      min_cases: 3
+      must_cover:
+        - "字段展示逻辑（正常/空值/超长/兜底）"
+        - "按钮文案与PRD一致"
+        - "图标/hover提示/下拉内容"
+        - "空态/无数据兜底态"
+        - "特殊标识（3PL/默认/New标签）"
+
+    CombinationMatrix:
+      name: "组合矩阵验证"
+      trigger: "功能有N个可配置选项且选项间有联动"
+      priority: "P1"
+      min_cases: 3
+      must_cover:
+        - "所有排列组合（笛卡尔积）"
+        - "联动禁用/隐藏/清空"
+        - "保存时字段清理逻辑"
+        - "多维度优先级/继承关系"
+
+    InteractionFlow:
+      name: "交互流程验证"
+      trigger: "页面包含展开/收起/Tab切换/弹窗确认/按钮状态变化"
+      priority: "P1"
+      min_cases: 3
+      must_cover:
+        - "展开/收起初始态+切换+条件触发展开"
+        - "按钮状态：正常→Loading→完成→异常恢复"
+        - "确认弹窗：取消路径+确认路径"
+        - "表单缓存：保留+清空场景"
 ```
 
 ---
@@ -853,14 +907,16 @@ routing_decision_tree:
       - "risk-patterns.md"
       - "api-test-patterns.md"
       - "business-test-patterns.md"
+      - "ui-test-patterns.md"
       - "error-patterns.md"
-    note: "同时加载API和业务Pattern"
+    note: "同时加载API和业务Pattern + UI验证Pattern"
 
   use_prd_classification_only:
     action: "仅使用PRD分类"
     patterns:
       - "risk-patterns.md"
       - "business-test-patterns.md"  # 或 api-test-patterns.md
+      - "ui-test-patterns.md"
       - "error-patterns.md"
 ```
 

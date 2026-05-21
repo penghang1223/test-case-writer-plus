@@ -13,12 +13,8 @@
 
 ```
 test-case-writer-skill/
-├── mcp-feishu-server/          # 【新增】飞书 MCP 服务器
-│   └── feishu_mcp_server.py    # Python 实现的稳定版 MCP 服务器
-│
 ├── scripts/
-│   ├── extract_feishu_doc.py    # 旧版本（保留备份）
-│   └── extract_feishu_doc_v2.py # 【新增】修复增强版提取脚本
+│   └── extractors/feishu.py     # 飞书文档提取（tenant_access_token 自动获取）
 │
 └── ~/.claude/mcp-servers.json   # 【更新】添加 feishu MCP 配置
 ```
@@ -36,7 +32,7 @@ test-case-writer-skill/
 https://xxx.feishu.cn/docx/AbCdEfG
 ```
 
-MCP 工具会自动调用 `extract_feishu_doc_v2.py` 提取文档内容。
+MCP 工具会自动调用 `scripts/extractors/feishu.py` 提取文档内容。
 
 ---
 
@@ -53,25 +49,12 @@ python scripts/extractors/feishu.py "https://xxx.feishu.cn/docx/AbCdEfG" require
 
 ---
 
-## extract_feishu_doc_v2.py 改进点
-
-| 问题 | 旧版本 | v2 新版本 |
-|------|--------|-----------|
-| 数据提取不全 | 仅支持部分 block 类型 | 支持 30+ 种 block 类型 |
-| 图片下载 | 不稳定，经常失败 | 带重试机制，指数退避 |
-| Token 管理 | 每次都刷新 | 2 小时缓存 |
-| 错误处理 | 容易崩溃 | 优雅降级，多字段尝试 |
-| 表格解析 | 经常失败 | 兼容新旧 API |
-| 嵌套结构 | 深度限制 | 支持 5 层嵌套 |
-
----
-
-## v2 版本特性
+## scripts/extractors/feishu.py 特性
 
 ### 1. 稳定性增强
 - ✅ API 请求带 3 次重试
 - ✅ 指数退避策略（1s, 2s, 4s）
-- ✅ Token 缓存 2 小时
+- ✅ tenant_access_token 自动获取（从 ~/.cc-connect/config.toml）
 - ✅ 多字段名兼容
 
 ### 2. 数据完整性
@@ -142,8 +125,8 @@ app_secret = "xxxxxxxxxxxxxxxxxxxxxx"
 Claude:
   1. 使用 feishu_read_doc 工具读取文档
   2. 保存到 requirements/REQ-xxx/extracted/
-  3. 执行 Step 0.5 需求验证
-  4. 执行 9 步生成流程
+  3. 执行 Step 3 需求验证
+  4. 执行 15 步生成流程
   5. 输出测试用例
 ```
 

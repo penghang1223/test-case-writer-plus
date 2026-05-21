@@ -153,12 +153,13 @@ test-case-writer-plus/
 │       │   ├── images/               # 提取的图片
 │       │   └── images-content.md     # 图片AI分析结果
 │       └── output/                   # 生成的测试用例
-│           ├── test-cases/           # 最新版本用例
+│           ├── current/              # 最新版本
+│           │   └── test-cases/
+│           │       └── {需求名}-{格式标识}.{扩展名}
 │           ├── images/               # 图片符号链接
 │           ├── version-report.md     # 版本差异报告
 │           └── versions/             # 历史版本
-│               ├── v1.0_20240410/
-│               └── v1.1_20240415/
+│               └── 2024-04-10-1/
 │
 ├── scripts/                          # 【辅助脚本】
 │   ├── extractors/
@@ -434,8 +435,8 @@ AI自动执行：
 
 ```bash
 python scripts/output/xmind.py \
-  "requirements/REQ-XXX/output/test-cases/用例.md" \
-  "requirements/REQ-XXX/output/test-cases/用例.xmind" \
+  "requirements/REQ-XXX/output/current/test-cases/用例.md" \
+  "requirements/REQ-XXX/output/current/test-cases/用例.xmind" \
   --title "采购单测试用例集"
 ```
 
@@ -473,7 +474,7 @@ cp "采购单接口设计.docx" input/tech-design/
 
 3. **查看输出**
 ```bash
-cat requirements/REQ-XXX-采购单功能/output/test-cases/采购单功能-xmind.md
+cat requirements/REQ-XXX-采购单功能/output/current/test-cases/采购单功能-xmind.md
 ```
 
 ### 场景2：飞书文档直接生成
@@ -592,8 +593,8 @@ patterns:
 
 ```bash
 python scripts/output/xmind.py \
-  "requirements/REQ-XXX/output/test-cases/用例.md" \
-  "requirements/REQ-XXX/output/test-cases/用例.xmind" \
+  "requirements/REQ-XXX/output/current/test-cases/用例.md" \
+  "requirements/REQ-XXX/output/current/test-cases/用例.xmind" \
   --title "采购单测试用例集"
 ```
 
@@ -618,7 +619,7 @@ python scripts/output/xmind.py \
 
 **知识库结构**：
 ```
-raw-knowledge/                    # 原始知识数据层（手动放入）
+raw-knowledge/                    # 原始资料层（手动放入）
 ├── 01-product/                   # 产品模块原始数据
 ├── 02-order/                     # 订单模块原始数据
 ├── 03-procurement/               # 采购模块原始数据
@@ -679,7 +680,7 @@ knowledge/                        # LLM维护的知识层
 
 ```bash
 # 检查版本元数据
-cat requirements/REQ-XXX/output/versions/v1.0_20240410/version-meta.yaml
+cat requirements/REQ-XXX/output/versions/2024-04-10-1/version-meta.yaml
 
 # 检查版本差异报告
 cat requirements/REQ-XXX/output/version-report.md
@@ -724,12 +725,12 @@ REQ-010-订单添加销售终端选项
 
 **版本号格式**：
 ```
-v{major}.{minor}_{YYYYMMDD}
+YYYY-MM-DD-N
 
 示例：
-v1.0_20260410    # 首次生成
-v1.1_20260415    # 功能增强
-v2.0_20260420    # 重大变更
+2026-04-10-1     # 首次生成
+2026-04-10-2     # 同日再次生成
+2026-04-15-1     # 次日生成
 ```
 
 ### 9.3 工作流程建议
@@ -759,7 +760,7 @@ v2.0_20260420    # 重大变更
 5. 定稿后进入测试执行阶段
 
 **版本管理**：
-- `output/test-cases/` 始终指向最新版本
+- `output/current/test-cases/` 始终指向最新版本
 - `output/versions/` 保留历史版本
 - `output/version-report.md` 记录版本差异
 
@@ -775,9 +776,6 @@ python scripts/extractors/docx.py <input.docx> <output_dir>
 
 # 飞书文档提取
 python scripts/extractors/feishu.py <feishu_url> <output_dir>
-
-# 飞书文档提取（V2增强版）
-python scripts/extract_feishu_doc_v2.py <feishu_url> <output_dir>
 
 # 技术方案增强提取（API/SQL识别）
 python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]

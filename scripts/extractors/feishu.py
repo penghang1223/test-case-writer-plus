@@ -29,6 +29,10 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
+# 统一路径配置
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from common.paths import KNOWLEDGE_DIR as KB_ROOT, REQUIREMENTS_DIR
+
 # 图片分析闸门
 sys.path.insert(0, str(Path(__file__).parent))
 from _image_gate import check_image_analysis_gate
@@ -40,15 +44,13 @@ CC_CONNECT_CONFIG_PATH = os.path.expanduser("~/.cc-connect/config.toml")
 # 知识库按需检索（集成）
 # ---------------------------------------------------------------------------
 
-KB_ROOT = Path(__file__).parent.parent.parent / "knowledgebase"
-
-# 核心知识目录（结构化知识，非历史需求）
+# 核心知识目录（L2 knowledge/ 下的子目录，用于 retrieve_knowledge）
 KB_CORE_DIRS = [
-    "01-业务实体", "02-API模式", "03-数据样本", "04-平台规则",
-    "05-缺陷根因", "06-测试方法", "07-工程实践",
-    "08-需求文档", "09-技术方案", "10-测试资产",
-    "11-业务知识", "12-问题复盘", "13-参考资料",
-    "_indexes", "_templates",
+    "business-entities", "api-patterns", "data-samples",
+    "defect-root-causes", "test-methods", "engineering",
+    "business", "postmortems", "extraction-reports",
+    "platforms", "state-machines",
+    "_distilled", "_indexes", "_templates",
 ]
 
 # 业务关键词映射（用于从PRD标题自动匹配知识库文件）
