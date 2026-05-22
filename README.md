@@ -16,12 +16,15 @@
 
 | 能力 | 说明 |
 |------|------|
-| **智能文档提取** | 支持 Word/飞书文档/PDF/图片自动提取为 Markdown/JSON |
-| **图片 AI 分析** | 自动识别 PRD 截图中的界面元素、流程图、表格 |
+| **智能文档提取** | 支持 Word / 飞书文档（docx/wiki）/ PDF 自动提取为 Markdown + JSON |
+| **图片 AI 分析** | 自动识别 PRD 截图中的界面元素、流程图、表格（强制闸门，不分析不继续） |
 | **Pattern 驱动生成** | 基于 19 种风险模式 + API/业务模式智能生成用例 |
-| **强制质量校验** | 5 项自动校验（优先级/风险覆盖/参数/断言/图片覆盖） |
-| **多格式输出** | Markdown、XMind、Excel、JSON、CSV |
+| **条件化模块生成** | 接口/性能/安全模块仅在 PRD 提及时生成，未提及不生成 |
+| **6 项强制质量校验** | 优先级分布 / 风险覆盖 / 参数覆盖 / 结构化断言 / 图片分析覆盖 / UI元素覆盖 |
+| **多格式输出** | 默认 XMind Markdown（可导入 XMind Zen），支持 Excel / JSON / CSV |
 | **版本隔离** | PRD 更新时自动生成新版本，保留历史差异报告 |
+| **歧义清单** | 自动生成歧义/不理解/需确认问题清单，内联到用例文件末尾 |
+| **知识库沉淀** | 每次生成后自动蒸馏业务实体/API/规则到知识库，持续提升后续生成质量 |
 | **飞书机器人集成** | 通过 cc-connect 直接在飞书中触发用例生成 |
 | **深度模式默认** | 用例不设上限，正向+异常+边界+状态流转+平台差异全场景覆盖 |
 
@@ -35,7 +38,7 @@
 
 ```bash
 # Python 依赖
-pip install python-docx pyyaml pytesseract pillow
+pip install python-docx pyyaml pillow requests pandas openpyxl
 
 # 可选：pandoc（文档转换）
 ```
@@ -54,16 +57,26 @@ cp "你的需求文档.docx" input/prd/
 为 "input/prd/你的需求文档.docx" 生成测试用例
 ```
 
-AI 将自动完成：
-1. 数据提取（Word → Markdown + JSON）
-2. 图片分析（AI 视觉识别界面元素、流程步骤）
-3. 用例生成（15步执行流程）
-4. 质量校验（5 项强制检查）
-5. 多格式输出（默认 XMind Markdown）
+AI 将自动完成 15 步执行流程：
+1. 知识上下文加载
+2. 数据提取（Word → Markdown + JSON）
+3. 需求验证（防止误操作）
+4. 图片分析闸门（AI 视觉识别，强制通过）
+5. 输入分类（业务对象 / API / 混合）
+6. 技术方案分析
+7. Pattern 路由
+8. 风险叠加 + 歧义收集
+9. 扩展生成
+10. 去重与规范化
+11. 优先级判定（P0-P3）
+12. 6 项强制覆盖校验
+13. 多格式输出 + 版本控制
+14. **知识沉淀（强制）**：蒸馏实体/API/规则到知识库
+15. 自动归档推送到远程仓库
 
 ### 方式二：通过飞书机器人
 
-直接发送以下链接到 cc-connect 飞书机器人即可触发完整的用例生成流程：
+直接发送飞书文档链接到 cc-connect 飞书机器人即可触发完整的用例生成流程：
 
 - **飞书文档链接**：`https://xxx.feishu.cn/docx/xxx`
 - **飞书Wiki链接**：`https://xxx.feishu.cn/wiki/xxx`
@@ -72,59 +85,87 @@ AI 会自动通过飞书开放平台 API 拉取文档内容并生成测试用例
 
 ---
 
+## 条件化模块生成
+
+系统不会默认生成所有专项测试模块。**只有 PRD/需求明确提及对应关键词时才生成**：
+
+| 模块 | 触发关键词示例 | 未提及是否生成 |
+|------|---------------|--------------|
+| 性能测试 | 性能测试、压力测试、负载测试、并发测试、TPS、QPS | ❌ 不生成 |
+| 安全测试 | 安全测试、SQL注入、XSS攻击、渗透测试、越权测试 | ❌ 不生成 |
+| 接口测试 | 自动检测：技术方案含 API 定义时触发 | ❌ 不生成 |
+
+基础功能测试（正向/异常/边界/状态流转/风险场景）始终生成。
+
+---
+
 ## 目录结构
 
 ```
 test-case-writer-plus/
-├── input/                               # 原始文档（PRD、技术方案、图片）（仅保留目录结构，不纳入版本控制）
-│   ├── prd/
-│   ├── tech-design/
-│   └── images/
-├── requirements/                        # 需求工作区（仅保留目录结构，不纳入版本控制）
-├── knowledge/                           # 知识库（仅保留目录结构，不纳入版本控制）
-├── raw-knowledge/                       # 原始知识库（仅保留目录结构，不纳入版本控制）
+├── input/                               # 原始文档（PRD、技术方案、图片）[gitignore]
+├── requirements/                        # 需求工作区 [gitignore]
 │   └── REQ-XXX-需求名称/
 │       ├── input/                       # 复制的原始文档
 │       ├── extracted/                   # 提取的结构化数据
-│       │   ├── prd.md
-│       │   ├── prd.json
-│       │   ├── images/
-│       │   └── images-content.md
-│       └── output/                      # 生成的测试用例
-│           ├── test-cases/
-│           ├── images/
-│           ├── version-report.md
-│           └── versions/
+│       │   ├── prd.md / prd.json
+│       │   ├── images/                  # 提取的图片
+│       │   └── images-content.md        # AI 图片分析结果
+│       └── output/
+│           ├── current/test-cases/      # 最新版本用例
+│           ├── current/images/
+│           └── versions/                # 历史版本
+├── knowledge/                           # 蒸馏知识库（L2）[gitignore]
+│   ├── business-entities/               # 业务实体定义（Order/Inventory/...）
+│   ├── api-patterns/                    # API 接口模式库
+│   ├── state-machines/                  # 状态机定义
+│   ├── common.md                        # 通用知识（缺陷根因、API规范）
+│   └── _indexes/                        # 自动生成的索引
+├── raw-knowledge/                       # 原始资料层（L1）[gitignore]
+│   ├── 01-product/ ~ 07-finance/        # 按模块组织的原始PRD/技术方案
+│   └── 99-common/                       # 通用资料
 ├── scripts/                             # 项目辅助脚本
 │   ├── extractors/
-│   │   ├── docx.py
-│   │   ├── feishu.py
-│   │   ├── tech_design.py
-│   │   └── _image_gate.py
+│   │   ├── docx.py                      # Word 文档提取
+│   │   ├── feishu.py                    # 飞书文档提取
+│   │   ├── tech_design.py               # 技术方案增强提取
+│   │   └── _image_gate.py               # 图片分析完整性检查
+│   ├── knowledge/
+│   │   ├── distill.py                   # 知识蒸馏（原始资料 → 结构化知识）
+│   │   ├── index.py                     # 索引生成
+│   │   └── core.py                      # 知识库精华更新
 │   ├── output/
-│   │   └── xmind.py
-│   └── auto_push.py
-├── TUTORIAL.md                          # 标准操作手册
-├── OPERATIONS.md                        # 操作指引
+│   │   └── xmind.py                     # XMind 文件生成
+│   └── auto_push.py                     # 用例生成后自动推送
 ├── CLAUDE.md                            # AI 开发指南
-├── README.md                            # 项目说明
+├── README.md                            # 本文件
 │
-└── test-case-writer-skill/               # Skill 核心目录
+└── test-case-writer-skill/              # Skill 核心目录
     ├── SKILL.md                         # AI 执行入口
     ├── QUICKSTART.md                    # 快速开始指南
-    ├── scripts/                         # Skill 内部脚本
+    ├── OPERATIONS.md                    # 操作指引
     ├── assets/                          # 模板资源
     │   └── templates/
+    │       ├── xmind-template.md        # XMind 格式模板
+    │       └── user/                    # 用户自定义模板
     └── references/                      # 技能参考文档
         ├── system/                      # 执行引擎、Pattern 路由
-        ├── patterns/                    # 风险/API/业务模式
+        │   ├── execution-engine.md      # 15步执行流程（唯一入口）
+        │   ├── pattern-registry.md      # Pattern 注册中心
+        │   ├── generation-flow.md       # 用例生成流程（Step 6-12）
+        │   ├── output-version-flow.md   # 输出版本流程（Step 13）
+        │   └── archive-push-flow.md     # 知识沉淀与推送（Step 14-15）
+        ├── patterns/                    # 测试模式
+        │   ├── risk-patterns.md         # 19种风险模式（Level 1，强制）
+        │   ├── api-test-patterns.md     # API 模式（Level 2）
+        │   ├── business-test-patterns.md # 业务模式（Level 2）
+        │   ├── ui-test-patterns.md      # UI 验证模式（Level 2.5）
+        │   └── error-patterns.md        # 异常模式（Level 3）
         ├── rules/                       # 生成/覆盖/优先级引擎
-        ├── schemas/                     # 格式规范
-        ├── quality/                     # 5 项强制校验
+        ├── schemas/                     # 格式规范 + 模式配置
+        ├── quality/                     # 6 项强制校验
         ├── guides/                      # 操作指南
-        ├── platforms/upseller/          # UpSeller 平台规则
-        ├── knowledge/                   # 业务知识库
-        └── ...                          # 其他专业领域
+        └── knowledge/                   # 技能基线知识（L3，静态只读）
 ```
 
 ---
@@ -133,10 +174,22 @@ test-case-writer-plus/
 
 | 文档 | 说明 |
 |------|------|
-| [TUTORIAL.md](TUTORIAL.md) | 标准操作手册（推荐先看） |
-| [OPERATIONS.md](OPERATIONS.md) | 快速操作指引 |
+| [CLAUDE.md](CLAUDE.md) | 项目完整指南（15步流程、目录结构、约束规则） |
 | [SKILL.md](test-case-writer-skill/SKILL.md) | AI 执行入口 |
-| [CLAUDE.md](CLAUDE.md) | AI 开发参考 |
+| [QUICKSTART.md](test-case-writer-skill/QUICKSTART.md) | 快速开始指南 |
+| [OPERATIONS.md](test-case-writer-skill/OPERATIONS.md) | 操作指引 |
+
+---
+
+## 三层知识体系
+
+| 层级 | 目录 | 职责 | 维护方式 |
+|------|------|------|----------|
+| **L1 原始资料** | `raw-knowledge/` | 原始 PRD/技术方案/会议纪要 | 手动放入 |
+| **L2 蒸馏知识** | `knowledge/` | 结构化实体/API/规则/状态机 | distill.py 自动蒸馏 |
+| **L3 技能基线** | `references/knowledge/` | 平台通用规则、测试方法论 | 随版本更新 |
+
+冲突处理：L2 > L3 > L1
 
 ---
 
@@ -153,7 +206,7 @@ test-case-writer-plus/
 ### XMind 格式
 
 - **Markdown 格式**：可直接导入 XMind，包含模块 → 子分组 → 用例 → 详细信息的层级结构
-- **.xmind 文件**：可直接用 XMind Zen / XMind 2020+ 打开，所有用例节点默认折叠，便于浏览
+- **.xmind 文件**：可直接用 XMind Zen / XMind 2020+ 打开
 
 ---
 
@@ -169,28 +222,8 @@ test-case-writer-plus/
 
 ---
 
-## 通过 cc-connect 飞书机器人触发
-
-直接发送以下格式到飞书 cc-connect 机器人：
-
-```
-为以下飞书文档生成测试用例：[飞书文档链接]
-
-【执行要求】
-1. 先读取 test-case-writer-skill/references/system/execution-engine.md，严格按 15 步流程执行
-2. 输出格式为 XMind Markdown
-3. 用例数量不设上限，宁多勿少，全场景覆盖
-4. 用例中不显示优先级标签（P0/P1/P2/P3 不在用例中出现）
-5. 需求目录名必须严格从飞书文档 metadata.title 提取
-6. 生成完成后执行 auto_push.py 推送到远程仓库
-```
-
-详细说明参见 [cc-connect-prompt.md](cc-connect-prompt.md)
-
----
-
 ## 维护信息
 
 - **主要维护者**: 彭航
 - **目标平台**: UpSeller 跨境电商 ERP
-- **最后更新**: 2026-05-15
+- **最后更新**: 2026-05-22
