@@ -16,6 +16,13 @@ RAW_DIRS = {
     "business_knowledge": RAW_KNOWLEDGE_DIR / "99-common" / "08-需求文档",
     "tech_operations": RAW_KNOWLEDGE_DIR / "99-common" / "09-技术方案",
     "tech_knowledge": RAW_KNOWLEDGE_DIR / "99-common" / "13-参考资料",
+    "product": RAW_KNOWLEDGE_DIR / "01-product",
+    "order": RAW_KNOWLEDGE_DIR / "02-order",
+    "procurement": RAW_KNOWLEDGE_DIR / "03-procurement",
+    "inventory": RAW_KNOWLEDGE_DIR / "04-inventory",
+    "customer_service": RAW_KNOWLEDGE_DIR / "05-customer-service",
+    "data": RAW_KNOWLEDGE_DIR / "06-data",
+    "finance": RAW_KNOWLEDGE_DIR / "07-finance",
 }
 
 # 旧 knowledgebase/ dump 目录（已废弃，仅用于遗留数据检测）

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python \"test-case-writer-skill/scripts/extractors/feishu.py\" \"https://upseller.feishu.cn/wiki/Dj58we3vfiC6DRk6NrtcagG7nbg\" \"test-case-writer-skill/requirements\")"
+    ]
+  }
+}

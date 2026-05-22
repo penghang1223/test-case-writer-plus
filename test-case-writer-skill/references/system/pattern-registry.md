@@ -361,13 +361,17 @@ error_patterns:
       
     AuthenticationFailure:
       name: "认证失败"
-      trigger: "接口需要登录"
+      trigger: "PRD提及安全/认证关键词 AND 接口需要登录"
+      conditional: true
+      keyword_gate: ["安全", "认证", "授权", "权限控制", "越权", "登录验证"]
       priority: "P0"
       min_cases: 2
-      
+
     AuthorizationFailure:
       name: "授权失败"
-      trigger: "接口需要特定权限"
+      trigger: "PRD提及安全/权限关键词 AND 接口需要特定权限"
+      conditional: true
+      keyword_gate: ["安全", "认证", "授权", "权限控制", "越权", "登录验证"]
       priority: "P0"
       min_cases: 2
       
@@ -641,7 +645,7 @@ specialized_testing_patterns:
     PerformanceTesting:
       name: "性能测试"
       source: "references/performance/performance-testing.md"
-      trigger_keywords: ["性能", "并发", "大数据量", "响应时间", "压力测试", "负载测试", "吞吐量", "TPS", "QPS"]
+      trigger_keywords: ["性能测试", "压力测试", "负载测试", "响应时间要求", "大数据量测试", "吞吐量", "TPS", "QPS", "并发测试", "压测"]
       priority: "P0"
       min_cases: 5
       categories:
@@ -654,7 +658,7 @@ specialized_testing_patterns:
     SecurityTesting:
       name: "安全测试"
       source: "references/security/security-testing.md"
-      trigger_keywords: ["安全", "SQL注入", "XSS", "权限", "加密", "越权", "认证", "授权", "CSRF", "敏感数据"]
+      trigger_keywords: ["安全测试", "SQL注入", "XSS攻击", "加密", "越权测试", "认证测试", "授权测试", "CSRF", "敏感数据保护", "安全漏洞", "渗透测试"]
       priority: "P0"
       min_cases: 5
       categories:

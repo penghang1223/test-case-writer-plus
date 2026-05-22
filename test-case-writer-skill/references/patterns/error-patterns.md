@@ -87,19 +87,23 @@ exception_selector:
         min_cases: 1
         trigger: "识别所有枚举字段"
         
-  # 规则4: 需要权限验证
+  # 规则4: 需要权限验证（条件触发：仅当PRD明确提及安全/权限/认证相关关键词）
   auth_exceptions:
-    condition: "接口需要登录或权限"
+    condition: "PRD/需求明确提及安全测试关键词（安全、认证、授权、权限控制、越权、登录验证）AND 接口需要登录或权限"
     patterns:
       - name: "AuthenticationFailure"
         priority: "P0"
         min_cases: 2
-        trigger: "接口需要登录"
-        
+        trigger: "PRD提及认证相关需求 AND 接口需要登录"
+
       - name: "AuthorizationFailure"
         priority: "P0"
         min_cases: 2
-        trigger: "接口需要特定权限"
+        trigger: "PRD提及权限控制需求 AND 接口需要特定权限"
+    fallback: |
+      如PRD未提及安全关键词，但接口有Authorization header:
+      - 仅在MissingParameters的missing_header维度中覆盖"不传Authorization"场景（1条）
+      - 不生成完整的 AuthenticationFailure/AuthorizationFailure 用例集
         
   # 规则5: 有业务规则约束
   business_exceptions:
@@ -691,8 +695,9 @@ exception_spec:
 
 ```yaml
 mandatory_combinations:
-  # 组合1: 认证 + 授权
+  # 组合1: 认证 + 授权（条件触发：仅当PRD提及安全/权限关键词）
   auth_combination:
+    condition: "PRD明确提及安全、认证、授权、权限控制、越权等关键词"
     patterns:
       - AuthenticationFailure
       - AuthorizationFailure

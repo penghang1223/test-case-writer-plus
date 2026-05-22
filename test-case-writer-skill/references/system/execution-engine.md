@@ -210,6 +210,24 @@ step_14_validation:
     - "skill 知识副本已同步"
 ```
 
+### Step 14 执行阻断机制（强制）
+
+```yaml
+step_14_blocking:
+  rule: "Step 14 必须在 Step 13 之后、Step 15 之前执行，禁止跳过"
+  enforcement:
+    - "完成 Step 13 后，必须立即执行以下三条命令，缺一不可"
+    - "命令1: python scripts/knowledge/distill.py --all --report"
+    - "命令2: python scripts/knowledge/index.py --inject"
+    - "命令3: python scripts/knowledge/core.py"
+    - "三条命令全部执行成功后，方可进入 Step 15"
+  on_skip: "视为执行失败，必须回退补执行"
+  verify_output:
+    - "distill.py 输出包含 '蒸馏完成' 字样"
+    - "index.py 输出包含 '索引生成完成' 字样"
+    - "core.py 输出包含 '知识库精华已更新' 字样"
+```
+
 ---
 
 ## 文档加载顺序
@@ -309,12 +327,12 @@ knowledge_base_context_injection:
 on_demand_loading:
   trigger_keywords:
     performance:
-      keywords: ["性能", "并发", "大数据量", "响应时间", "压力测试", "负载测试"]
+      keywords: ["性能测试", "压力测试", "负载测试", "响应时间要求", "大数据量测试", "TPS", "QPS", "吞吐量", "性能指标", "并发测试", "压测"]
       document: "references/performance/performance-testing.md"
       priority: "P0"
-      
+
     security:
-      keywords: ["安全", "SQL注入", "XSS", "权限", "加密", "越权", "认证", "授权"]
+      keywords: ["安全测试", "SQL注入", "XSS攻击", "加密", "越权测试", "认证测试", "授权测试", "CSRF", "敏感数据保护", "安全漏洞", "渗透测试"]
       document: "references/security/security-testing.md"
       priority: "P0"
       

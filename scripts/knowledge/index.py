@@ -32,7 +32,7 @@ def scan_all_files():
 
 def build_entity_index():
     """生成实体索引"""
-    entity_dir = KB_ROOT / "01-业务实体"
+    entity_dir = KB_ROOT / "business-entities"
     if not entity_dir.exists():
         return []
 

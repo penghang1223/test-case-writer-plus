@@ -379,7 +379,7 @@ def process_raw_file(file_path, result, dry_run=False):
             result.skipped.append((file_path, "未识别实体类型"))
             return
 
-        entity_dir = "01-业务实体"
+        entity_dir = "business-entities"
         entity_file = KB_ROOT / entity_dir / f"{entity}.md"
 
         if entity_file.exists():

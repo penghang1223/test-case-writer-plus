@@ -16,6 +16,22 @@
 ### 触发时机
 
 - Step 13 输出格式化完成后
+- **强制执行，禁止跳过**（execution-engine.md 约束9：执行失败）
+
+### 执行命令（必须全部执行）
+
+```bash
+# 命令1: 蒸馏
+python scripts/knowledge/distill.py --all --report
+
+# 命令2: 重建索引
+python scripts/knowledge/index.py --inject
+
+# 命令3: 更新知识库精华
+python scripts/knowledge/core.py
+```
+
+三条命令全部完成后方可进入 Step 15。
 
 ### 提取内容
 
@@ -218,12 +234,36 @@ description: 规则描述
 ### 执行命令
 
 ```bash
-# 方式1: 自动检测变更并推送
+# 方式1: 自动检测变更并推送（含引用计数更新）
 python scripts/auto_push.py
 
 # 方式2: 指定需求目录推送
 python scripts/auto_push.py requirements/REQ-XXX-需求名称
 ```
+
+### 文件引用计数更新（Step 15.1）
+
+每次生成完成后，**必须**更新文件引用计数器，记录本次加载了哪些 references/ 和 knowledge/ 文件。
+
+```bash
+# 方式1: 通过 auto_push.py 自动调用（推荐）
+python scripts/auto_push.py requirements/REQ-XXX
+
+# 方式2: 手动更新引用计数
+python scripts/update_file_ref_counter.py REQ-XXX deep 342 <<EOF
+references/system/execution-engine.md
+references/patterns/risk-patterns.md
+...（列出本次加载的所有文件）
+EOF
+```
+
+计数器文件：`test-case-writer-skill/references/file-reference-counts.yaml`
+
+用途：
+- 追踪每个文件的历史加载次数
+- 识别长期未使用的文件（考虑删除或合并）
+- 识别高频文件（重点维护）
+- 跨需求累积统计，避免"空有宝山不用"
 
 ### 推送范围
 

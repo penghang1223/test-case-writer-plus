@@ -163,8 +163,8 @@ TC-USER-007-P3: 登录_页面展示_元素完整
 - ✅ 正向场景：完整覆盖
 - ✅ 异常场景：全部异常
 - ✅ 边界场景：全部边界
-- ✅ 性能场景：关键性能
-- ✅ 安全场景：关键安全
+- ⚠️ 性能场景：仅当PRD明确提及性能测试关键词时覆盖
+- ⚠️ 安全场景：仅当PRD明确提及安全测试关键词时覆盖
 
 **优先级分布**：
 - P0：25%
@@ -176,7 +176,7 @@ TC-USER-007-P3: 登录_页面展示_元素完整
 - 用例详细，步骤完整
 - 测试数据全面
 - 验证点细致
-- 包含性能、安全用例
+- 性能、安全用例（需PRD提及对应关键词时才包含）
 
 **示例输出**：
 
@@ -347,8 +347,8 @@ rationale: "深度模式确保最全面的测试覆盖，减少遗漏风险。�
     "positive_scenarios": "full",
     "negative_scenarios": "full",
     "boundary_scenarios": "full",
-    "performance_scenarios": "key",
-    "security_scenarios": "key"
+    "performance_scenarios": "conditional: PRD关键词触发",
+    "security_scenarios": "conditional: PRD关键词触发"
   },
   "priority_distribution": {
     "P0": 0.25,

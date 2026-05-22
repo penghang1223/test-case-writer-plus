@@ -79,6 +79,27 @@ def main():
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     commit_msg = f"auto: 生成用例后自动推送 - {req_name} ({now})"
 
+    # Step 0: 更新文件引用计数器
+    print("[0/4] 更新文件引用计数器 ...")
+    try:
+        counter_script = repo_root / "scripts" / "update_file_ref_counter.py"
+        loaded_files_txt = repo_root / "requirements" / req_name.split(",")[0].strip() / "extracted" / ".loaded_files.txt"
+        if counter_script.exists() and loaded_files_txt.exists():
+            # 读取本次加载的文件列表并更新计数器
+            subprocess.run(
+                [sys.executable, str(counter_script), req_name.split(",")[0].strip(), "deep", "0"],
+                stdin=loaded_files_txt.open("r", encoding="utf-8"),
+                cwd=repo_root,
+                check=False,
+            )
+            # 更新后删除标记文件
+            loaded_files_txt.unlink()
+            print("  [完成] 引用计数器已更新")
+        else:
+            print("  [跳过] 未找到 .loaded_files.txt 或计数器脚本")
+    except Exception as e:
+        print(f"[警告] 引用计数器更新失败: {e}")
+
     # Step 1: add
     print("[1/4] git add -A ...")
     code, _, err = run("git add -A", cwd=repo_root, check=False)

@@ -1,0 +1,400 @@
+# 文件引用次数累积统计
+# 说明：每次生成测试用例时更新，记录所有被引用文件的历史加载次数
+# 用途：识别高频/低频文件，指导文档维护和精简
+# 更新方式：由 scripts/update_file_ref_counter.py 自动更新
+
+meta:
+  last_updated: "2026-05-21"
+  total_generations: 1
+  last_requirement: "REQ-019-多平台拆合单功能"
+
+# 每次生成记录（ chronological order ）
+generations:
+  - requirement: "REQ-019-多平台拆合单功能"
+    date: "2026-05-21"
+    mode: "deep"
+    total_cases: 342
+    loaded_files:
+      - references/system/execution-engine.md
+      - references/system/data-extraction-flow.md
+      - references/system/image-gate-flow.md
+      - references/system/generation-flow.md
+      - references/system/output-version-flow.md
+      - references/system/archive-push-flow.md
+      - references/system/pattern-registry.md
+      - references/knowledge/README.md
+      - references/knowledge/common.md
+      - references/knowledge/test-methodology.md
+      - references/patterns/risk-patterns.md
+      - references/patterns/business-test-patterns.md
+      - references/patterns/error-patterns.md
+      - references/patterns/ui-test-patterns.md
+      - references/quality/quality-checks.md
+      - references/quality/deduplicate-guide.md
+      - references/quality/normalize-guide.md
+      - references/rules/generation-engine.md
+      - references/rules/coverage-engine.md
+      - references/rules/priority-engine.md
+      - references/schemas/modes-config.md
+      - references/schemas/output-schema.md
+      - references/INDEX.md
+      - assets/templates/xmind-template.md
+      - knowledge/_index.yaml
+      - knowledge/order.md
+      - knowledge/inventory.md
+      - knowledge/finance.md
+      - knowledge/common.md
+      - knowledge/state-machines/order-states.md
+
+# 累积统计（按文件）
+files:
+  # ========== system/ ==========
+  references/system/execution-engine.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/system/data-extraction-flow.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/system/image-gate-flow.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/system/generation-flow.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/system/output-version-flow.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/system/archive-push-flow.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/system/pattern-registry.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+
+  # ========== knowledge/ (L3) ==========
+  references/knowledge/README.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/knowledge/common.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/knowledge/test-methodology.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+
+  # ========== patterns/ ==========
+  references/patterns/risk-patterns.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/patterns/business-test-patterns.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/patterns/error-patterns.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/patterns/ui-test-patterns.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/patterns/api-test-patterns.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/patterns/test-patterns.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+
+  # ========== quality/ ==========
+  references/quality/quality-checks.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/quality/deduplicate-guide.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/quality/normalize-guide.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+
+  # ========== rules/ ==========
+  references/rules/generation-engine.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/rules/coverage-engine.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/rules/priority-engine.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/rules/version-control-engine.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+
+  # ========== schemas/ ==========
+  references/schemas/modes-config.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/schemas/output-schema.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  references/schemas/input-schema.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+
+  # ========== base/ ==========
+  references/base/business-models.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/base/test-methods.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+
+  # ========== guides/ ==========
+  references/guides/image-extraction-guide.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+
+  # ========== platforms/ ==========
+  references/platforms/platform-specific-testing.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+
+  # ========== specialized domains (on-demand) ==========
+  references/automation/automation-testing-guide.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/compatibility/compatibility-testing.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/data-generation/data-generation-guide.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/defect-management/defect-management-guide.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/finance/reconciliation-testing.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/performance/performance-testing.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/products/product-sync-testing.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/regression/regression-testing-guide.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  references/security/security-testing.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+
+  # ========== INDEX ==========
+  references/INDEX.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+
+  # ========== assets/templates/ ==========
+  assets/templates/xmind-template.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  assets/templates/order-sync-test-cases.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/inventory-sync-test-cases.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/upseller-procurement-test-cases.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/upseller-tax-compliance-test-cases.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/upseller-vip-subscription-test-cases.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/test-plan-template.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/test-report-template.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/multi-platform-scenarios.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/user/README.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/user/default-xmind.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/user/liangguo.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+  assets/templates/user/shasha.md:
+    total_loads: 0
+    load_rate: "0.0%"
+    last_loaded: null
+    requirements: []
+
+  # ========== L2 knowledge (tracked for completeness) ==========
+  knowledge/_index.yaml:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  knowledge/order.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  knowledge/inventory.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  knowledge/finance.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  knowledge/common.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019
+  knowledge/state-machines/order-states.md:
+    total_loads: 1
+    load_rate: "100.0%"
+    last_loaded: "2026-05-21"
+    requirements:
+      - REQ-019

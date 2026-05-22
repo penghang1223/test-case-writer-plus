@@ -82,14 +82,19 @@ pattern_selector:
         min_cases: 4
         coverage: ["前置条件不满足", "业务状态不允许", "业务约束违反", "数据一致性冲突"]
         
-  # 规则4: 需要权限控制
+  # 规则4: 需要权限控制（条件触发：仅当PRD明确提及安全/权限关键词）
   auth_patterns:
-    condition: "接口需要登录或权限验证"
+    condition: "PRD明确提及安全、认证、授权、权限控制、越权等关键词 AND 接口需要登录或权限验证"
+    conditional: true
+    keyword_gate: ["安全", "认证", "授权", "权限控制", "越权", "登录验证"]
     patterns:
       - name: "Authorization"
         priority: "P0"
         min_cases: 4
         coverage: ["未认证访问", "认证失败", "权限不足", "越权访问"]
+    fallback: |
+      如PRD未提及安全关键词：不激活Authorization Pattern
+      基本auth header验证由 error-patterns.md 的 MissingParameters(missing_header) 覆盖
         
   # 规则5: 涉及资源竞争或状态变更
   concurrency_patterns:
