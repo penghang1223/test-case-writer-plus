@@ -494,6 +494,8 @@ test-case-writer-skill/
 - **Excel** - 测试管理工具格式
 - **JSON** - CI/CD集成格式
 - **CSV** - 数据分析格式
+- **Pytest** - 可执行 pytest 脚本（含 conftest.py + pytest.ini，生成骨架代码待填充 fixture）
+- **CSV** - 数据分析格式
 
 **文件命名规范**（强制）：
 
@@ -669,6 +671,20 @@ python scripts/knowledge/clean_raw.py --source all --report
 **xmind.py** - 生成.xmind思维导图文件（支持XMind Zen 2020+）
 ```bash
 python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
+```
+
+**pytest_gen.py** - 生成可执行 pytest 测试脚本（含 fixture 骨架 + conftest.py + pytest.ini）
+```bash
+python scripts/output/pytest_gen.py <input.md or .json> [--output-dir DIR]
+python scripts/output/pytest_gen.py <input.md or .json> --dry-run   # 仅统计，不生成文件
+```
+
+生成后可运行：
+```bash
+cd <output-dir>
+pip install -r requirements.txt
+pytest test_*.py -v          # 运行全部（默认跳过，需先实现 fixture）
+pytest test_*.py -v -m p0    # 仅运行 P0 用例
 ```
 
 ## 模板资源
