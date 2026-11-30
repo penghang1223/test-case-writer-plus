@@ -43,7 +43,7 @@ analysis_steps:
     action: "检测API相关内容"
     detection_rules:
       json_code_blocks:
-        indicators: ["\"erpNo\"", "\"trackingNo\"", "\"skuList\"", "\"boxList\""]
+        indicators: ["\"referenceNo\"", "\"trackingNo\"", "\"skuList\"", "\"boxList\""]
         type: "API_REQUEST/RESPONSE"
 
       sql_definitions:
@@ -367,10 +367,9 @@ knowledge_driven_generation:
 ### 预算检查
 ```yaml
 budget_check:
-  quick_mode: "≤ 100 条用例"
-  standard_mode: "≤ 300 条用例"
-  deep_mode: "≤ 500 条用例"
-  full_mode: "不限制，按需生成"
+  quick_mode: "优先交付核心功能与高风险场景"
+  standard_mode: "覆盖全部明确适用的业务规则与主要异常"
+  deep_mode: "结合需求补齐高风险组合和专项场景"
 
   on_overflow: "不删减，按需继续生成"
 ```
@@ -423,7 +422,9 @@ p0_rules:
   - "涉及数据一致性（跨表/跨系统）"
 ```
 
-### 优先级分布要求
+### 优先级分布参考
+
+分布只告警。优先级以风险和影响为准。
 ```yaml
 distribution:
   quick:

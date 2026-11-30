@@ -222,8 +222,8 @@ cc-connect --debug
 ## 📚 参考文档
 
 - [cc-connect 官方文档](https://github.com/chenhg5/cc-connect)
-- [飞书平台配置指南](~/.cc-connect/feishu-setup.md)
-- [配置文件示例](~/.cc-connect/config.toml)
+- [飞书平台配置指南](FEISHU_MCP_SETUP.md)
+- 用户本地配置文件：`~/.cc-connect/config.toml`
 
 ## 🐛 故障排除
 

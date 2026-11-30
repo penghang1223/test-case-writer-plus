@@ -1,4 +1,4 @@
-# ERP 缺陷驱动测试决策引擎
+# 业务系统 缺陷驱动测试决策引擎
 
 ---
 
@@ -27,7 +27,7 @@ PATTERN_ACCESS_CONTROL:
 
 ## 概览
 
-本文档定义 ERP 缺陷驱动测试的**决策引擎**，从"缺陷模式库"升级为"测试生成引擎"。
+本文档定义 业务系统 缺陷驱动测试的**决策引擎**，从"缺陷模式库"升级为"测试生成引擎"。
 
 **⚠️ 核心目标**：
 - ❌ 不讲"有哪些缺陷"
@@ -147,14 +147,14 @@ defect_pattern:
     
   # 6. 预期结果
   expected_result:
-    - "ERP库存 = 平台库存"
+    - "业务系统库存 = 平台库存"
     - "同步失败时有重试机制"
     - "最终数据一致"
     
   # 7. 验证点
   assertions:
     - type: "DB"
-      validator: "ERP.inventory = Platform.inventory"
+      validator: "业务系统.inventory = Platform.inventory"
     - type: "SideEffect"
       validator: "库存同步成功或重试"
 ```
@@ -250,7 +250,7 @@ decision_flow:
 
 ## 三、库存相关缺陷模式
 
-### 3.1 INV-001: 库存不同步（Shopee 售出，ERP 未更新）
+### 3.1 INV-001: 库存不同步（CHANNEL_B 售出，业务系统 未更新）
 
 ```yaml
 defect_pattern:
@@ -281,7 +281,7 @@ defect_pattern:
       
   # 输入变异规则
   input_mutation:
-    - scenario: "Shopee下单"
+    - scenario: "CHANNEL_B下单"
       mutation: "模拟同步失败"
     - scenario: "网络超时"
       mutation: "模拟超时后重试"
@@ -290,15 +290,15 @@ defect_pattern:
       
   # 预期结果
   expected_result:
-    - ERP库存 = 平台库存
+    - 业务系统库存 = 平台库存
     - 同步失败时有重试机制
     - 最终数据一致
     
   # 验证点
   assertions:
     - type: DB
-      description: "ERP库存正确扣减"
-      validator: "ERP.sku.stock = initial_stock - quantity"
+      description: "业务系统库存正确扣减"
+      validator: "业务系统.sku.stock = initial_stock - quantity"
     - type: DB
       description: "平台库存正确扣减"
       validator: "Platform.sku.stock = initial_stock - quantity"
@@ -309,19 +309,19 @@ defect_pattern:
   # 测试用例示例
   test_cases:
     - case_id: INV-001-TC01
-      case_name: 库存同步_平台售出后ERP库存未更新
+      case_name: 库存同步_平台售出后业务系统库存未更新
       preconditions:
-        - SKU A 在 Shopee 有库存 10
-        - SKU A 在 ERP 有库存 10
+        - SKU A 在 CHANNEL_B 有库存 10
+        - SKU A 在 业务系统 有库存 10
       test_steps:
         - step: 1
-          action: Shopee 下单购买 SKU A × 1
+          action: CHANNEL_B 下单购买 SKU A × 1
         - step: 2
           action: 等待库存同步（5分钟）
         - step: 3
-          action: 检查 ERP 中 SKU A 库存
+          action: 检查 业务系统 中 SKU A 库存
       expected_result:
-        - ERP 库存 = 9
+        - 业务系统 库存 = 9
         - 平台库存 = 9
       priority: P0
 ```
@@ -362,7 +362,7 @@ defect_pattern:
     - scenario: "并发下单"
       mutation: "15个订单并发购买库存10的SKU"
     - scenario: "多渠道并发"
-      mutation: "Shopee、Lazada同时下单"
+      mutation: "CHANNEL_B、CHANNEL_D同时下单"
       
   # 预期结果
   expected_result:
@@ -374,7 +374,7 @@ defect_pattern:
   assertions:
     - type: DB
       description: "库存不为负"
-      validator: "ERP.sku.stock >= 0"
+      validator: "业务系统.sku.stock >= 0"
     - type: DB
       description: "成功订单数 <= 初始库存"
       validator: "successful_orders <= initial_stock"
@@ -585,20 +585,20 @@ defect_pattern:
   # 输入变异规则
   input_mutation:
     - scenario: "平台状态变更"
-      mutation: "平台订单状态变更，ERP未同步"
+      mutation: "平台订单状态变更，业务系统未同步"
     - scenario: "并发状态变更"
       mutation: "并发触发不同状态变更"
       
   # 预期结果
   expected_result:
-    - ERP状态 = 平台状态
+    - 业务系统状态 = 平台状态
     - 状态转换合法
     
   # 验证点
   assertions:
     - type: DB
       description: "状态一致"
-      validator: "ERP.order.status = Platform.order.status"
+      validator: "业务系统.order.status = Platform.order.status"
 ```
 
 ---

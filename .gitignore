@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 *.pyo
+.coverage
+.coverage.*
 
 # Sensitive tokens
 feishu_user_token.json
@@ -9,7 +11,21 @@ test-case-writer-skill/feishu_user_token.json
 test-case-writer-skill/auth_url.txt
 
 # 不上传内容的目录（仅保留目录结构）
-input/
-knowledge/
-raw-knowledge/
-requirements/
+/.env
+/.env.*
+!/.env.example
+/input/**
+!/input/.gitkeep
+!/input/prd/
+!/input/prd/.gitkeep
+!/input/tech-design/
+!/input/tech-design/.gitkeep
+!/input/images/
+!/input/images/.gitkeep
+/knowledge/**
+!/knowledge/.gitkeep
+/test-case-writer-skill/references/knowledge/
+/raw-knowledge/**
+!/raw-knowledge/.gitkeep
+/requirements/**
+!/requirements/.gitkeep

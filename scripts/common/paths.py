@@ -9,6 +9,13 @@
 
 from pathlib import Path
 
+try:
+    from scripts.config import kb_root, output_root
+except ModuleNotFoundError as exc:
+    if exc.name != "scripts":
+        raise
+    from config import kb_root, output_root
+
 # ---------------------------------------------------------------------------
 # 项目根目录（本文件位于 scripts/common/，向上回溯 3 级到达项目根）
 # ---------------------------------------------------------------------------
@@ -18,7 +25,7 @@ PROJECT_ROOT = Path(__file__).parent.parent.parent.resolve()
 # 三层知识目录
 # ---------------------------------------------------------------------------
 RAW_KNOWLEDGE_DIR = PROJECT_ROOT / "raw-knowledge"          # L1: 原始资料层
-KNOWLEDGE_DIR = PROJECT_ROOT / "knowledge"                  # L2: 蒸馏知识层
+KNOWLEDGE_DIR = kb_root()                                  # L2: 蒸馏知识层
 REFERENCES_KNOWLEDGE_DIR = (
     PROJECT_ROOT / "test-case-writer-skill" / "references" / "knowledge"
 )                                                           # L3: 技能基线层
@@ -27,14 +34,14 @@ REFERENCES_KNOWLEDGE_DIR = (
 # 需求输入与工作区
 # ---------------------------------------------------------------------------
 INPUT_DIR = PROJECT_ROOT / "input"                          # 原始 PRD/技术方案输入
-REQUIREMENTS_DIR = PROJECT_ROOT / "requirements"            # REQ-XXX 工作区
+REQUIREMENTS_DIR = output_root()                            # REQ-XXX 工作区
 
 # ---------------------------------------------------------------------------
 # 技能目录
 # ---------------------------------------------------------------------------
 SKILL_DIR = PROJECT_ROOT / "test-case-writer-skill"
 REFERENCES_DIR = SKILL_DIR / "references"
-SCRIPTS_DIR = SKILL_DIR / "scripts"
+SCRIPTS_DIR = PROJECT_ROOT / "scripts"
 
 # ---------------------------------------------------------------------------
 # 常用子路径快捷方式

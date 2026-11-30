@@ -16,10 +16,6 @@ DOCX文档提取工具 - 提取Word文档内容为结构化Markdown和JSON
     python docx.py input/tech-design/技术方案.docx extracted/ --mode=tech-design
 """
 
-from docx import Document
-from docx.table import Table
-from docx.text.paragraph import Paragraph
-from docx.oxml.ns import qn
 import json
 import os
 import sys
@@ -28,9 +24,20 @@ import yaml
 from pathlib import Path
 from typing import Dict, List, Any, Tuple, Optional
 
-# 图片分析闸门
-sys.path.insert(0, str(Path(__file__).parent))
-from _image_gate import enforce_image_analysis_gate
+if __package__ in (None, ""):
+    sys.path[0] = str(Path(__file__).resolve().parents[2])
+
+from docx import Document
+from docx.table import Table
+from docx.text.paragraph import Paragraph
+from docx.oxml.ns import qn
+from scripts.extractors._image_gate import enforce_image_analysis_gate
+from scripts.extractors._artifact_contract import (
+    add_artifact_type_arg,
+    infer_mode,
+    make_meta,
+    resolve_output_paths,
+)
 
 
 class ContentExtractor:
@@ -845,6 +852,7 @@ def main():
                         help='不生成API Schema文件')
     parser.add_argument('--no-md-fallback', action='store_true',
                         help='不从MD文件fallback补充信息')
+    add_artifact_type_arg(parser)
 
     args = parser.parse_args()
 
@@ -858,14 +866,20 @@ def main():
     os.makedirs(output_dir, exist_ok=True)
 
     base_name = Path(docx_path).stem
-    output_md = os.path.join(output_dir, f"{base_name}.md")
-    output_json = os.path.join(output_dir, f"{base_name}.json")
+    paths = resolve_output_paths(output_dir, args.artifact_type, base_name)
+    output_md = paths["md"]
+    output_json = paths["json"]
+    # artifact-type 显式指定时，若 mode 仍为 auto 则按 artifact-type 推断提取模式。
+    effective_mode = args.mode
+    if args.artifact_type and args.mode == "auto":
+        effective_mode = infer_mode(args.artifact_type)
 
     print(f"[信息] 提取文档: {docx_path}")
-    print(f"[信息] 模式: {args.mode}")
+    print(f"[信息] 模式: {effective_mode}" + (
+        f" (artifact-type={args.artifact_type})" if args.artifact_type else ""))
 
     # 执行提取
-    extractor = ContentExtractor(docx_path, mode=args.mode)
+    extractor = ContentExtractor(docx_path, mode=effective_mode)
     md_content, structure = extractor.extract()
 
     # 提取图片
@@ -873,6 +887,9 @@ def main():
     structure["images"] = images
     if images:
         print(f"[OK] 提取了 {len(images)} 张图片")
+
+    # 产物 metadata：保存原始文件名，不再体现在核心产物文件名中。
+    structure["_meta"] = make_meta(Path(docx_path).name, args.artifact_type, effective_mode)
 
     # 写入Markdown
     with open(output_md, 'w', encoding='utf-8') as f:
@@ -889,9 +906,9 @@ def main():
     print(f"[OK] JSON saved: {output_json}")
 
     # 生成API Schema (技术方案模式)
-    if args.mode in ['tech-design', 'auto'] and not args.no_api_schema:
+    if effective_mode in ['tech-design', 'auto'] and not args.no_api_schema:
         if structure.get("api_definitions") or structure.get("sql_definitions"):
-            api_schema_path = os.path.join(output_dir, f"{base_name}-api.yaml")
+            api_schema_path = paths["api_yaml"] or os.path.join(output_dir, f"{base_name}-api.yaml")
             generate_api_schema(structure, api_schema_path)
 
     # 输出统计信息

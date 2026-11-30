@@ -3,14 +3,21 @@
 
 import json
 import re
+import sys
 import time
 import urllib.request
+from pathlib import Path
 
-APP_ID = "cli_a96ac47492215bc0"
-APP_SECRET = "1II7wYM9bszBRuIg1pCdkdXyKrlbBHmS"
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts.config import get
+
+APP_ID = get("FEISHU_APP_ID")
+APP_SECRET = get("FEISHU_APP_SECRET")
 FEISHU_API = "https://open.feishu.cn/open-apis"
-DOC_ID = "RMUFdnxwqorQHnxTsTtcUiwincb"
-MD_FILE = r"C:\Users\admin\Desktop\test-case-writer-plus\requirements\REQ-TEMP-库存同步AI诊断\output\current\test-cases\库存同步AI诊断-xmind.md"
+DOC_ID = get("FEISHU_DOC_ID")
+MD_FILE = get("FEISHU_UPLOAD_MARKDOWN")
 
 
 def get_token():
@@ -172,6 +179,8 @@ def parse_markdown_to_blocks(md_content):
 
 
 def main():
+    if not all((APP_ID, APP_SECRET, DOC_ID, MD_FILE)):
+        raise SystemExit("请配置 FEISHU_APP_ID、FEISHU_APP_SECRET、FEISHU_DOC_ID 和 FEISHU_UPLOAD_MARKDOWN")
     print("Getting token...")
     token = get_token()
 

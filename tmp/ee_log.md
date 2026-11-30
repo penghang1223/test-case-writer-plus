@@ -22,7 +22,7 @@ execution_log:
     === Step 2: 数据提取 ===
     [时间] 2026-04-21 14:32:15
     [状态] 已完成
-    [输入] 飞书wiki链接: https://upseller.feishu.cn/wiki/xxx
+    [输入] 飞书wiki链接: https://example.feishu.cn/wiki/example
     [动作]
       1. 解析URL → wiki类型, token=xxx
       2. 获取tenant_access_token ✓

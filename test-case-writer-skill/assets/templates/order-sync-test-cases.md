@@ -2,13 +2,13 @@
 
 ## 测试范围
 
-本模板覆盖UpSeller ERP 与各电商平台的订单同步测试场景。
+本模板覆盖业务系统 与各业务系统平台的订单同步测试场景。
 
 ---
 
 ## 测试用例集
 
-# UpSeller订单同步测试用例集
+# 通用业务订单同步测试用例集
 
 ## 一、订单拉取（P0 优先级）
 
@@ -24,7 +24,7 @@
   1. 触发订单增量拉取
   2. 等待拉取完成
 - **测试数据**
-  - platform: SHOPEE
+  - platform: CHANNEL_B
   - shop_id: SHOP-001
   - sync_type: INCREMENTAL
 - **预期结果**
@@ -39,9 +39,9 @@
 - **前置条件**
   - 平台授权成功
 - **测试步骤**
-  1. 连续触发订单拉取超过频率限制（Shopee 每分钟 100 次）
+  1. 连续触发订单拉取超过频率限制（CHANNEL_B 每分钟 100 次）
 - **测试数据**
-  - platform: SHOPEE
+  - platform: CHANNEL_B
   - request_count: 101
 - **预期结果**
   - 触发限流机制
@@ -58,7 +58,7 @@
 - **测试步骤**
   1. 首次授权后自动触发全量拉取
 - **测试数据**
-  - platform: AMAZON
+  - platform: CHANNEL_C
   - shop_id: SHOP-002
 - **预期结果**
   - 拉取全部历史订单
@@ -74,7 +74,7 @@
 - **测试步骤**
   1. 手动触发全量拉取修复
 - **测试数据**
-  - platform: LAZADA
+  - platform: CHANNEL_D
   - reason: DATA_INCONSISTENCY
 - **预期结果**
   - 修复数据不一致
@@ -96,34 +96,34 @@
   - 只保留一条订单
   - 无重复入库
 
-### TC-ORDER-SYNC-006：Shopee 状态映射
+### TC-ORDER-SYNC-006：CHANNEL_B 状态映射
 
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - Shopee 订单状态变更
+  - CHANNEL_B 订单状态变更
 - **测试步骤**
-  1. Shopee 订单状态变更为 "READY_TO_SHIP"
+  1. CHANNEL_B 订单状态变更为 "READY_TO_SHIP"
   2. 触发状态同步
 - **测试数据**
   - platform_status: READY_TO_SHIP
 - **预期结果**
-  - 映射为 ERP 状态 "待发货"
+  - 映射为 业务系统 状态 "待发货"
   - 状态更新成功
 
-### TC-ORDER-SYNC-007：Amazon FBA 订单识别
+### TC-ORDER-SYNC-007：CHANNEL_C 第三方履约 订单识别
 
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - Amazon 订单拉取
+  - CHANNEL_C 订单拉取
 - **测试步骤**
-  1. 拉取 Amazon 订单
-  2. 识别 FBA 仓库订单
+  1. 拉取 CHANNEL_C 订单
+  2. 识别 第三方履约 仓库订单
 - **测试数据**
-  - fulfillment_channel: AMAZON_FBA
+  - fulfillment_channel: channel_c_FBA
 - **预期结果**
-  - 正确标记为 FBA 订单
+  - 正确标记为 第三方履约 订单
   - 不参与库存扣减
 
 ## 二、订单取消（P0 优先级）
@@ -136,23 +136,23 @@
   - 订单状态为"待付款"
 - **测试步骤**
   1. 用户在平台取消订单
-  2. ERP 接收取消通知
+  2. 业务系统 接收取消通知
 - **测试数据**
   - order_id: ORD-001
 - **预期结果**
   - 订单状态变更为"已取消"
   - 库存预占释放
 
-### TC-ORDER-CANCEL-002：Lazada 取消超时
+### TC-ORDER-CANCEL-002：CHANNEL_D 取消超时
 
 - **优先级**: P0
 - **测试方法**: 边界值分析
 - **前置条件**
-  - Lazada 订单已超过取消时效
+  - CHANNEL_D 订单已超过取消时效
 - **测试步骤**
   1. 尝试取消超过时效的订单
 - **测试数据**
-  - platform: LAZADA
+  - platform: CHANNEL_D
   - order_age_hours: 25
 - **预期结果**
   - 拦截取消操作
@@ -212,7 +212,7 @@
 - **优先级**: P1
 - **测试方法**: 等价类划分
 - **前置条件**
-  - Amazon 订单为美元
+  - CHANNEL_C 订单为美元
 - **测试步骤**
   1. 拉取美元订单
   2. 系统自动汇率转换

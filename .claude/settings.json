@@ -1,9 +1,5 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(python \"test-case-writer-skill/scripts/extractors/feishu.py\" \"https://upseller.feishu.cn/wiki/Dj58we3vfiC6DRk6NrtcagG7nbg\" \"test-case-writer-skill/requirements\")",
-      "Bash(rm -rf \"c:/Users/admin/Desktop/test-case-writer-plus/requirements/REQ-036-自动开票改造技术方案/output/current/test-cases/pytest/\")",
-      "Bash(python c:/Users/admin/Desktop/test-case-writer-plus/scripts/output/pytest_gen.py \"c:/Users/admin/Desktop/test-case-writer-plus/requirements/REQ-036-自动开票改造技术方案/output/current/test-cases/自动开票改造技术方案-xmind.md\" --output-dir \"c:/Users/admin/Desktop/test-case-writer-plus/requirements/REQ-036-自动开票改造技术方案/output/current/test-cases/pytest/\")"
-    ]
+    "allow": []
   }
 }

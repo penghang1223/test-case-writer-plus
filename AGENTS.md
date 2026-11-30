@@ -4,10 +4,10 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project Overview
 
-This is a **test case generation skill** for Codex, specializing in cross-border e-commerce ERP testing. It provides structured methodologies and templates for generating high-quality test cases from API definitions, PRDs, and business requirements.
+This is a **test case generation skill** for Codex, specializing in general-purpose software testing. It provides structured methodologies and templates for generating high-quality test cases from API definitions, PRDs, and business requirements.
 
 **Primary Language**: Chinese (测试用例生成)
-**Target Domain**: Cross-border e-commerce ERP (UpSeller platform focus)
+**Target Domain**: general-purpose software testing
 **Core Capabilities**: Multi-format output (Markdown, Excel, JSON, CSV, XMind)
 
 ## Quick Start
@@ -89,9 +89,9 @@ test-case-writer-skill/
 │       ├── multi-platform-scenarios.md   # 多平台测试场景
 │       ├── order-sync-test-cases.md      # 订单同步用例模板
 │       ├── inventory-sync-test-cases.md  # 库存同步用例模板
-│       ├── upseller-vip-subscription-test-cases.md   # VIP套餐用例模板
-│       ├── upseller-procurement-test-cases.md        # 采购单用例模板
-│       └── upseller-tax-compliance-test-cases.md     # 税务合规用例模板
+│       ├── vip-subscription-test-cases.md   # VIP套餐用例模板
+│       ├── procurement-test-cases.md        # 采购单用例模板
+│       └── tax-compliance-test-cases.md     # 税务合规用例模板
 │
 └── references/
     ├── system/                           # 系统核心（P0必须加载）
@@ -195,7 +195,7 @@ test-case-writer-skill/
 | **约束6** | **飞书Bot触发时必须执行 Step 4 图片分析闸门（脚本已硬拦截）** | **提取脚本返回错误，阻断用例生成** |
 | 约束7 | Step 12 6项覆盖率验证必须执行 | 执行失败 |
 | 约束8 | 输出文件必须遵循命名规范 | 执行失败 |
-| **约束9** | **Step 15 自动归档推送必须执行** | **用例生成后自动推送到 meiyunji-new** |
+| 归档发布 | 用户选择发布时执行 | 指定需求目录和 Git remote |
 
 ### 关键纪律（按重要性排序）
 
@@ -242,8 +242,7 @@ test-case-writer-skill/
 - 必须从 pattern-registry.md 获取路由
 
 #### 5. Step 15 自动归档推送（强制）
-- 用例生成完成后**必须**执行 `python scripts/auto_push.py`
-- 确保团队成员可立即从 meiyunji-new 仓库获取最新用例
+- 用户选择发布后，执行 `python scripts/auto_push.py "requirements/REQ-XXX" --remote origin`，将 `origin` 换成确认的目标 remote。
 - 推送失败时重试一次，仍失败则提示用户手动处理
 - 禁止跳过此步骤
 
@@ -467,7 +466,7 @@ python scripts/extractors/docx.py <input.docx> <output_dir>
 python scripts/extractors/feishu.py <feishu_url> <requirements_dir>
 
 # 技术方案增强提取（API/SQL/表结构识别）
-python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+python scripts/extractors/tech_design.py <input.docx> <output_dir>
 
 # 生成 XMind 思维导图文件
 python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
@@ -476,7 +475,7 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 python scripts/extractors/_image_gate.py <requirements_dir>
 
 # 用例生成后自动推送
-python scripts/auto_push.py
+python scripts/auto_push.py "requirements/REQ-XXX" --remote origin
 ```
 
 ### 创建新需求工作区
@@ -510,14 +509,14 @@ pandoc "input/prd/需求文档.docx" -t markdown -o "extracted/prd.md" --extract
 
 ## 平台特定规则
 
-当关键词指示UpSeller上下文时，参考以下文件：
+当关键词指示通用业务上下文时，参考以下文件：
 
-- `knowledge/common.md` — UpSeller 通用规则与 API 模式（L2 蒸馏知识）
+- `knowledge/common.md` — 通用业务 通用规则与 API 模式（L2 蒸馏知识）
 - `knowledge/product.md` / `knowledge/order.md` / `knowledge/inventory.md` — 业务模块知识
 - `knowledge/business-entities/*.md` — 业务实体定义（字段、状态机）
-- `knowledge/api-patterns/upseller-apis.md` — UpSeller 接口规范
+- `knowledge/api-patterns/project-apis.md` — 通用业务 接口规范
 
-> `references/platforms/upseller/` 目录已移除，所有平台特定知识已迁移到项目根 `knowledge/` 目录，由 LLM 自动维护。
+> `references/platforms/` 目录已移除，所有平台特定知识已迁移到项目根 `knowledge/` 目录，由 LLM 自动维护。
 
 ## 辅助脚本
 
@@ -535,7 +534,7 @@ python scripts/extractors/feishu.py <feishu_url> <requirements_dir>
 
 **tech_design.py** - 技术方案增强提取（API/SQL/表结构识别）
 ```bash
-python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+python scripts/extractors/tech_design.py <input.docx> <output_dir>
 ```
 
 ### 图片分析闸门与修复
@@ -579,9 +578,9 @@ python scripts/output/xmind.py <input.md> <output.xmind> [--title "标题"]
 ### 测试用例模板
 - `assets/templates/order-sync-test-cases.md` - 订单同步用例模板
 - `assets/templates/inventory-sync-test-cases.md` - 库存同步用例模板
-- `assets/templates/upseller-vip-subscription-test-cases.md` - VIP套餐用例模板
-- `assets/templates/upseller-procurement-test-cases.md` - 采购单用例模板
-- `assets/templates/upseller-tax-compliance-test-cases.md` - 税务合规用例模板
+- `assets/templates/vip-subscription-test-cases.md` - VIP套餐用例模板
+- `assets/templates/procurement-test-cases.md` - 采购单用例模板
+- `assets/templates/tax-compliance-test-cases.md` - 税务合规用例模板
 
 ### 测试管理模板
 - `assets/templates/test-plan-template.md` - 测试计划模板

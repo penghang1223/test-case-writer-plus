@@ -55,9 +55,9 @@
 - `assets/templates/order-sync-test-cases.md`
 - `assets/templates/test-plan-template.md`
 - `assets/templates/test-report-template.md`
-- `assets/templates/upseller-procurement-test-cases.md`
-- `assets/templates/upseller-tax-compliance-test-cases.md`
-- `assets/templates/upseller-vip-subscription-test-cases.md`
+- `assets/templates/procurement-test-cases.md`
+- `assets/templates/tax-compliance-test-cases.md`
+- `assets/templates/vip-subscription-test-cases.md`
 - `assets/templates/user/README.md`
 - `assets/templates/user/default-xmind.md`
 - `assets/templates/user/liangguo.md`

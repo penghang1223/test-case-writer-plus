@@ -14,7 +14,7 @@
 
 ## 概览
 
-UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息、SKU、图片、价格、库存等。
+业务系统 支持将商品数据同步到各业务系统平台，包括商品信息、SKU、图片、价格、库存等。
 
 ### 测试目标
 
@@ -56,13 +56,13 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
 - **测试步骤**
   1. 进入商品详情页
   2. 点击"配对平台 SKU"
-  3. 选择 Shopee 平台
-  4. 输入平台 SKU: SKU-SHOPE-001
+  3. 选择 CHANNEL_B 平台
+  4. 输入平台 SKU: SKU-CHANNEL-B-001
   5. 保存配对
 - **测试数据**
   - local_sku: SKU-001
-  - platform: SHOPEE
-  - platform_sku: SKU-SHOPE-001
+  - platform: CHANNEL_B
+  - platform_sku: SKU-CHANNEL-B-001
 - **预期结果**
   - 配对成功
   - 映射关系保存
@@ -78,9 +78,9 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
   1. 选择多种族商品
   2. 进入变种配对页面
   3. 逐一配对变种：
-     - 红色-L → SKU-SHOPE-RED-L
-     - 红色-M → SKU-SHOPE-RED-M
-     - 蓝色-L → SKU-SHOPE-BLUE-L
+     - 红色-L → SKU-CHANNEL-B-RED-L
+     - 红色-M → SKU-CHANNEL-B-RED-M
+     - 蓝色-L → SKU-CHANNEL-B-BLUE-L
   4. 保存配对
 - **测试数据**
   - local_variants: [
@@ -99,12 +99,12 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
 - **前置条件**
   - 本地商品需要在多个平台销售
 - **测试步骤**
-  1. 配对 Shopee SKU: SKU-SHOPE-001
-  2. 配对 Amazon SKU: SKU-AMAZON-001
-  3. 配对 Lazada SKU: SKU-LAZADA-001
+  1. 配对 CHANNEL_B SKU: SKU-CHANNEL-B-001
+  2. 配对 CHANNEL_C SKU: SKU-CHANNEL_C-001
+  3. 配对 CHANNEL_D SKU: SKU-CHANNEL_D-001
 - **测试数据**
   - local_sku: SKU-001
-  - platforms: [SHOPEE, AMAZON, LAZADA]
+  - platforms: [CHANNEL_B, CHANNEL_C, CHANNEL_D]
 - **预期结果**
   - 多平台配对成功
   - 各平台映射独立
@@ -117,9 +117,9 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
 
 | 平台 | 图片格式 | 图片大小 | 图片数量 | 优先级 |
 |------|---------|---------|---------|--------|
-| Shopee | JPG/PNG | < 2MB | 最多 9 张 | P0 |
-| Amazon | JPG/PNG | < 10MB | 最多 9 张 | P0 |
-| Lazada | JPG/PNG | < 5MB | 最多 9 张 | P0 |
+| CHANNEL_B | JPG/PNG | < 2MB | 最多 9 张 | P0 |
+| CHANNEL_C | JPG/PNG | < 10MB | 最多 9 张 | P0 |
+| CHANNEL_D | JPG/PNG | < 5MB | 最多 9 张 | P0 |
 
 ### 测试用例
 
@@ -149,11 +149,11 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
 - **前置条件**
   - 图片准备
 - **测试步骤**
-  1. 上传超过平台限制的图片（Shopee > 2MB）
+  1. 上传超过平台限制的图片（CHANNEL_B > 2MB）
   2. 验证处理结果
 - **测试数据**
   - image_size: 3.5MB
-  - platform: SHOPEE
+  - platform: CHANNEL_B
   - limit: 2MB
 - **预期结果**
   - 拦截上传
@@ -186,7 +186,7 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
   2. 验证处理结果
 - **测试数据**
   - image_count: 10
-  - platform: SHOPEE
+  - platform: CHANNEL_B
   - limit: 9
 - **预期结果**
   - 拦截上传
@@ -274,9 +274,9 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
   - 商品已配对多个平台
 - **测试步骤**
   1. 触发商品同步
-  2. 同时同步到 Shopee、Amazon、Lazada
+  2. 同时同步到 CHANNEL_B、CHANNEL_C、CHANNEL_D
 - **测试数据**
-  - platforms: [SHOPEE, AMAZON, LAZADA]
+  - platforms: [CHANNEL_B, CHANNEL_C, CHANNEL_D]
 - **预期结果**
   - 所有平台同步成功
   - 无数据冲突
@@ -286,16 +286,16 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
 - **优先级**: P1
 - **测试方法**: 场景法
 - **前置条件**
-  - 同步到 Amazon，需要 Brand 字段
+  - 同步到 CHANNEL_C，需要 Brand 字段
 - **测试步骤**
   1. 填写 Brand 字段
-  2. 同步到 Amazon
+  2. 同步到 CHANNEL_C
 - **测试数据**
   - required_field: BRAND
   - brand_value: TEST_BRAND
 - **预期结果**
   - Brand 字段同步成功
-  - 符合 Amazon 要求
+  - 符合 CHANNEL_C 要求
 
 #### TC-MULTI-PROD-003：多平台数据不一致修复
 
@@ -353,7 +353,7 @@ UpSeller ERP 支持将商品数据同步到各电商平台，包括商品信息�
   2. 同步到平台
 - **测试数据**
   - sku_format: "SKU-001/ABC"
-  - platform: AMAZON
+  - platform: CHANNEL_C
 - **预期结果**
   - 拦截同步
   - 提示"SKU 格式错误"

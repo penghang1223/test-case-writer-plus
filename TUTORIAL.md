@@ -2,7 +2,7 @@
 
 > **文档类型**: 操作手册  
 > **适用对象**: 测试工程师、测试团队负责人  
-> **适用系统**: UpSeller跨境ERP平台测试  
+> **适用系统**: 通用业务系统平台测试  
 > **文档版本**: v2.4  
 > **最后更新**: 2026-05-08
 
@@ -31,11 +31,11 @@
 
 ### 1.1 背景
 
-在跨境ERP系统（UpSeller平台）的测试工作中，测试团队面临以下挑战：
+在业务系统的测试工作中，测试团队面临以下挑战：
 
 **业务复杂度**
 - 系统涵盖订单、库存、采购、促销、物流、发票等多个核心业务模块
-- 业务流程涉及多平台对接（TikTok、Mercado、Shopee等）
+- 业务流程涉及多平台对接（CHANNEL_E、CHANNEL_A、CHANNEL_B等）
 - 业务规则频繁变更，测试用例维护成本高
 
 **传统测试用例编写的问题**
@@ -74,7 +74,7 @@
 
 ### 1.3 什么是测试用例自动生成系统
 
-这是一个基于AI的测试用例生成引擎，专门用于跨境ERP系统（UpSeller平台）的测试。它能够：
+这是一个基于AI的测试用例生成引擎，专门用于业务系统的测试。它能够：
 
 - **自动提取** Word/飞书文档/PDF中的需求文档和技术方案
 - **智能识别** 业务对象、API接口、状态机、数据库表结构
@@ -189,7 +189,7 @@ test-case-writer-plus/
 │   │   ├── quality/                  # 质量保障（5项强制校验）
 │   │   ├── guides/                   # 操作指南
 │   │   ├── base/                     # 测试基础
-│   │   ├── platforms/upseller/       # UpSeller平台规则
+│   │   ├── platforms/       # 通用业务平台规则
 │   │   ├── knowledge/                # 业务知识库
 │   │   └── ...                       # 其他专业领域
 │   └── scripts/                      # Skill内部脚本
@@ -239,15 +239,15 @@ test-case-writer-plus/
 | `xmind.py` | `scripts/output/` | XMind思维导图文件生成器 |
 | `distill.py` | `scripts/knowledge/` | 知识蒸馏（原始文档→结构化Wiki） |
 
-#### 平台特定规则（UpSeller）
+#### 平台特定规则（通用业务）
 
 | 文件 | 路径 | 用途 |
 |------|------|------|
-| `platform-rules.md` | `test-case-writer-skill/references/platforms/upseller/` | 平台规则与不变性 |
-| `business-scenarios.md` | `test-case-writer-skill/references/platforms/upseller/` | 业务场景库 |
-| `vip-subscription.md` | `test-case-writer-skill/references/platforms/upseller/` | VIP套餐测试指南 |
-| `procurement.md` | `test-case-writer-skill/references/platforms/upseller/` | 采购单测试指南 |
-| `tax-compliance.md` | `test-case-writer-skill/references/platforms/upseller/` | NF-e/CFDI税务测试 |
+| `platform-rules.md` | `test-case-writer-skill/references/platforms/` | 平台规则与不变性 |
+| `business-scenarios.md` | `test-case-writer-skill/references/platforms/` | 业务场景库 |
+| `vip-subscription.md` | `test-case-writer-skill/references/platforms/` | VIP套餐测试指南 |
+| `procurement.md` | `test-case-writer-skill/references/platforms/` | 采购单测试指南 |
+| `tax-compliance.md` | `test-case-writer-skill/references/platforms/` | 票据类型 A/票据类型 B税务测试 |
 
 ---
 
@@ -410,7 +410,7 @@ AI自动执行：
 8. 生成测试用例
 9. 执行5项质量校验
 10. 输出多格式文件（默认XMind Markdown）
-11. 推送至 meiyunji-new 仓库
+11. 推送至 origin 仓库
 
 ### 5.6 指定输出格式
 
@@ -554,11 +554,11 @@ python scripts/extractors/tech_design.py \
   "extracted/tech-design/" \
   --ai-enhance
 
-# 指定平台规则（upseller/shopee/tiktok等）
+# 使用固定产物名
 python scripts/extractors/tech_design.py \
   "input/tech-design/接口设计.docx" \
   "extracted/tech-design/" \
-  --platform upseller
+  --artifact-type tech-design
 ```
 
 ### 7.3 自定义Pattern
@@ -778,7 +778,7 @@ python scripts/extractors/docx.py <input.docx> <output_dir>
 python scripts/extractors/feishu.py <feishu_url> <output_dir>
 
 # 技术方案增强提取（API/SQL识别）
-python scripts/extractors/tech_design.py <input.docx> <output_dir> [--ai-enhance] [--platform upseller]
+python scripts/extractors/tech_design.py <input.docx> <output_dir>
 
 # XMind文件生成
 python scripts/output/xmind.py <input.md> <output.xmind> --title "标题"
@@ -845,11 +845,11 @@ CREATE TABLE t_order (...)
 #### 平台特定规则
 | 文档 | 路径 | 说明 |
 |------|------|------|
-| UpSeller平台规则 | test-case-writer-skill/references/platforms/upseller/platform-rules.md | 业务规则与不变性 |
-| UpSeller业务场景 | test-case-writer-skill/references/platforms/upseller/business-scenarios.md | 业务场景库 |
-| VIP套餐测试 | test-case-writer-skill/references/platforms/upseller/vip-subscription.md | VIP订阅测试指南 |
-| 采购单测试 | test-case-writer-skill/references/platforms/upseller/procurement.md | 采购单测试指南 |
-| 税务合规 | test-case-writer-skill/references/platforms/upseller/tax-compliance.md | NF-e/CFDI税务测试 |
+| 通用业务平台规则 | test-case-writer-skill/references/platforms/platform-rules.md | 业务规则与不变性 |
+| 通用业务场景 | test-case-writer-skill/references/platforms/business-scenarios.md | 业务场景库 |
+| VIP套餐测试 | test-case-writer-skill/references/platforms/vip-subscription.md | VIP订阅测试指南 |
+| 采购单测试 | test-case-writer-skill/references/platforms/procurement.md | 采购单测试指南 |
+| 税务合规 | test-case-writer-skill/references/platforms/tax-compliance.md | 票据类型 A/票据类型 B税务测试 |
 
 #### 模板资源
 | 文档 | 路径 | 说明 |
@@ -858,9 +858,9 @@ CREATE TABLE t_order (...)
 | 测试报告模板 | assets/templates/test-report-template.md | 测试报告格式 |
 | 订单同步用例 | assets/templates/order-sync-test-cases.md | 订单同步用例模板 |
 | 库存同步用例 | assets/templates/inventory-sync-test-cases.md | 库存同步用例模板 |
-| VIP套餐用例 | assets/templates/upseller-vip-subscription-test-cases.md | VIP套餐用例模板 |
-| 采购单用例 | assets/templates/upseller-procurement-test-cases.md | 采购单用例模板 |
-| 税务合规用例 | assets/templates/upseller-tax-compliance-test-cases.md | 税务合规用例模板 |
+| VIP套餐用例 | assets/templates/vip-subscription-test-cases.md | VIP套餐用例模板 |
+| 采购单用例 | assets/templates/procurement-test-cases.md | 采购单用例模板 |
+| 税务合规用例 | assets/templates/tax-compliance-test-cases.md | 税务合规用例模板 |
 
 ---
 

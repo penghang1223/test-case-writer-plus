@@ -128,29 +128,16 @@ AI 自动执行：
 | Step 9 | 扩展生成 | 应用API/Business Pattern |
 | Step 10 | 去重规范 | 去重、规范化 |
 | Step 11 | 优先级判定 | P0/P1/P2/P3分配 |
-| Step 12 | 覆盖验证 | 5项强制校验 |
+| Step 12 | 覆盖验证 | 6项强制校验 |
 | Step 13 | 输出格式化 | 多格式输出、版本控制 |
 | Step 14 | 知识沉淀 | 提取业务实体到知识库 |
 | Step 15 | 自动归档推送 | 推送到远程仓库 |
 
 ---
 
-## 平台类型识别
+## 按需求识别测试范围
 
-系统会自动识别平台类型：
-
-| 关键词 | 平台类型 | 特性 |
-|-------|---------|------|
-| "UpSeller"、"VIP套餐"、"采购单"、"NF-e" | UpSeller | 拉美市场、税务合规、采购管理 |
-| "Amazon"、"eBay"、"Shopify" | 通用平台 | 多平台同步、商品管理 |
-| 无明确平台标识 | 通用模式 | 基础测试方法论 |
-
-**示例**：
-```
-输入："测试 UpSeller VIP 套餐升级功能"
-→ 识别为 UpSeller 平台
-→ 自动加载 UpSeller 特性文档
-```
+从需求中识别业务规则、API、界面、状态和外部集成。项目存在本地知识库时，按关键词补充相关约束。例如，订阅升级需求可检查状态流转、权限变化和重复提交。
 
 ### 选择输出格式
 
@@ -185,17 +172,17 @@ AI 自动执行：
 
 ## 常见场景
 
-### 场景 1：测试 UpSeller VIP 套餐
+### 场景 1：测试订阅升级
 
 **输入**：
 ```
-测试 UpSeller VIP 套餐升级功能
+测试订阅升级功能
 从 Free 套餐升级到 Pro 套餐
 ```
 
 **输出**：
-- 自动识别为 UpSeller 平台
-- 加载 UpSeller VIP 套餐测试文档
+- 识别订阅和权限相关的测试范围
+- 按需参考订阅用例模板
 - 生成包含套餐升级、权限控制、并发限制的测试用例
 
 ### 场景 2：测试订单同步
@@ -203,7 +190,7 @@ AI 自动执行：
 **输入**：
 ```
 测试订单同步功能
-支持 Amazon、eBay、Shopify 多平台
+支持 CHANNEL_C、CHANNEL_G、CHANNEL_F 多平台
 ```
 
 **输出**：
@@ -282,7 +269,7 @@ AI 自动执行：
 - **业务模型**：[business-models.md](references/base/business-models.md)
 - **测试模式**：[test-patterns.md](references/patterns/test-patterns.md)
 - **输出规范**：[output-schema.md](references/schemas/output-schema.md)
-- **缺陷分析**：[common.md](../knowledge/common.md)（含缺陷根因分析）
+- **缺陷分析**：可选本地知识文件 `knowledge/common.md`（含缺陷根因分析）
 
 ---
 
@@ -304,27 +291,17 @@ AI 自动执行：
 
 ---
 
-## 平台特定支持
+## 项目规则和通用模板
 
-### UpSeller 平台
-
-UpSeller 平台规则文件暂未部署到 `references/platforms/upseller/`，相关业务知识已整合到 `knowledge/` 模块文件中（如 product.md、order.md、inventory.md）。模板资源中的 VIP、采购、税务用例模板可直接使用。
-
-### 通用平台
-
-使用通用测试方法论和业务模型生成测试用例。
+把项目专属规则放入本地 `knowledge/`。订阅、采购和票据模板可按需参考，实际预期以当前需求为准。
 
 ---
 
 ## 常见问题
 
-### Q: 如何指定平台类型？
+### Q: 如何限定测试范围？
 
-在输入中包含平台关键词即可：
-```
-输入："测试 UpSeller VIP 套餐"
-→ 识别为 UpSeller 平台
-```
+在输入中明确说明功能范围、环境和涉及的外部系统。例如「测试订阅升级，只覆盖网页端和支付回调」。
 
 ### Q: 如何生成更多测试用例？
 

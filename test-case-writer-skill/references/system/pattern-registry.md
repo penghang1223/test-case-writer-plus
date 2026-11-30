@@ -860,7 +860,7 @@ tech_design_trigger_rules:
 ```yaml
 api_detection_matrix:
   json_request_body:
-    indicators: ["erpNo", "trackingNo", "skuList", "boxList", "warehouse"]
+    indicators: ["referenceNo", "trackingNo", "skuList", "boxList", "warehouse"]
     detected_patterns:
       - "ParameterValidation"
       - "BoundaryValue"

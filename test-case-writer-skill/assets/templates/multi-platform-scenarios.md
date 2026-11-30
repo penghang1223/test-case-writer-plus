@@ -2,73 +2,73 @@
 
 ## 测试范围
 
-本模板覆盖UpSeller ERP 多平台联动的复杂测试场景。
+本模板覆盖业务系统 多平台联动的复杂测试场景。
 
 ---
 
 ## 测试用例集
 
-# UpSeller多平台联动场景测试用例集
+# 通用业务多平台联动场景测试用例集
 
 ## 一、订单-库存联动（P0 优先级）
 
-### TC-MULTI-001：Shopee 下单扣 ERP 库存
+### TC-MULTI-001：CHANNEL_B 下单扣 业务系统 库存
 
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - Shopee 店铺授权
+  - CHANNEL_B 店铺授权
   - SKU001 库存为 100
   - 已开启库存同步
 - **测试步骤**
-  1. 客户在 Shopee 下单购买 SKU001（数量 10）
-  2. ERP 拉取订单
+  1. 客户在 CHANNEL_B 下单购买 SKU001（数量 10）
+  2. 业务系统 拉取订单
   3. 订单标记为"待发货"，扣减库存
-  4. 库存同步回 Shopee
+  4. 库存同步回 CHANNEL_B
 - **测试数据**
-  - platform: SHOPEE
+  - platform: CHANNEL_B
   - sku_code: SKU001
   - quantity: 10
   - initial_stock: 100
 - **预期结果**
-  - ERP 库存变更为 90
-  - Shopee 平台库存同步为 90
+  - 业务系统 库存变更为 90
+  - CHANNEL_B 平台库存同步为 90
   - 同步准确，无延迟
 
-### TC-MULTI-002：Amazon 下单扣库存（FBA）
+### TC-MULTI-002：CHANNEL_C 下单扣库存（第三方履约）
 
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - Amazon FBA 仓库订单
+  - CHANNEL_C 第三方履约 仓库订单
 - **测试步骤**
-  1. 客户在 Amazon 下单 FBA 商品
-  2. ERP 拉取订单
+  1. 客户在 CHANNEL_C 下单 第三方履约 商品
+  2. 业务系统 拉取订单
 - **测试数据**
-  - platform: AMAZON
-  - fulfillment_channel: AMAZON_FBA
+  - platform: CHANNEL_C
+  - fulfillment_channel: channel_c_FBA
 - **预期结果**
-  - 不扣减 ERP 库存
-  - FBA 仓库库存独立管理
+  - 不扣减 业务系统 库存
+  - 第三方履约 仓库库存独立管理
 
 ### TC-MULTI-003：订单取消后库存回滚
 
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - Shopee 订单已扣减库存
+  - CHANNEL_B 订单已扣减库存
 - **测试步骤**
-  1. 客户在 Shopee 取消订单
-  2. ERP 接收取消通知
+  1. 客户在 CHANNEL_B 取消订单
+  2. 业务系统 接收取消通知
   3. 订单状态变更为"已取消"
   4. 库存回滚
-  5. 库存同步回 Shopee
+  5. 库存同步回 CHANNEL_B
 - **测试数据**
   - order_id: ORD-SHOP-001
   - cancelled_quantity: 10
 - **预期结果**
-  - ERP 库存增加 10
-  - Shopee 平台库存同步为 100
+  - 业务系统 库存增加 10
+  - CHANNEL_B 平台库存同步为 100
   - 回滚准确
 
 ### TC-MULTI-004：同时扣减同一 SKU
@@ -76,34 +76,34 @@
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - SKU001 同步到 Shopee、Amazon、Lazada
-  - ERP 库存为 50
+  - SKU001 同步到 CHANNEL_B、CHANNEL_C、CHANNEL_D
+  - 业务系统 库存为 50
 - **测试步骤**
-  1. Shopee 客户下单 10 个
-  2. Amazon 客户同时下单 20 个
-  3. Lazada 客户同时下单 15 个
+  1. CHANNEL_B 客户下单 10 个
+  2. CHANNEL_C 客户同时下单 20 个
+  3. CHANNEL_D 客户同时下单 15 个
 - **测试数据**
   - initial_stock: 50
-  - shopee_order: 10
-  - amazon_order: 20
-  - lazada_order: 15
+  - channel_b_order: 10
+  - channel_c_order: 20
+  - channel_d_order: 15
 - **预期结果**
-  - ERP 库存正确扣减 45（剩余 5）
+  - 业务系统 库存正确扣减 45（剩余 5）
   - 各平台库存同步准确
   - 无并发冲突
 
 ## 二、退货-库存联动（P0 优先级）
 
-### TC-MULTI-005：Shopee 退货入库
+### TC-MULTI-005：CHANNEL_B 退货入库
 
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - Shopee 订单已发货
+  - CHANNEL_B 订单已发货
   - 客户申请退货
 - **测试步骤**
-  1. 客户在 Shopee 申请退货
-  2. ERP 接收退货通知
+  1. 客户在 CHANNEL_B 申请退货
+  2. 业务系统 接收退货通知
   3. 创建退货单
   4. 确认收货
   5. 库存回滚
@@ -114,19 +114,19 @@
   - 库存增加 5
   - 退货单状态正确
 
-### TC-MULTI-006：Amazon 退款库存处理
+### TC-MULTI-006：CHANNEL_C 退款库存处理
 
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - Amazon 订单已发货
+  - CHANNEL_C 订单已发货
   - 客户申请退款
 - **测试步骤**
-  1. 客户在 Amazon 申请退款
-  2. ERP 接收退款通知
+  1. 客户在 CHANNEL_C 申请退款
+  2. 业务系统 接收退款通知
   3. 验证库存处理
 - **测试数据**
-  - order_id: ORD-AMZ-001
+  - order_id: ORD-CHANNEL-C-001
   - return_quantity: 3
 - **预期结果**
   - 库存正确处理
@@ -175,15 +175,15 @@
 - **优先级**: P0
 - **测试方法**: 场景法
 - **前置条件**
-  - SKU001 同步到 Shopee、Amazon、Lazada
-  - ERP 库存为 100
+  - SKU001 同步到 CHANNEL_B、CHANNEL_C、CHANNEL_D
+  - 业务系统 库存为 100
 - **测试步骤**
-  1. 修改 ERP 库存为 80
+  1. 修改 业务系统 库存为 80
   2. 触发库存同步
   3. 验证各平台库存
 - **测试数据**
-  - erp_stock: 80
-  - platforms: [SHOPEE, AMAZON, LAZADA]
+  - system_stock: 80
+  - platforms: [CHANNEL_B, CHANNEL_C, CHANNEL_D]
 - **预期结果**
   - 所有平台库存同步为 80
   - 数据一致性正确
@@ -195,12 +195,12 @@
 - **前置条件**
   - SKU001 同步到多个平台
 - **测试步骤**
-  1. 修改 ERP 价格
+  1. 修改 业务系统 价格
   2. 触发价格同步
   3. 验证各平台价格
 - **测试数据**
-  - erp_price: 100
-  - platforms: [SHOPEE, AMAZON, LAZADA]
+  - system_price: 100
+  - platforms: [CHANNEL_B, CHANNEL_C, CHANNEL_D]
 - **预期结果**
   - 所有平台价格同步正确
   - 考虑汇率转换
@@ -214,12 +214,12 @@
 - **前置条件**
   - 同一客户在不同平台下单
 - **测试步骤**
-  1. 客户在 Shopee 下单
-  2. 同一客户在 Amazon 下单
+  1. 客户在 CHANNEL_B 下单
+  2. 同一客户在 CHANNEL_C 下单
   3. 验证订单合并
 - **测试数据**
   - customer_id: CUST-001
-  - orders: [ORD-SHOP-001, ORD-AMZ-001]
+  - orders: [ORD-SHOP-001, ORD-CHANNEL-C-001]
 - **预期结果**
   - 订单正确合并
   - 客户信息统一
@@ -235,8 +235,8 @@
   2. 从其他平台调配库存
   3. 验证调配结果
 - **测试数据**
-  - shopee_stock: 10
-  - amazon_stock: 100
+  - channel_b_stock: 10
+  - channel_c_stock: 100
   - transfer_quantity: 50
 - **预期结果**
   - 库存调配成功
@@ -255,7 +255,7 @@
   2. 验证异常处理
 - **测试数据**
   - error_type: TIMEOUT
-  - platform: SHOPEE
+  - platform: CHANNEL_B
 - **预期结果**
   - 重试机制启动
   - 记录错误日志
@@ -265,15 +265,15 @@
 - **优先级**: P1
 - **测试方法**: 错误推测
 - **前置条件**
-  - ERP 与平台库存不一致
+  - 业务系统 与平台库存不一致
 - **测试步骤**
   1. 检测数据不一致
   2. 触发修复机制
   3. 验证修复结果
 - **测试数据**
-  - erp_stock: 100
+  - system_stock: 100
   - platform_stock: 90
-  - platform: AMAZON
+  - platform: CHANNEL_C
 - **预期结果**
   - 数据一致性修复
   - 修复记录完整

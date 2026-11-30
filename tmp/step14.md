@@ -144,7 +144,7 @@ description: 规则描述
 
 场景3_API 模式识别:
   输入: "/api/order/edit-relation"
-  知识库: upseller-apis.md
+  知识库: project-apis.md
   提升: 自动识别为编辑配对接口，触发关联测试
 
 场景4_业务规则应用:
@@ -187,7 +187,7 @@ description: 规则描述
 
 - `business-entities/order.md` - 更新
 - `business-entities/promotion.md` - 新增
-- `api-patterns/upseller-apis.md` - 更新
+- `api-patterns/project-apis.md` - 更新
 ```
 
 ---

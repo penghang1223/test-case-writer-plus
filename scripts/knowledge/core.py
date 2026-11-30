@@ -273,7 +273,7 @@ def distill_defects():
 
 def distill_apis():
     """提炼 API 模式"""
-    content = read_file("02-API模式/upseller-apis.md")
+    content = read_file("02-API模式/project-apis.md")
     if not content:
         return ""
 

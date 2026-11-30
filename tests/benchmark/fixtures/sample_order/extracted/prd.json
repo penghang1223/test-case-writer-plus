@@ -1,0 +1,11 @@
+{
+  "sections": [{"heading": "订单创建", "content": "卖家在订单列表点击创建订单，填写收件人信息后提交。订单状态包括待支付、已支付、已发货、已签收。"}],
+  "tables": [],
+  "business_rules": [
+    {"rule_id": "BR-001", "description": "订单金额必须大于 0"},
+    {"rule_id": "BR-002", "description": "订单必须绑定收件人"}
+  ],
+  "api_definitions": [],
+  "sql_definitions": [],
+  "_meta": {"source_file": "sample_order_prd.docx", "artifact_type": "prd", "extraction_mode": "prd"}
+}

@@ -93,7 +93,7 @@ pattern_selector:
         
   # 规则5: 涉及平台同步
   integration_patterns:
-    condition: "业务涉及平台同步（Shopee/Amazon/Lazada）"
+    condition: "业务涉及平台同步（CHANNEL_B/CHANNEL_C/CHANNEL_D）"
     patterns:
       - name: "IntegrationSync"
         priority: "P0"
@@ -356,7 +356,7 @@ pattern_spec:
       condition: "业务涉及外部系统"
       action: "验证跨系统数据一致性"
       examples:
-        - 平台订单 → ERP订单
+        - 平台订单 → 业务系统订单
         - 支付成功 → 订单状态
       min_cases: 1
       
@@ -380,7 +380,7 @@ pattern_spec:
 
 ### 2.6 IntegrationSync（平台同步模式）
 
-**触发条件**：业务涉及平台同步（Shopee/Amazon/Lazada）
+**触发条件**：业务涉及平台同步（CHANNEL_B/CHANNEL_C/CHANNEL_D）
 
 ```yaml
 pattern_spec:
@@ -394,15 +394,15 @@ pattern_spec:
       condition: "业务涉及平台数据同步"
       action: "验证平台同步逻辑"
       examples:
-        - Shopee订单 → ERP订单
-        - ERP库存 → Shopee库存
+        - CHANNEL_B订单 → 业务系统订单
+        - 业务系统库存 → CHANNEL_B库存
       min_cases: 2
       
     sync_conflict:
       condition: "同步可能冲突"
       action: "模拟同步冲突"
       examples:
-        - 平台和ERP同时修改
+        - 平台和业务系统同时修改
         - 多平台同时修改
       expected: "冲突检测和处理正确"
       min_cases: 1

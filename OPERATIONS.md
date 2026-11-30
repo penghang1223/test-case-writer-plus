@@ -24,7 +24,7 @@ cp "订单功能PRD.docx" test-case-writer-skill/input/prd/
 **AI自动完成**：
 1. 创建需求目录 `requirements/REQ-XXX-订单功能/`
 2. 提取数据（Word → Markdown/JSON）
-3. 执行15步生成流程
+3. 按 [S0–S13 工作流](test-case-writer-skill/references/system/stage-workflow.md) 执行
 4. 输出测试用例到 `output/current/test-cases/`
 
 ---
@@ -237,7 +237,7 @@ ls requirements/REQ-001-*/output/versions/
 
 或使用转换脚本：
 ```bash
-python scripts/convert_to_excel.py requirements/REQ-XXX-*/output/current/test-cases/*.md
+python scripts/output/md2excel.py "requirements/REQ-XXX-需求名/extracted/test-cases.json" --output "./test-cases.xlsx"
 ```
 
 ### Q4: P0用例太多/太少怎么办？
@@ -305,7 +305,7 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 ```
 
 **核心文件**：
-- `execution-engine.md` — 15步执行流程
+- `stage-workflow.md` — S0–S13 工作流
 - `pattern-registry.md` — Pattern注册中心
 - `quality-checks.md` — 6项强制校验
 
@@ -330,7 +330,7 @@ cp "你的PRD.docx" test-case-writer-skill/input/prd/
 
 ```bash
 # 将文档放入对应模块目录
-cp "美客多产品需求.docx" raw-knowledge/01-product/
+cp "CHANNEL_A产品需求.docx" raw-knowledge/01-product/
 cp "订单技术方案.docx" raw-knowledge/02-order/
 ```
 
@@ -354,13 +354,13 @@ cp "订单技术方案.docx" raw-knowledge/02-order/
 ## 知识层更新报告 - product 模块
 
 ### 新增
-- [PROD-ML-002] 美客多产品支持箱唛信息（来源：美客多产品需求.docx）
+- [PROD-ML-002] CHANNEL_A产品支持箱唛信息（来源：CHANNEL_A产品需求.docx）
 
 ### 变更
 - 产品状态机：新增"审核中→已驳回"状态转换（来源：订单技术方案.docx）
 
 ### 废弃
-- ~~[PROD-OLD-001] 旧版批量编辑规则~~（DEPRECATED: 2026-05-09 由 美客多产品需求.docx 废弃）
+- ~~[PROD-OLD-001] 旧版批量编辑规则~~（DEPRECATED: 2026-05-09 由 CHANNEL_A产品需求.docx 废弃）
 
 ### 统计
 - 新增规则: 2 条

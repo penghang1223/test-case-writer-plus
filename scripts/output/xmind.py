@@ -135,6 +135,31 @@ class XMindZenGenerator:
                 e = create_topic(str(exp), branch_folded=True)
                 add_children(exp_topic, [e])
 
+        # 结构化断言（Task 14：保留 type/target/operator/expected/source_refs）
+        assertions = details.get("assertions", [])
+        if assertions:
+            ass_topic = create_topic("断言", branch_folded=True)
+            add_children(case_topic, [ass_topic])
+            for a in assertions:
+                if isinstance(a, dict):
+                    line = f"[{a.get('type','')}] {a.get('target','')} {a.get('operator','')} {a.get('expected','')}"
+                    if a.get("source_refs"):
+                        line += f"  (refs: {','.join(a['source_refs'])})"
+                else:
+                    line = str(a)
+                add_children(ass_topic, [create_topic(line, branch_folded=True)])
+
+        # 来源引用（Task 14：保留 source_refs / requirement_refs）
+        source_refs = details.get("sourceRefs", [])
+        req_refs = details.get("requirementRefs", [])
+        if source_refs or req_refs:
+            ref_topic = create_topic("来源引用", branch_folded=True)
+            add_children(case_topic, [ref_topic])
+            for r in source_refs:
+                add_children(ref_topic, [create_topic(f"source: {r}", branch_folded=True)])
+            for r in req_refs:
+                add_children(ref_topic, [create_topic(f"req: {r}", branch_folded=True)])
+
         return case_topic
 
     def add_summary(self, summary: Dict):
@@ -216,6 +241,7 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
     module_re = re.compile(r"^##\s+(.+)$")
     subgroup_re = re.compile(r"^###\s+(.+)$")
     case_re = re.compile(r"^-\s*(TC[-A-Z0-9]+(?:-P[0-3])?)[：:]\s*(.+)$")
+    point_re = re.compile(r"^-\s*\*\*\[(P[0-3])\]\s*(.+?)\*\*\s*$")
     # attr_re: 匹配 - **字段**: 值 或 - **字段**： (值可为空)
     attr_re = re.compile(r"^-\s*\*\*(.+?)\*\*[：:]?\s*(.*)$")
     content_re = re.compile(r"^\s+(\d+)\.\s+(.+)$")
@@ -249,19 +275,21 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
 
         # 用例标题
         m = case_re.match(stripped)
-        if m:
-            case_id = m.group(1)
-            case_name = m.group(2)
+        point = point_re.match(stripped)
+        if m or point:
+            case_id = m.group(1) if m else f"TC-POINT-{i + 1}"
+            case_name = m.group(2) if m else point.group(2)
             current_case = {
                 "id": case_id,
                 "name": case_name,
-                "priority": "",
+                "priority": point.group(1) if point else "",
                 "testMethod": "",
                 "preconditions": [],
                 "testSteps": [],
                 "testData": {},
                 "expectedResults": [],
             }
+            current_section = None
             if current_module and current_subgroup:
                 modules[current_module][current_subgroup].append(current_case)
             elif current_module:
@@ -273,6 +301,15 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
 
         # 用例属性
         if current_case:
+            point_id = re.match(r"^-\s*用例[：:]\s*(TC-[\w-]+)$", stripped)
+            if point_id:
+                current_case["id"] = point_id.group(1)
+                i += 1
+                continue
+            if stripped.startswith("- ✅ "):
+                current_case["expectedResults"].append(stripped.removeprefix("- ✅ "))
+                i += 1
+                continue
             m = attr_re.match(stripped)
             if m:
                 key = m.group(1)
@@ -281,6 +318,8 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
                     current_case["priority"] = value
                 elif key == "测试方法":
                     current_case["testMethod"] = value
+                elif value and (key == "预期结果" or key.startswith("断言")):
+                    current_case["expectedResults"].append(value)
                 else:
                     current_section = key
                 i += 1
@@ -325,6 +364,35 @@ def parse_test_cases_from_md(md_path: str) -> Dict:
         "modules": modules,
         "testSuite": {"name": "测试用例集"},
     }
+
+
+def generate_xmind_from_cases(case_dicts: List[Dict], output_path: str, title: str = "测试用例集"):
+    """从 Canonical TestCase dict 列表直接生成 XMind（Task 14）。
+
+    不反向解析 Markdown；保留 case ID、优先级、source_refs、结构化断言。
+    """
+    generator = XMindZenGenerator(title)
+    # 按 module 分组
+    modules: Dict[str, List[Dict]] = {}
+    for c in case_dicts:
+        modules.setdefault(c.get("module", "未分类"), []).append(c)
+
+    for module_name, cases in modules.items():
+        priorities = {c.get("priority", "") for c in cases}
+        mod = generator.add_module(module_name, priority="/".join(sorted(p for p in priorities if p)))
+        for c in cases:
+            details = {
+                "priority": c.get("priority", ""),
+                "preconditions": c.get("preconditions", []),
+                "testSteps": [s.get("action", str(s)) for s in c.get("steps", [])],
+                "testData": c.get("test_data") or {},
+                "assertions": c.get("assertions", []),
+                "sourceRefs": c.get("source_refs", []),
+                "requirementRefs": c.get("requirement_refs", []),
+            }
+            generator.add_test_case(mod, c.get("id", ""), c.get("title", ""), details)
+    generator.save(output_path)
+    return output_path
 
 
 def generate_xmind_from_md_structure(data: Dict, output_path: str, title: str = "测试用例集"):

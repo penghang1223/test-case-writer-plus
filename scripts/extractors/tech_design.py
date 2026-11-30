@@ -21,9 +21,21 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 from dataclasses import dataclass, asdict
+
+if __package__ in (None, ""):
+    sys.path[0] = str(Path(__file__).resolve().parents[2])
+
 from docx import Document
 from docx.table import Table
 from docx.text.paragraph import Paragraph
+
+# 统一产物契约（Task 4）
+from scripts.extractors._artifact_contract import (
+    add_artifact_type_arg,
+    infer_mode,
+    make_meta,
+    resolve_output_paths,
+)
 
 
 @dataclass
@@ -439,7 +451,7 @@ class TechDesignExtractor:
     def _infer_api_from_json(self, json_obj: Dict):
         """从JSON对象推断API结构"""
         # 检测是否为请求/响应结构
-        request_indicators = ['erpNo', 'trackingNo', 'warehouse', 'skuList', 'boxList']
+        request_indicators = ['referenceNo', 'trackingNo', 'warehouse', 'skuList', 'boxList']
         response_indicators = ['code', 'message', 'data', 'requestId']
 
         has_request = any(k in json_obj for k in request_indicators)
@@ -561,6 +573,7 @@ def main():
     parser.add_argument('output_dir', help='输出目录')
     parser.add_argument('--api-schema', action='store_true',
                         help='同时生成OpenAPI规范文件')
+    add_artifact_type_arg(parser)
 
     args = parser.parse_args()
 
@@ -571,21 +584,33 @@ def main():
     os.makedirs(args.output_dir, exist_ok=True)
 
     base_name = Path(args.input).stem
-    output_json = os.path.join(args.output_dir, f"{base_name}.json")
+    paths = resolve_output_paths(args.output_dir, args.artifact_type, base_name)
+    output_json = paths["json"]
+    output_yaml = paths["api_yaml"]
+    output_md = paths["md"]
 
-    print(f"[信息] 分析技术方案: {args.input}")
+    print(f"[信息] 分析技术方案: {args.input}" + (
+        f" (artifact-type={args.artifact_type})" if args.artifact_type else ""))
 
     extractor = TechDesignExtractor(args.input)
     result = extractor.extract()
+
+    # 产物 metadata：保存原始文件名，不再体现在核心产物文件名中。
+    result["_meta"] = make_meta(Path(args.input).name, args.artifact_type, "tech-design")
 
     # 写入JSON
     with open(output_json, 'w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
     print(f"[OK] 提取结果: {output_json}")
 
+    # 写入 Markdown（.md 输入时保留原内容；.docx 输入时跳过，不阻塞）
+    if output_md and args.input.lower().endswith(".md"):
+        with open(output_md, 'w', encoding='utf-8') as f:
+            f.write(Path(args.input).read_text(encoding='utf-8'))
+        print(f"[OK] Markdown saved: {output_md}")
+
     # 生成OpenAPI规范
-    if args.api_schema:
-        output_yaml = os.path.join(args.output_dir, f"{base_name}-api.yaml")
+    if args.api_schema and output_yaml:
         generate_openapi_spec(result, output_yaml)
         print(f"[OK] API规范: {output_yaml}")
 

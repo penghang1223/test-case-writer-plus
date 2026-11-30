@@ -76,7 +76,7 @@
 | [data-generation-guide.md](data-generation/data-generation-guide.md) | 测试数据、数据生成、数据脱敏、正交实验 | P1 |
 | [defect-management-guide.md](defect-management/defect-management-guide.md) | 缺陷管理、缺陷分级、缺陷跟踪 | P2 |
 | [compatibility-testing.md](compatibility/compatibility-testing.md) | 兼容性、浏览器、移动端、分辨率 | P2 |
-| [platform-specific-testing.md](platforms/platform-specific-testing.md) | Shopee、Amazon、Lazada、TikTok、Mercado | P1 |
+| [platform-specific-testing.md](platforms/platform-specific-testing.md) | CHANNEL_B、CHANNEL_C、CHANNEL_D、CHANNEL_E、CHANNEL_A | P1 |
 
 ---
 
@@ -100,9 +100,9 @@
 | [test-report-template.md](../assets/templates/test-report-template.md) | 测试报告模板 | 按需 |
 | [order-sync-test-cases.md](../assets/templates/order-sync-test-cases.md) | 用例模板：订单同步 | 按需 |
 | [inventory-sync-test-cases.md](../assets/templates/inventory-sync-test-cases.md) | 用例模板：库存同步 | 按需 |
-| [upseller-vip-subscription-test-cases.md](../assets/templates/upseller-vip-subscription-test-cases.md) | 用例模板：VIP套餐 | 按需 |
-| [upseller-procurement-test-cases.md](../assets/templates/upseller-procurement-test-cases.md) | 用例模板：采购单 | 按需 |
-| [upseller-tax-compliance-test-cases.md](../assets/templates/upseller-tax-compliance-test-cases.md) | 用例模板：税务合规 | 按需 |
+| [vip-subscription-test-cases.md](../assets/templates/vip-subscription-test-cases.md) | 用例模板：VIP套餐 | 按需 |
+| [procurement-test-cases.md](../assets/templates/procurement-test-cases.md) | 用例模板：采购单 | 按需 |
+| [tax-compliance-test-cases.md](../assets/templates/tax-compliance-test-cases.md) | 用例模板：税务合规 | 按需 |
 
 ---
 

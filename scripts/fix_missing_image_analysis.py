@@ -20,7 +20,7 @@ from datetime import datetime
 
 # 引入闸门检查模块
 sys.path.insert(0, str(Path(__file__).parent / "extractors"))
-from _image_gate import check_image_analysis_gate, format_image_list
+from _image_gate import build_pending_task_manifest, check_image_analysis_gate, format_image_list
 
 
 def generate_analysis_prompt(req_dir: Path, image_files: list) -> str:
@@ -227,35 +227,25 @@ def main():
     task_file.write_text(json.dumps(task_json, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[生成] 任务清单: {task_file}")
 
-    # 生成一个极简的 images-content.md 框架（仅含总览表，具体内容需AI填充）
+    # 生成 pending 任务清单 image-analysis.json（注意：这是任务，不是通过结果）
+    # 闸门会拒绝 pending 条目，因此本文件本身不会被判为完成；需 AI 视觉分析后填充实体字段。
+    analysis_json = extracted_dir / "image-analysis.json"
+    manifest = build_pending_task_manifest(images_dir)
+    analysis_json.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[生成] 任务清单(待分析): {analysis_json}")
+
+    # images-content.md 仅作为人类可读展示框架（不参与闸门判定，不会被当作通过结果）
     content_md = extracted_dir / "images-content.md"
     if not content_md.exists():
         framework = [
-            "# 图片分析结果",
+            "# 图片分析结果（人类展示用，闸门以 image-analysis.json 为准）",
             "",
-            f"> 分析时间: {datetime.now().strftime('%Y-%m-%d')}",
             f"> 图片总数: {len(image_files)} 张",
-            f"> 状态: 待完成AI视觉分析",
+            f"> 状态: 待完成AI视觉分析（请填充 image-analysis.json 后本文件自动同步）",
             "",
-            "---",
-            "",
-            "## 图片总览",
-            "",
-            "| 序号 | 文件名 | 类型 | 关键内容摘要 |",
-            "|------|--------|------|--------------|",
         ]
-        for i, img in enumerate(sorted(image_files), 1):
-            rel = img.relative_to(images_dir)
-            framework.append(f"| {i} | {rel} | 待分析 | 待分析 |")
-        framework.extend([
-            "",
-            "## 详细分析",
-            "",
-            "> 请使用 Claude Code 的 Read 工具逐张读取图片，填充以下内容",
-            "",
-        ])
         content_md.write_text("\n".join(framework), encoding="utf-8")
-        print(f"[生成] 分析框架: {content_md}")
+        print(f"[生成] 展示框架(非判定依据): {content_md}")
 
     print("\n" + "=" * 60)
     print("修复材料已生成，请按以下方式完成图片分析：")

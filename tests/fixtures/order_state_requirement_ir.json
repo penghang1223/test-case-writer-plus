@@ -1,0 +1,112 @@
+{
+  "requirement_id": "REQ-ORDER-STATE",
+  "title": "订单状态需求",
+  "input_hash": "h-order",
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "source_id": "S-1",
+      "source_type": "prd",
+      "file_path": null,
+      "location": null,
+      "content_summary": "订单状态流转需求",
+      "content_hash": null
+    }
+  ],
+  "actors": [],
+  "entities": [
+    "Order"
+  ],
+  "operations": [],
+  "fields": [
+    {
+      "field_id": "F-amount",
+      "name": "amount",
+      "entity": "orders",
+      "type": "decimal",
+      "required": true,
+      "min_length": null,
+      "max_length": null,
+      "min_value": 0.0,
+      "max_value": 100.0,
+      "enum_values": [],
+      "default": null,
+      "source_refs": [
+        "S-1"
+      ]
+    }
+  ],
+  "business_rules": [
+    {
+      "rule_id": "BR-1",
+      "description": "订单金额0-100",
+      "source_refs": [
+        "S-1"
+      ],
+      "confidence": 1.0,
+      "is_inference": false
+    },
+    {
+      "rule_id": "BR-2",
+      "description": "订单需绑定收件人",
+      "source_refs": [
+        "S-1"
+      ],
+      "confidence": 1.0,
+      "is_inference": false
+    }
+  ],
+  "state_machines": [
+    {
+      "sm_id": "SM-1",
+      "entity": "Order",
+      "states": [
+        "pending",
+        "paid",
+        "shipped",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from_state": "pending",
+          "to_state": "paid",
+          "trigger": null,
+          "is_legal": true
+        },
+        {
+          "from_state": "paid",
+          "to_state": "shipped",
+          "trigger": null,
+          "is_legal": true
+        },
+        {
+          "from_state": "paid",
+          "to_state": "cancelled",
+          "trigger": null,
+          "is_legal": false
+        }
+      ],
+      "terminal_states": [
+        "shipped",
+        "cancelled"
+      ],
+      "source_refs": []
+    }
+  ],
+  "interfaces": [],
+  "ui_elements": [],
+  "risks": [
+    {
+      "risk_id": "R-1",
+      "category": "concurrency",
+      "description": "并发下单一致性",
+      "invariant": null,
+      "severity": "P1",
+      "source_refs": [
+        "S-1"
+      ]
+    }
+  ],
+  "ambiguities": [],
+  "knowledge_refs": []
+}

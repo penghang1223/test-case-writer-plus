@@ -1,0 +1,41 @@
+[project]
+name = "test-case-writer-plus"
+version = "0.1.0"
+description = "AI 测试用例生成引擎：需求结构化 -> 候选生成 -> 覆盖审计 -> 定向补洞 -> 结构化输出"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+# ---------------------------------------------------------------------------
+# pytest 配置
+# ---------------------------------------------------------------------------
+# 关键纪律（来自优化计划 Task 1）：
+#   1. 仅收集 tests/，绝不收集 scripts/tests/test_feishu.py（含真实联网副作用）。
+#   2. norecursedirs 屏蔽 scripts/ 及各运行时目录，避免误收集。
+#   3. pythonpath=["."] 让 tests/ 能以 `scripts.tc_engine.*` 形式导入引擎。
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+norecursedirs = [
+    "scripts",
+    "input",
+    "requirements",
+    "knowledge",
+    "raw-knowledge",
+    "tmp",
+    ".git",
+    ".hermes",
+]
+addopts = "-q"
+filterwarnings = [
+    "error::DeprecationWarning:pydantic.*",
+]

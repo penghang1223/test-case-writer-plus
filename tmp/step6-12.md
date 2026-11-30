@@ -34,7 +34,7 @@ analysis_steps:
     action: "检测API相关内容"
     detection_rules:
       json_code_blocks:
-        indicators: ["\"erpNo\"", "\"trackingNo\"", "\"skuList\"", "\"boxList\""]
+        indicators: ["\"referenceNo\"", "\"trackingNo\"", "\"skuList\"", "\"boxList\""]
         type: "API_REQUEST/RESPONSE"
 
       sql_definitions:

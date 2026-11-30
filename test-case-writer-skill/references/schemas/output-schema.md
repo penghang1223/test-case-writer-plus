@@ -808,7 +808,7 @@ XMind 支持通过 Markdown 导入生成思维导图，采用简洁的层级结�
 
 ### 参考模板
 
-详细格式参考：`[assets/xmind-template.md](assets/xmind-template.md)`
+详细格式参考 [XMind 模板](../../assets/templates/xmind-template.md)。
 
 ---
 

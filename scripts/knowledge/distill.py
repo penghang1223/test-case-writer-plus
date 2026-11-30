@@ -179,7 +179,7 @@ def merge_entity_content(existing_content, new_content, entity_name, source_path
     lines = []
     lines.append("---")
     lines.append(f"entity_type: 业务实体")
-    lines.append(f"platform: UpSeller")
+    lines.append(f"platform: 通用业务")
     lines.append(f"updated_at: {now}")
     related = existing_fm.get("related_entities", "[]")
     lines.append(f"related_entities: {related}")
@@ -219,7 +219,7 @@ def create_new_entity(content, entity_name, source_path):
     lines = []
     lines.append("---")
     lines.append(f"entity_type: 业务实体")
-    lines.append(f"platform: UpSeller")
+    lines.append(f"platform: 通用业务")
     lines.append(f"source_req: {source_path.stem}")
     lines.append(f"created_at: {now}")
     lines.append(f"updated_at: {now}")

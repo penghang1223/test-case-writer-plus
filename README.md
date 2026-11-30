@@ -1,12 +1,12 @@
 # test-case-writer-plus
 
-> 基于 AI 的跨境 ERP 测试用例自动生成引擎
+> 基于 AI 的通用软件测试用例生成引擎
 
 ---
 
 ## 简介
 
-**test-case-writer-plus** 是一个专为跨境电商平台（UpSeller）设计的测试用例自动生成系统。它能够从 PRD 需求文档、技术方案中自动提取结构化数据，并基于风险模式、API 模式、业务模式智能生成高质量、可执行的测试用例。
+**test-case-writer-plus** 从 PRD、技术方案、接口定义和界面原型中提取测试依据，结合风险、API 和业务规则生成可执行、可追溯的测试用例。
 
 核心目标：将测试用例编写时间从 **1-2 天** 缩短至 **30 分钟以内**。
 
@@ -18,7 +18,7 @@
 |------|------|
 | **智能文档提取** | 支持 Word / 飞书文档（docx/wiki）/ PDF 自动提取为 Markdown + JSON |
 | **图片 AI 分析** | 自动识别 PRD 截图中的界面元素、流程图、表格（强制闸门，不分析不继续） |
-| **Pattern 驱动生成** | 基于 19 种风险模式 + API/业务模式智能生成用例 |
+| **Pattern 驱动生成** | 风险、API、业务、错误和 UI 模式 |
 | **条件化模块生成** | 接口/性能/安全模块仅在 PRD 提及时生成，未提及不生成 |
 | **6 项强制质量校验** | 优先级分布 / 风险覆盖 / 参数覆盖 / 结构化断言 / 图片分析覆盖 / UI元素覆盖 |
 | **多格式输出** | 默认 XMind Markdown（可导入 XMind Zen），支持 Excel / JSON / CSV |
@@ -57,7 +57,7 @@ cp "你的需求文档.docx" input/prd/
 为 "input/prd/你的需求文档.docx" 生成测试用例
 ```
 
-AI 将自动完成 15 步执行流程：
+用例生成按 [S0–S13 工作流](test-case-writer-skill/references/system/stage-workflow.md) 推进。历史执行引擎的能力索引：
 1. 知识上下文加载
 2. 数据提取（Word → Markdown + JSON）
 3. 需求验证（防止误操作）
@@ -150,7 +150,7 @@ test-case-writer-plus/
     │       └── user/                    # 用户自定义模板
     └── references/                      # 技能参考文档
         ├── system/                      # 执行引擎、Pattern 路由
-        │   ├── execution-engine.md      # 15步执行流程（唯一入口）
+        │   ├── stage-workflow.md        # S0–S13 用例流程
         │   ├── pattern-registry.md      # Pattern 注册中心
         │   ├── generation-flow.md       # 用例生成流程（Step 6-12）
         │   ├── output-version-flow.md   # 输出版本流程（Step 13）
@@ -174,10 +174,12 @@ test-case-writer-plus/
 
 | 文档 | 说明 |
 |------|------|
-| [CLAUDE.md](CLAUDE.md) | 项目完整指南（15步流程、目录结构、约束规则） |
+| [CLAUDE.md](CLAUDE.md) | 项目和开发约定 |
+| [安装与渠道配置](docs/setup-guide.md) | 依赖、本地与远程文档渠道 |
+| [格式 A/B](docs/testcase_format.md) | 完整用例与测试点表示 |
 | [SKILL.md](test-case-writer-skill/SKILL.md) | AI 执行入口 |
 | [QUICKSTART.md](test-case-writer-skill/QUICKSTART.md) | 快速开始指南 |
-| [OPERATIONS.md](test-case-writer-skill/OPERATIONS.md) | 操作指引 |
+| [OPERATIONS.md](OPERATIONS.md) | 操作指引 |
 
 ---
 
@@ -225,5 +227,5 @@ test-case-writer-plus/
 ## 维护信息
 
 - **主要维护者**: 彭航
-- **目标平台**: UpSeller 跨境电商 ERP
+- **适用范围**：软件功能、接口、交互和回归测试
 - **最后更新**: 2026-05-22

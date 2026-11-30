@@ -27,9 +27,9 @@ RAW_DIRS = {
 
 # 旧 knowledgebase/ dump 目录（已废弃，仅用于遗留数据检测）
 LEGACY_DUMP_DIRS = [
-    PROJECT_ROOT / "knowledgebase" / "01-UpSeller业务知识库",
-    PROJECT_ROOT / "knowledgebase" / "01-UpSeller业务知识库-备用运营",
-    PROJECT_ROOT / "knowledgebase" / "02-UpSeller技术运营知识库",
+    PROJECT_ROOT / "knowledgebase" / "01-业务知识库",
+    PROJECT_ROOT / "knowledgebase" / "01-运营知识库",
+    PROJECT_ROOT / "knowledgebase" / "02-技术知识库",
 ]
 
 # 核心知识目录（L2 knowledge/ 下的子目录）

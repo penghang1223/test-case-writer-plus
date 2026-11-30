@@ -169,7 +169,7 @@ description: 规则描述
 
 场景3_API 模式识别:
   输入: "/api/order/edit-relation"
-  知识库: upseller-apis.md
+  知识库: project-apis.md
   提升: 自动识别为编辑配对接口，触发关联测试
 
 场景4_业务规则应用:
@@ -212,33 +212,33 @@ description: 规则描述
 
 - `business-entities/order.md` - 更新
 - `business-entities/promotion.md` - 新增
-- `api-patterns/upseller-apis.md` - 更新
+- `api-patterns/project-apis.md` - 更新
 ```
 
 ---
 
 ---
 
-## Step 15: 自动归档推送（强制）
+## Step 15: 用例归档与发布
 
 ### 目的
 
-每次生成测试用例后，自动将本次工作成果（requirements/ 下的用例文件、图片分析、版本报告等）推送到远程仓库，确保团队其他成员可以立即获取最新用例。
+经用户确认发布后，将指定需求的正式用例归档到独立远程分支。
 
 ### 触发时机
 
 - Step 13 输出格式化完成后
 - Step 14 知识沉淀完成后
-- **强制执行，不可跳过**
+- 只在用户选择 Git 发布时执行。
 
 ### 执行命令
 
 ```bash
-# 方式1: 自动检测变更并推送（含引用计数更新）
-python scripts/auto_push.py
+# 预览待发布文件
+python scripts/auto_push.py "requirements/REQ-XXX-需求名称" --dry-run
 
-# 方式2: 指定需求目录推送
-python scripts/auto_push.py requirements/REQ-XXX-需求名称
+# 在独立分支发布
+python scripts/auto_push.py "requirements/REQ-XXX-需求名称" --remote origin
 ```
 
 ### 文件引用计数更新（Step 15.1）
@@ -246,10 +246,7 @@ python scripts/auto_push.py requirements/REQ-XXX-需求名称
 每次生成完成后，**必须**更新文件引用计数器，记录本次加载了哪些 references/ 和 knowledge/ 文件。
 
 ```bash
-# 方式1: 通过 auto_push.py 自动调用（推荐）
-python scripts/auto_push.py requirements/REQ-XXX
-
-# 方式2: 手动更新引用计数
+# 手动更新引用计数
 python scripts/update_file_ref_counter.py REQ-XXX deep 342 <<EOF
 references/system/execution-engine.md
 references/patterns/risk-patterns.md
@@ -270,8 +267,7 @@ EOF
 ```yaml
 auto_push_scope:
   include:
-    - "requirements/REQ-*/**"      # 所有需求工作区
-    - "test-case-writer-skill/references/knowledge/**"  # 知识库更新
+    - "指定需求的正式用例文件"
   exclude:
     - "temp_images/"
     - "*.tmp"
@@ -282,15 +278,14 @@ auto_push_scope:
 
 | 失败场景 | 处理方式 |
 |----------|----------|
-| 无 meiyunji-new remote | 跳过推送，提示用户手动配置 |
+| 未配置指定的 remote | 跳过推送，提示用户检查配置 |
 | 无变更 | 正常结束，不提交空 commit |
-| pull 冲突 | 优先保留本地新生成的用例，自动合并后推送 |
-| push 被拒 | 重试一次，仍失败则提示用户手动处理 |
+| 分支分叉或 push 被拒 | 保留本地提交，检查远端分支后再发布 |
 
 ### 成功确认
 
 推送完成后必须确认：
-- [ ] `git log meiyunji-new/main --oneline -1` 显示最新 commit
+- [ ] 目标远程分支显示对应归档 commit
 - [ ] commit 信息包含本次 REQ 名称
 
 ---

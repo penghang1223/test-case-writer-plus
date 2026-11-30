@@ -44,7 +44,7 @@ knowledge_context_injection:
       - 实体定义、状态机引用、业务规则、缺陷根因
       - API 列表、模块间交互、平台差异
     example: |
-      PRD 涉及"产品"、"美客多" → 加载 product.md + state-machines/product-states.md
+      PRD 涉及"产品"、"CHANNEL_A" → 加载 product.md + state-machines/product-states.md
       PRD 涉及"订单"、"配对" → 加载 order.md + state-machines/order-states.md
 
   step_4_chain_related:

@@ -29,16 +29,22 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-# 统一路径配置
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from common.paths import KNOWLEDGE_DIR as KB_ROOT, REQUIREMENTS_DIR
+if __package__ in (None, ""):
+    sys.path[0] = str(Path(__file__).resolve().parents[2])
+
+from scripts.common.paths import KNOWLEDGE_DIR as KB_ROOT, REQUIREMENTS_DIR
+from scripts.config import get, resolve_path
 
 # 图片分析闸门
-sys.path.insert(0, str(Path(__file__).parent))
-from _image_gate import check_image_analysis_gate
+from scripts.extractors._image_gate import check_image_analysis_gate
+from scripts.extractors._artifact_contract import (
+    add_artifact_type_arg,
+    make_meta,
+    resolve_output_paths,
+)
 
 FEISHU_API_BASE = "https://open.feishu.cn/open-apis"
-CC_CONNECT_CONFIG_PATH = os.path.expanduser("~/.cc-connect/config.toml")
+CC_CONNECT_CONFIG_PATH = str(resolve_path("FEISHU_CONFIG_PATH", "~/.cc-connect/config.toml"))
 
 # ---------------------------------------------------------------------------
 # 知识库按需检索（集成）
@@ -61,12 +67,12 @@ KB_KEYWORDS = {
     "promotion": ["促销", "Promotion", "promotion", "活动", "coupon", "优惠券"],
     "procurement": ["采购", "Procurement", "procurement", "采购单", "供应商"],
     "vip": ["VIP", "vip", "套餐", "订阅", "会员"],
-    "tax": ["税务", "Tax", "tax", "NF-e", "CFDI", "发票"],
+    "tax": ["税务", "Tax", "tax", "票据类型 A", "票据类型 B", "发票"],
     "logistics": ["物流", "Logistics", "logistics", "发货", "快递", "面单"],
     "warehouse": ["仓库", "Warehouse", "warehouse", "海外仓", "WMS"],
     "payment": ["支付", "Payment", "payment", "收款", "资金"],
     "report": ["报表", "Report", "report", "统计", "数据"],
-    "platform": ["平台", "Platform", "platform", "Shopee", "Mercado", "TikTok", "Temu", "Shein", "Shopify", "Lazada", "Amazon"],
+    "platform": ["平台", "platform", "外部渠道", "集成", "integration"],
 }
 
 
@@ -725,9 +731,11 @@ def split_sections_from_markdown(md_content):
 # 主提取函数（返回结构化结果）
 # ---------------------------------------------------------------------------
 
-def extract_feishu_document(url, output_dir=None, config_path=None):
+def extract_feishu_document(url, output_dir=None, config_path=None, artifact_type=None):
     """
     提取飞书文档内容。
+
+    artifact_type: "prd" 或 "tech-design"，决定固定产物文件名；None 时默认 prd。
 
     返回格式：
       成功 → {"success": True, "metadata": {...}, "sections": [...], ...}
@@ -736,7 +744,8 @@ def extract_feishu_document(url, output_dir=None, config_path=None):
     config_path = config_path or CC_CONNECT_CONFIG_PATH
 
     # Step 1: 读取配置
-    config_result = parse_config_toml(config_path)
+    app_id, app_secret = get("FEISHU_APP_ID"), get("FEISHU_APP_SECRET")
+    config_result = (app_id, app_secret) if app_id and app_secret else parse_config_toml(config_path)
     if isinstance(config_result, dict) and config_result.get("success") is False:
         config_result["url"] = url
         return config_result
@@ -837,9 +846,13 @@ def extract_feishu_document(url, output_dir=None, config_path=None):
     if output_dir:
         req_dir = Path(output_dir)
         extracted_dir = req_dir / "extracted"
-        prd_md_path = extracted_dir / "prd.md"
-        prd_json_path = extracted_dir / "prd.json"
+        # 统一产物契约：artifact_type 决定固定文件名；默认 prd。
+        eff_artifact = artifact_type or "prd"
+        paths = resolve_output_paths(extracted_dir, eff_artifact, "feishu")
+        prd_md_path = Path(paths["md"]) if paths["md"] else extracted_dir / "prd.md"
+        prd_json_path = Path(paths["json"])
         prd_md_path.write_text(md_content, encoding="utf-8")
+        result["_meta"] = make_meta(url, eff_artifact, "prd")
         prd_json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         result["files"] = {"prd_md": str(prd_md_path), "prd_json": str(prd_json_path)}
 
@@ -872,9 +885,12 @@ def main():
     parser.add_argument("requirements_dir", nargs="?", help="需求目录")
     parser.add_argument("--config", default=CC_CONNECT_CONFIG_PATH)
     parser.add_argument("--json", action="store_true", help="输出 JSON 格式（默认）")
+    add_artifact_type_arg(parser)
     args = parser.parse_args()
 
-    result = extract_feishu_document(args.url, args.requirements_dir, args.config)
+    result = extract_feishu_document(
+        args.url, args.requirements_dir, args.config, args.artifact_type
+    )
 
     if result.get("success"):
         # 检查图片分析闸门
@@ -885,16 +901,23 @@ def main():
             output = {
                 "success": True,
                 "warning": "IMAGE_ANALYSIS_REQUIRED",
-                "message": f"文档提取成功，发现 {gate.get('images_found', 0)} 张图片待分析",
-                "suggestion": "Claude Code 应使用 Read Tool 降级分析链完成图片分析并生成 images-content.md",
+                "message": f"文档提取成功，发现 {gate.get('images_found', 0)} 张图片待分析"
+                           f"（已分析 {gate.get('analyzed_count', 0)}，缺失 {len(gate.get('missing_ids', []))}）",
+                "suggestion": "Claude Code 应使用 Read Tool 逐张分析图片，生成结构化 image-analysis.json"
+                              "（含 image_id/file_hash/type/content_summary/analysis_status；UI 图含 ui_elements）",
                 "gate_result": gate,
                 "title": result.get("metadata", {}).get("title", "未知"),
                 "image_count": len(result.get("images", [])),
                 "images_dir": gate.get("images_dir", ""),
                 "content_md": gate.get("content_md", ""),
+                "image_analysis_json": gate.get("image_analysis_json", ""),
+                "missing_ids": gate.get("missing_ids", []),
             }
+            # 必须立即输出并退出，避免被下方普通 success 分支覆盖（Task 13 修复）
+            print(json.dumps(output, ensure_ascii=False, indent=2))
+            sys.exit(0)
 
-        # 成功：输出简洁信息 + 文件路径
+        # 成功：输出简洁信息 + 文件路径（仅在无 warning 时执行）
         output = {
             "success": True,
             "title": result.get("metadata", {}).get("title", "未知"),

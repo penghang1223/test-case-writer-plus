@@ -1,0 +1,28 @@
+# Benchmark 样本清单（Task 17）
+#
+# 用 10~20 个脱敏历史需求评估新流程（tc_engine）相对旧流程的收益。
+# 样本必须脱敏：不含真实客户数据、PRD 原文、客户图片。
+#
+# 字段说明：
+#   id            样本 ID
+#   path          样本目录（含 extracted/prd.json 或 tech-design.json）
+#   category      类别：ui_dense / api_tech_design / state_machine / high_risk_inventory_payment / image_heavy / async_integration
+#   expected_rules  该需求预期的业务规则数（用于覆盖率分母校验，可选）
+#   known_defects 已知历史缺陷 ID 列表（用于缺陷召回率，可选）
+#
+# 注意：当前仅含 1 个合成 fixture 用于评估骨架验证。要得到真实 benchmark 结论，
+#       需补充 10~20 个脱敏历史需求样本。未达到样本量前 evaluate.py 不会宣称"最优"。
+
+samples:
+  - id: SAMPLE-ORDER-001
+    path: fixtures/sample_order
+    category: state_machine
+    expected_rules: 1
+    known_defects: []
+
+# 旧流程基线（同口径指标）。若提供 old_baseline.json，evaluate.py 会做新旧对比；
+# 否则只输出新流程指标，并标注"未提供旧流程基线，无法对比"。
+old_baseline: null
+
+# 达到该样本量才视为 benchmark 完成；否则报告标注 incomplete。
+min_samples_for_conclusion: 10

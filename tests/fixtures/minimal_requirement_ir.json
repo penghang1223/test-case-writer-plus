@@ -1,0 +1,37 @@
+{
+  "requirement_id": "REQ-MIN",
+  "title": "最小需求",
+  "input_hash": "h-min",
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "source_id": "S-1",
+      "source_type": "prd",
+      "file_path": null,
+      "location": null,
+      "content_summary": "最小需求段落",
+      "content_hash": null
+    }
+  ],
+  "actors": [],
+  "entities": [],
+  "operations": [],
+  "fields": [],
+  "business_rules": [
+    {
+      "rule_id": "BR-1",
+      "description": "最小规则",
+      "source_refs": [
+        "S-1"
+      ],
+      "confidence": 1.0,
+      "is_inference": false
+    }
+  ],
+  "state_machines": [],
+  "interfaces": [],
+  "ui_elements": [],
+  "risks": [],
+  "ambiguities": [],
+  "knowledge_refs": []
+}

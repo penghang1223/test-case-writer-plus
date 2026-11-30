@@ -1,15 +1,18 @@
 ---
 name: test-case-writer-plus
-description: 专为跨境电商ERP业务设计，支持多平台通用测试用例生成，并能针对特定平台（如UpSeller）进行深入设计；根据API定义或需求文档自动生成高质量测试用例，覆盖多平台订单同步、库存管理、商品同步、物流发货、财务对账、VIP套餐、采购单管理、税务合规等核心场景；当用户需要生成测试用例、编写测试用例文档、设计测试覆盖方案或进行缺陷驱动测试时使用
+version: 2.1.0
+description: 根据 PRD、技术方案、API 定义和界面原型生成可追溯的通用软件测试用例。适用于设计测试覆盖、检查业务规则和状态流转、分析边界和异常，以及编写回归用例。
 ---
 
 # 测试用例生成器
 
 ## 执行入口
 
-**立即跳转到执行引擎**：[execution-engine.md](references/system/execution-engine.md)
+**执行入口**：[S0–S13 用例工作流](references/system/stage-workflow.md)
 
-> 本文档是轻量级引导。详细 15 步执行流程、约束、检查清单、文档加载顺序见执行引擎。
+旧版规则与检查清单见[执行引擎参考](references/system/execution-engine.md)。
+
+生成用例时，优先使用[结构化生成与覆盖审计](references/system/structured-generation.md)完成用例编写、校验和导出。原流程继续提供输入确认、知识召回、风险 Pattern 和格式参考。
 
 ---
 
@@ -113,9 +116,9 @@ requirements/                            # 需求目录（AI自动生成）
 
 > 缺陷根因分析已整合到 `knowledge/common.md` 中，不再单独引用。
 
-### 平台特定规则（UpSeller）
+### 项目专属规则
 
-UpSeller 平台规则文件暂未部署到 `references/platforms/upseller/`，相关业务知识已整合到 `knowledge/` 模块文件中。模板资源中的 VIP、采购、税务用例模板可直接使用。
+按当前项目的需求和配置读取本地 `knowledge/`。没有项目知识库时，使用技能内置的通用规则。
 
 ### 模板资源（Templates）
 | 文档 | 职责 |
@@ -125,9 +128,9 @@ UpSeller 平台规则文件暂未部署到 `references/platforms/upseller/`，�
 | [test-report-template.md](assets/templates/test-report-template.md) | 测试报告模板 |
 | [order-sync-test-cases.md](assets/templates/order-sync-test-cases.md) | 订单同步用例模板 |
 | [inventory-sync-test-cases.md](assets/templates/inventory-sync-test-cases.md) | 库存同步用例模板 |
-| [upseller-vip-subscription-test-cases.md](assets/templates/upseller-vip-subscription-test-cases.md) | VIP套餐用例模板 |
-| [upseller-procurement-test-cases.md](assets/templates/upseller-procurement-test-cases.md) | 采购单用例模板 |
-| [upseller-tax-compliance-test-cases.md](assets/templates/upseller-tax-compliance-test-cases.md) | 税务合规用例模板 |
+| [vip-subscription-test-cases.md](assets/templates/vip-subscription-test-cases.md) | VIP套餐用例模板 |
+| [procurement-test-cases.md](assets/templates/procurement-test-cases.md) | 采购单用例模板 |
+| [tax-compliance-test-cases.md](assets/templates/tax-compliance-test-cases.md) | 税务合规用例模板 |
 
 ### 专项测试领域（按需加载）
 
